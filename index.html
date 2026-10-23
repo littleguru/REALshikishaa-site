@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0b0f"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Shikishaa</title>
+<style>
+:root{--bg:#0b0b0f;--card:#16161d;--line:#26262f;--tx:#f2f2f5;--mute:#9a9aa8;--g:#39ff14;--p:#b026ff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:70px}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+header svg{width:44px;height:44px;flex:none}
+header b{flex:1;font:900 20px Impact,'Arial Black',sans-serif;letter-spacing:1px;text-transform:uppercase}
+header b span{color:var(--g)}
+main{padding:0 16px}details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:18px 0}summary{font-weight:700;cursor:pointer}
+button{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-weight:700}
+button.pri,button.on{background:var(--g);color:#000;border-color:var(--g)}
+button.wide{width:100%;margin-top:6px}
+input,select,textarea{width:100%;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;margin:6px 0}
+h2{font:900 22px Impact,'Arial Black',sans-serif;text-transform:uppercase;margin:18px 0 6px}
+small,.mute{color:var(--mute)}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}
+.row img{border-radius:8px;flex:none}
+.mid{flex:1;min-width:0}.mid b,.mid small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mid b{white-space:normal}
+.rk{font:900 22px Impact,'Arial Black',sans-serif;color:var(--p);width:28px;text-align:center}
+.bpm{background:#0f2a0a;color:var(--g);border-radius:8px;padding:3px 8px;font-weight:800;font-size:13px;white-space:nowrap}
+.bpm.none{background:#222;color:var(--mute)}
+.vote.on{border-color:var(--p);color:var(--p)}
+.dj{flex-wrap:wrap}.dj .acts{display:flex;gap:8px;width:100%}.dj .acts button{flex:1;padding:16px;font-size:18px}
+.bpmb{font:900 24px Impact,'Arial Black',sans-serif;color:var(--g);padding:6px 12px}.bpmb small{display:block;font:600 10px system-ui}
+.stats{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;text-align:center;min-width:80px}
+.st b{display:block;font-size:22px;color:var(--g)}
+.bar{margin:0;padding:8px 16px;font-size:13px;text-align:center}
+#off{background:#5a1020}#demo{background:#2a1a40;color:#d9b8ff}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;background:var(--g);color:#000;font-weight:700;border-radius:12px;padding:14px;text-align:center;z-index:70}
+body{overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-60%;z-index:-1;pointer-events:none;background:conic-gradient(from 0deg at 50% 50%,transparent 0 25deg,rgba(176,38,255,.13) 35deg,transparent 50deg 115deg,rgba(57,255,20,.10) 130deg,transparent 145deg 205deg,rgba(255,46,147,.13) 220deg,transparent 235deg 300deg,rgba(0,229,255,.10) 315deg,transparent 330deg);animation:spin 16s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+header b{animation:glow 2.2s ease-in-out infinite alternate}
+@keyframes glow{from{text-shadow:0 0 4px rgba(57,255,20,.2)}to{text-shadow:0 0 14px rgba(57,255,20,.8),0 0 28px rgba(176,38,255,.6)}}
+.eq rect{transform-box:fill-box;transform-origin:50% 100%;animation:eq .6s ease-in-out infinite alternate}
+.eq rect:nth-child(2){animation-duration:.45s;animation-delay:.1s}.eq rect:nth-child(3){animation-duration:.7s;animation-delay:.2s}.eq rect:nth-child(4){animation-duration:.5s;animation-delay:.05s}
+@keyframes eq{from{transform:scaleY(.4)}to{transform:scaleY(1.2)}}
+.dn{width:30px;height:48px;overflow:visible;filter:drop-shadow(0 0 5px var(--c))}
+.dn .body{transform-origin:20px 60px;animation:hop var(--t) ease-in-out infinite alternate;animation-delay:var(--d)}
+.dn .arm,.dn .leg{animation-duration:var(--t);animation-iteration-count:infinite;animation-direction:alternate;animation-timing-function:ease-in-out;animation-delay:var(--d)}
+.arm.l{transform-origin:16px 21px;animation-name:aL}.arm.r{transform-origin:24px 21px;animation-name:aR}
+.leg.l{transform-origin:17px 38px;animation-name:lL}.leg.r{transform-origin:23px 38px;animation-name:lR}
+@keyframes hop{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-8px) rotate(5deg)}}
+@keyframes aL{from{transform:rotate(80deg)}to{transform:rotate(-15deg)}}
+@keyframes aR{from{transform:rotate(15deg)}to{transform:rotate(-80deg)}}
+@keyframes lL{from{transform:rotate(14deg)}to{transform:rotate(-14deg)}}
+@keyframes lR{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+#floor.cheer .dn .body,#floor.cheer .dn .arm,#floor.cheer .dn .leg{animation-duration:.2s}
+button{transition:transform .08s}button:active{transform:scale(.95)}
+button.pri{box-shadow:0 0 16px rgba(57,255,20,.35)}
+.row.new{animation:slide .45s ease-out}
+@keyframes slide{from{opacity:0;transform:translateX(-24px) scale(.97)}to{opacity:1;transform:none}}
+.cf{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:50}
+.heat{height:8px;background:#222;border-radius:6px;margin-top:6px;overflow:hidden}
+.heat i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--p),var(--g));transition:width .5s}
+.hot{text-align:center;min-width:52px}.hot b{display:block;font:900 26px Impact,'Arial Black',sans-serif;color:var(--g);line-height:1}.hot small{font-size:11px}
+.row.top{border-color:var(--g);box-shadow:0 0 18px rgba(57,255,20,.25)}
+.tag{width:100%;font-weight:800;color:var(--g);font-size:13px;letter-spacing:.5px;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
+#floor{display:block;height:auto;padding:0;overflow:hidden;background:linear-gradient(180deg,#2a0d47 0,#150a26 83%,#0c0a14 83%);border-bottom:2px solid var(--p);box-shadow:0 6px 24px -10px var(--p)}
+#floor .scene{display:block;width:100%;max-height:150px;margin:0 auto}
+#floor .dn{filter:none}
+.sky1{animation:scroll 28s linear infinite}.sky2{animation:scroll 14s linear infinite}
+@keyframes scroll{to{transform:translateX(-390px)}}
+.wn{animation:tw 3s ease-in-out infinite}@keyframes tw{0%,100%{opacity:.95}50%{opacity:.15}}
+.dash{animation:dash .45s linear infinite}@keyframes dash{to{stroke-dashoffset:26}}
+.bus{transform-origin:198px 106px;animation:bounce .46s ease-in-out infinite alternate}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-1.8px) rotate(-.35deg)}}
+.pax{animation:bob var(--t,.5s) ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+.pa{animation:wave .45s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+@keyframes wave{from{transform:rotate(-35deg)}to{transform:rotate(30deg)}}
+.spk{transform-box:fill-box;transform-origin:center;animation:thump .46s ease-out infinite}
+@keyframes thump{0%{transform:scale(1.4)}100%{transform:scale(1)}}
+.wh{animation:rot .5s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+.lt{fill:#ff2e93;animation:blink .9s linear infinite;animation-delay:var(--d,0s)}
+@keyframes blink{0%,100%{fill:#ff2e93}33%{fill:#39ff14}66%{fill:#00e5ff}}
+.ug{animation:ug .92s ease-in-out infinite}@keyframes ug{0%,100%{opacity:.9}50%{opacity:.15}}
+.nt{font-size:9px;fill:#fff;opacity:0;animation:nt 3s ease-out infinite}
+@keyframes nt{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(-16px,-30px)}}
+#floor.cheer .bus,#floor.cheer .spk,#floor.cheer .pa,#floor.cheer .pax{animation-duration:.2s}
+#floor.cheer .nt{animation-duration:1.1s}
+/* new: payments, celebrations, stage */
+#pm{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:60}
+#pm>div{background:var(--card);border:1px solid var(--p);border-radius:14px;padding:14px;width:100%;max-width:380px;box-shadow:0 0 30px -8px var(--p)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chips button{padding:6px 14px;border-radius:99px}
+.mp{color:#3ddc84}.sm{padding:9px 10px}.cel{border-color:var(--p)}
+
+/* modern shell: tabs, sheet, skeletons */
+header{padding-top:calc(14px + env(safe-area-inset-top))}body{padding-bottom:96px}#toast{bottom:calc(78px + env(safe-area-inset-bottom))}
+#tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0e0e14ee;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:40}
+#tabs button{flex:1;background:none;border:0;border-radius:12px;padding:6px 0;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px}
+#tabs button i{font-style:normal;font-size:22px;transition:transform .15s}#tabs button.on{color:var(--g)}#tabs button.on i{transform:translateY(-2px) scale(1.15)}
+.tab{animation:tin .25s ease-out}@keyframes tin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sk{height:62px;border-radius:14px;margin:8px 0;background:linear-gradient(90deg,var(--card) 25%,#22222c 50%,var(--card) 75%);background-size:200% 100%;animation:sh 1.2s linear infinite}@keyframes sh{to{background-position:-200% 0}}
+#pm{place-items:end center;padding:0}
+.sheet{width:100%;max-width:480px;background:var(--card);border-radius:22px 22px 0 0;border:1px solid var(--line);border-bottom:0;overflow:hidden;animation:up .28s cubic-bezier(.2,.8,.3,1);padding-bottom:env(safe-area-inset-bottom)}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.mph{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#0a7d3c}.mpl{font:900 20px Impact,'Arial Black',sans-serif;color:#fff;letter-spacing:1px}.sec{font-size:12px;color:#d8ffe6}
+.sheet>div:not(.mph){padding:16px}.pt{font-weight:700;text-align:center}
+.amt{display:flex;align-items:baseline;gap:8px;justify-content:center}.amt small{font-size:20px}.amt input{width:60%;font:900 44px Impact,'Arial Black',sans-serif;text-align:center;border:0;background:none;color:var(--g);margin:0;padding:0}
+.pbtns{display:flex;gap:8px}.mpb{background:#12b24f!important;color:#fff!important;border-color:#12b24f!important;flex:1}
+#pm[data-s=form] :is(.pw,.po,.pe){display:none}#pm[data-s=wait] :is(.pf,.po,.pe){display:none}#pm[data-s=ok] :is(.pf,.pw,.pe){display:none}#pm[data-s=err] :is(.pf,.pw,.po){display:none}
+.pw,.po,.pe{text-align:center}
+.spin{width:54px;height:54px;border-radius:50%;border:5px solid var(--line);border-top-color:#12b24f;margin:8px auto 14px;animation:rot2 .9s linear infinite}@keyframes rot2{to{transform:rotate(360deg)}}
+.tick{width:64px;height:64px;border-radius:50%;background:#12b24f;color:#fff;font-size:36px;display:grid;place-items:center;margin:4px auto 10px;animation:pop .4s cubic-bezier(.3,1.6,.5,1)}.tick.bad{background:#c0392b}@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.rc{margin:12px 0;border:1px dashed var(--line);border-radius:12px;padding:10px}.rc div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:14px}.rc span{color:var(--mute)}#rcc{font-family:monospace;letter-spacing:1px;color:var(--g)}
+</style></head><body>
+<header>
+<svg viewBox="0 0 120 120" role="img" aria-label="Shikishaa logo"><rect width="120" height="120" rx="26" fill="#0b0b0f" stroke="#26262f"/><g fill="none" stroke="#39ff14" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 58 60 20l42 38"/><path d="M30 54v44h60V54"/></g><g fill="#b026ff" class="eq"><rect x="41" y="74" width="7" height="16" rx="3.5"/><rect x="51" y="62" width="7" height="28" rx="3.5"/><rect x="61" y="70" width="7" height="20" rx="3.5"/><rect x="71" y="58" width="7" height="32" rx="3.5"/></g></svg>
+<b>Shiki<span>shaa</span></b>
+<button id="inst" class="sm" hidden>Install</button><button id="djb" data-a="dj">DJ</button>
+</header>
+<div id="floor" aria-hidden="true"></div>
+<p id="off" class="bar" hidden>Connection lost. Retrying…</p>
+<p id="demo" class="bar" hidden>Demo mode: data stays on this device. </p>
+<main>
+<div id="patron">
+<div class="tab" id="p-songs">
+<section id="t-req">
+<h2>Request a song</h2>
+<input id="q" placeholder="Song and artist, e.g. Sauti Sol Melanin" enterkeyhint="search" autocomplete="off">
+<button class="pri wide" data-a="search">Search</button>
+<div id="res"></div>
+</section>
+<section id="t-q">
+<h2>Up next</h2><p class="mute">Vote free once, or boost with M-Pesa: every KES 50 counts as a vote. The DJ has the final say.</p>
+<div id="qlist"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+</section>
+</div>
+<div class="tab" id="p-stage" hidden><section><h2>Who hits the stage next?</h2><p class="mute">Vote free, once per artist. Want them higher? Boost with M-Pesa: every KES 50 adds a vote.</p><div id="stg"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></section></div>
+<div class="tab" id="p-cel" hidden><section><h2>Celebrating tonight? 🎉</h2><div id="cel"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+<details open><summary>Put us on the screen</summary><input id="cn" placeholder="Name" maxlength="30"><input id="co" placeholder="Occasion (birthday, promotion…)" maxlength="40"><button class="pri wide" data-a="celadd">Add celebration</button></details></section></div>
+<div class="tab" id="p-tip" hidden>
+<section><h2>Tip the DJ</h2><input id="tm" placeholder="Message (optional), e.g. that last track 🔥" maxlength="60"><button class="pri wide" data-a="tip">Tip with <span class="mp">M-PESA</span></button></section>
+<section id="t-shout"><h2>Send a shout-out</h2>
+<select id="to"></select>
+<textarea id="msg" rows="3" maxlength="100" placeholder="Your message (100 characters)"></textarea>
+<input id="from" placeholder="Your name (optional)" maxlength="30">
+<input id="st" type="number" inputmode="numeric" min="0" placeholder="Tip with it, KES (optional, gets noticed first)">
+<button class="pri wide" data-a="shout">Send to the booth</button>
+</section>
+</div>
+</div>
+<section id="t-dj" hidden>
+<h2>Night stats</h2><div class="stats" id="stats"></div>
+<h2>Club earnings</h2><p class="mute">Boosts and stage votes: 60% club, 30% DJ/artists, 10% Shikishaa. Tips, shout-outs and gifts: 90% recipient, 10% Shikishaa.</p><div class="stats" id="club"></div>
+<h2>Queue</h2><p class="mute">Votes count once per phone, boosts add more. A longer bar means more of the crowd wants it.</p><div id="djq"></div>
+<h2>Shout-outs</h2><p class="mute">Only items you send to the wall appear on the big screen (open <b>/wall.html</b> on the venue display).</p><div id="djshouts"></div>
+<h2>Tips &amp; gifts</h2><div id="djpay"></div>
+<h2>Celebrations</h2><div id="djcel"></div>
+<h2>Stage votes</h2><div id="djstg"></div>
+<h2>Crate</h2><p class="mute" id="crateinfo"></p><input type="file" id="csv" accept=".csv,.txt,.tsv"><p class="mute">Export your playlist from Serato, rekordbox or Traktor as CSV/TXT (title, artist, BPM columns) and upload it. Patrons search it first, with your BPMs.</p>
+<button class="wide" data-a="seed">Load demo data</button>
+</section>
+</main>
+<nav id="tabs" aria-label="Main"><button class="on" data-tab="songs"><i>🎵</i>Songs</button><button data-tab="stage"><i>🎤</i>Stage</button><button data-tab="cel"><i>🎉</i>Celebrate</button><button data-tab="tip"><i>💸</i>Tip</button></nav>
+<div id="pm" hidden data-s="form"><div class="sheet" role="dialog" aria-modal="true" aria-label="M-Pesa payment">
+<div class="mph"><span class="mpl">M-PESA</span><span class="sec">🔒 Secure payment</span></div>
+<div class="pf"><div class="pt" id="pt"></div><div class="amt"><small>KES</small><input id="pa" type="number" inputmode="numeric" min="1" aria-label="Amount in KES"></div>
+<div class="chips" style="justify-content:center"><button data-a="chip" data-v="50">50</button><button data-a="chip" data-v="100">100</button><button data-a="chip" data-v="200">200</button><button data-a="chip" data-v="500">500</button><button data-a="chip" data-v="1000">1000</button></div>
+<input id="pph" type="tel" placeholder="M-Pesa number, e.g. 0712 345 678" autocomplete="tel"><p id="ps" class="mute" style="margin:4px 0 10px;text-align:center"></p>
+<div class="pbtns"><button data-a="paycancel">Cancel</button><button id="pg" class="mpb" data-a="paygo">Pay with M-PESA</button></div></div>
+<div class="pw"><div class="spin"></div><b>Check your phone</b><p class="mute">Enter your M-Pesa PIN to pay <b id="pwa"></b>.</p><small class="mute" id="pwt"></small><div class="pbtns" style="margin-top:12px"><button data-a="paycancel">Cancel</button></div></div>
+<div class="po"><div class="tick">✓</div><b style="font-size:20px">Payment received</b><div class="rc"><div><span>Amount</span><b id="rca"></b></div><div><span>For</span><b id="rcp"></b></div><div><span>M-Pesa code</span><b id="rcc"></b></div><div><span>Paid from</span><b id="rcn"></b></div><div><span>Time</span><b id="rct"></b></div></div><div class="pbtns"><button class="mpb" data-a="paydone">Done</button></div></div>
+<div class="pe"><div class="tick bad">!</div><b id="pem"></b><div class="pbtns" style="margin-top:14px"><button data-a="paydone">Close</button><button class="mpb" data-a="payretry">Try again</button></div></div>
+</div></div>
+<p id="toast" hidden></p>
+<script>
+const DB_URL='https://thetraphouseapp-default-rtdb.firebaseio.com/';
+const DJ_PIN='7777';      // change this before the night
+const PAY_URL='';         // '' = simulated payments (safe for demos). Set to '/.netlify/functions' to use real M-Pesa.
+const WHO=['DJ','MC Gigo','Mlami Official','Bien Khalif','Mauru Gwash'],ART=WHO.slice(1);
+const $=s=>document.querySelector(s);
+const KIND='Keep it friendly, please. Try different words.';
+const BAD=new Set('fuck fucks fucked fucker fucking motherfucker shit shitty bitch bitches bastard asshole dick dicks pussy pussies cunt whore whores slut sluts nigga nigger niggers faggot retard rape rapist kuma malaya mavi kumbafu mpumbavu'.split(' ')),BADS=['fuck','bitch','cunt','nigga','faggot','asshole','whore','pussy','malaya'];
+function rude(t){const n=String(t||'').toLowerCase().replace(/[@4]/g,'a').replace(/0/g,'o').replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/[5$]/g,'s').replace(/(.)\1{2,}/g,'$1$1');
+ if(n.split(/[^a-z]+/).some(x=>BAD.has(x)))return true;
+ const q=n.replace(/[^a-z]/g,'').replace(/(.)\1+/g,'$1');return BADS.some(x=>q.includes(x.replace(/(.)\1+/g,'$1')))}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const voted=new Set(JSON.parse(ls.get('tt_voted')||'[]'));
+const saveVoted=()=>ls.set('tt_voted',JSON.stringify([...voted]));
+const last={req:0,shout:0};
+let loaded=false,reqs={},shouts={},done={},celebs={},stage={},evs={},dj=false,found=[],catalog=[],pt,tt,pcb=null;
+
+/* ---- storage: Firebase REST when DB_URL is set, otherwise a local demo store ---- */
+const seg=p=>p.split('/').filter(Boolean);
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const load=()=>{try{return JSON.parse(ls.get('tt_demo')||'{}')}catch(e){return{}}};
+const save=t=>ls.set('tt_demo',JSON.stringify(t));
+function walk(t,p,mk){let o=t;for(const k of seg(p)){if(o[k]==null||typeof o[k]!=='object'){if(!mk)return undefined;o[k]={}}o=o[k]}return o}
+const local={
+ async get(p){const n=walk(load(),p,false);return n===undefined?null:n},
+ async post(p,d){const t=load(),id=rid();walk(t,p,true)[id]=d;save(t);return id},
+ async patch(p,d){const t=load(),n=walk(t,p,true);for(const k in d){const v=d[k];n[k]=v&&v['.sv']?(n[k]||0)+v['.sv'].increment:v}save(t)},
+ async put(p,d){const t=load(),s=seg(p),k=s.pop();walk(t,s.join('/'),true)[k]=d;save(t)},
+ async del(p){const t=load(),s=seg(p),k=s.pop(),n=walk(t,s.join('/'),false);if(n)delete n[k];save(t)}
+};
+const url=p=>DB_URL.replace(/\/$/,'')+'/tt'+(p?'/'+p:'')+'.json';
+const OUT='tt_out',outbox=()=>{try{return JSON.parse(ls.get(OUT)||'[]')}catch(e){return[]}},setOut=a=>ls.set(OUT,JSON.stringify(a.slice(-60)));
+const tmo=(m,p,d)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);return fetch(url(p),{method:m,body:d===undefined?undefined:JSON.stringify(d),signal:c.signal}).then(r=>{if(!r.ok)throw new Error('http');return r.json()}).finally(()=>clearTimeout(t))};
+const wr=async(m,p,d)=>{try{return await tmo(m,p,d)}catch(e){setOut([...outbox(),{m,p,d}]);return null}};
+async function flush(){const q=outbox();if(!q.length)return;const left=[];for(let i=0;i<q.length;i++){try{await tmo(q[i].m,q[i].p,q[i].d)}catch(e){left.push(...q.slice(i));break}}setOut(left)}
+const remote={get:p=>tmo('GET',p),async post(p,d){const id=rid();await wr('PUT',p+'/'+id,d);return id},patch:(p,d)=>wr('PATCH',p,d),put:(p,d)=>wr('PUT',p,d),del:p=>wr('DELETE',p)};
+const api=DB_URL?remote:local;
+
+/* ---- helpers ---- */
+function toast(m){const el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{el.hidden=true},2800)}
+function jsonp(u){return new Promise((res,rej)=>{
+ const cb='cb'+Math.random().toString(36).slice(2),s=document.createElement('script');
+ const clean=()=>{clearTimeout(t);delete window[cb];s.remove()};
+ const t=setTimeout(()=>{clean();rej(new Error('timeout'))},8000);
+ window[cb]=d=>{clean();res(d)};s.onerror=()=>{clean();rej(new Error('net'))};
+ s.src=u+(u.includes('?')?'&':'?')+'output=jsonp&callback='+cb;document.head.appendChild(s)})}
+const ranked=()=>Object.entries(reqs).map(([id,r])=>({id,...r})).sort((a,b)=>(b.v||0)-(a.v||0)||a.t-b.t);
+const bpmChip=r=>r.bpm?`<span class="bpm">${Math.round(r.bpm)} BPM</span>`:'<span class="bpm none">BPM ?</span>';
+const inc=n=>({'.sv':{increment:n}}),KES=n=>'KES '+Math.round(n||0).toLocaleString();
+const sum=a=>a.reduce((s,e)=>s+(e.amount||0),0);
+const ev=(type,amount,x)=>api.post('events',{type,amount,t:Date.now(),...x});
+
+/* ---- rendering (never touches the input forms) ---- */
+const COL=['#39ff14','#b026ff','#ff2e93','#00e5ff','#ffd400','#39ff14','#b026ff'];
+const dancer=(c,d,t)=>`<svg class="dn" viewBox="0 0 40 64" style="--c:${c};--d:${d}s;--t:${t}s"><g class="body"><circle cx="20" cy="9" r="7" fill="${c}"/><rect x="13" y="18" width="14" height="22" rx="7" fill="${c}"/><g class="arm l"><rect x="1" y="19" width="15" height="5" rx="2.5" fill="${c}"/></g><g class="arm r"><rect x="24" y="19" width="15" height="5" rx="2.5" fill="${c}"/></g><g class="leg l"><rect x="14.5" y="38" width="5" height="22" rx="2.5" fill="${c}"/></g><g class="leg r"><rect x="20.5" y="38" width="5" height="22" rx="2.5" fill="${c}"/></g></g></svg>`;
+function burst(x,y){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ for(let i=0;i<16;i++){const p=document.createElement('i');p.className='cf';p.style.cssText=`left:${x}px;top:${y}px;background:${COL[i%5]}`;document.body.appendChild(p);
+  const a=Math.random()*Math.PI*2,d=40+Math.random()*80;
+  p.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+30}px) rotate(${Math.random()*360}deg) scale(.4)`,opacity:0}],{duration:800+Math.random()*400,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>p.remove()}
+}
+function cheer(){const f=$('#floor');f.classList.add('cheer');clearTimeout(cheer.t);cheer.t=setTimeout(()=>f.classList.remove('cheer'),1400)}
+function scene(){
+ const B1=[[0,26,34],[26,18,50],[44,24,28],[68,20,58],[88,28,40],[116,16,64],[132,26,36],[158,22,52],[180,30,30],[210,18,60],[228,26,42],[254,22,54],[276,28,32],[304,18,62],[322,30,38],[352,38,46]];
+ const B2=[[0,34,22],[34,22,38],[56,30,26],[86,24,44],[110,20,30],[130,32,24],[162,26,40],[188,22,28],[210,30,46],[240,24,26],[264,28,38],[292,20,30],[312,34,42],[346,44,24]];
+ const sky=(Bs,fill,wc,cls)=>{const one=Bs.map(([x,w,h],i)=>`<rect x="${x}" y="${108-h}" width="${w}" height="${h}" fill="${fill}"/>`+[...Array(Math.floor(h/13))].map((_,k)=>(i+k)%3===0?`<rect class="wn" style="animation-delay:${((i*7+k*3)%9)/3}s" x="${x+3+(k*5)%Math.max(3,w-7)}" y="${108-h+5+k*13}" width="3" height="4" fill="${wc}"/>`:'').join('')).join('');return `<g class="${cls}">${one}<g transform="translate(390 0)">${one}</g></g>`};
+ const PC=['#39ff14','#ffd400','#ff2e93','#00e5ff','#b026ff','#ffd400'];
+ const pax=PC.map((c,i)=>{const x=124+i*21;return `<rect x="${x}" y="69" width="17" height="15" rx="2.5" fill="#1a0d2e" stroke="${i%2?'#00e5ff':'#ff2e93'}" stroke-width=".8"/><g class="pax" style="--d:${(i*.11).toFixed(2)}s;--t:${(.38+(i%3)*.08).toFixed(2)}s"><circle cx="${x+8.5}" cy="75.5" r="3.3" fill="${c}"/><rect x="${x+4}" y="78.5" width="9" height="5.5" rx="2.7" fill="${c}"/><rect class="pa" style="transform-origin:${x+3.1}px 78px;--d:${(i*.07).toFixed(2)}s" x="${x+2}" y="70.5" width="2.2" height="7.5" rx="1.1" fill="${c}"/></g>`}).join('');
+ const lights=[0,1,2,3,4,5].map(i=>`<circle class="lt" style="--d:${(i*.15).toFixed(2)}s" cx="${192+i*11}" cy="55" r="2"/>`).join('');
+ const wheel=cx=>`<g class="wh" style="transform-origin:${cx}px 106px"><circle cx="${cx}" cy="106" r="9" fill="#0b0b10" stroke="#555" stroke-width="1"/><circle cx="${cx}" cy="106" r="5" fill="#1c1c28" stroke="#39ff14" stroke-width=".8"/><path d="M${cx} 101v10M${cx-5} 106h10" stroke="#b026ff" stroke-width="1.2"/></g>`;
+ const out=[[24,0,'#39ff14',.5],[62,.2,'#ff2e93',.62],[318,.1,'#00e5ff',.56],[354,.3,'#ffd400',.5]].map(([x,d,c,t])=>`<g transform="translate(${x} 78) scale(.62)">${dancer(c,d,t)}</g>`).join('');
+ const notes=[[150,0,'♪'],[166,1,'♫'],[180,2,'♪']].map(([x,d,n])=>`<text class="nt" x="${x}" y="50" style="animation-delay:${d}s">${n}</text>`).join('');
+ return `<svg class="scene" viewBox="0 0 390 130" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A nganya bus with passengers dancing"><defs><linearGradient id="liv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a1fd1"/><stop offset="1" stop-color="#e0208f"/></linearGradient><linearGradient id="beam" x1="0" x2="1"><stop offset="0" stop-color="#fff8c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff8c4" stop-opacity="0"/></linearGradient><radialGradient id="gg"><stop offset="0" stop-color="#39ff14" stop-opacity=".9"/><stop offset="1" stop-color="#39ff14" stop-opacity="0"/></radialGradient><radialGradient id="gp"><stop offset="0" stop-color="#b026ff" stop-opacity=".95"/><stop offset="1" stop-color="#b026ff" stop-opacity="0"/></radialGradient><radialGradient id="mn"><stop offset="0" stop-color="#ff7ad9"/><stop offset="1" stop-color="#ff2e93" stop-opacity="0"/></radialGradient></defs><circle cx="338" cy="26" r="16" fill="url(#mn)" opacity=".8"/>${sky(B2,'#1f1438','#00e5ff','sky1')}${sky(B1,'#130d24','#ffd400','sky2')}<rect y="108" width="390" height="22" fill="#0c0a14"/><rect y="108" width="390" height="1.5" fill="#b026ff"/><line class="dash" x1="0" x2="420" y1="121" y2="121" stroke="#f2f2f5" stroke-opacity=".35" stroke-width="1.6" stroke-dasharray="14 12"/>${out}<ellipse class="ug" cx="198" cy="113" rx="92" ry="6" fill="url(#gg)"/><ellipse class="ug" style="animation-delay:.46s" cx="198" cy="113" rx="92" ry="6" fill="url(#gp)"/><g class="bus"><polygon points="279,93 350,80 350,114 279,99" fill="url(#beam)"/><rect x="122" y="58" width="152" height="6" rx="3" fill="#2a1646"/><rect x="140" y="51" width="34" height="8" rx="2" fill="#1b1230" stroke="#b026ff" stroke-width=".8"/><circle class="spk" cx="150" cy="55" r="3" fill="#39ff14"/><circle class="spk" cx="164" cy="55" r="3" fill="#39ff14"/><rect x="186" y="52" width="64" height="6" rx="3" fill="#1b1230"/>${lights}<rect x="118" y="62" width="160" height="44" rx="7" fill="url(#liv)" stroke="#b026ff" stroke-width=".8"/>${pax}<path d="M250 69h20q4 0 4 4v11h-24z" fill="#2b1850" stroke="#00e5ff" stroke-width=".8"/><circle cx="262" cy="76" r="3" fill="#ffd400"/><rect x="118" y="90" width="160" height="2.4" fill="#39ff14"/><path d="M128 92.5l1.7 3.5 3.8.5-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.7 3.8-.5z" fill="#ffd400"/><path d="M268 93.5l-6.5 6.5h4.2l-3.2 5 7.5-7h-4.4z" fill="#00e5ff"/><text x="198" y="102" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="8" letter-spacing="1" fill="#fff">THE TRAP HOUSE</text><circle cx="277" cy="96" r="2.6" fill="#fff8c4"/>${wheel(148)}${wheel(246)}</g>${notes}</svg>`;
+}
+const seenIds=new Set();const fresh=id=>seenIds.has(id)?'':(seenIds.add(id),' new');
+function render(){
+ if(!loaded)return;
+ const L=ranked();
+ $('#qlist').innerHTML=L.length?L.map((r,i)=>`<div class="row${fresh(r.id)}"><div class="rk">${i+1}</div><div class="mid"><b>${esc(r.title)}</b><small>${esc(r.artist)}</small></div>${bpmChip(r)}<button class="vote sm${voted.has(r.id)?' on':''}" data-a="vote" data-id="${esc(r.id)}">▲ ${r.v||0}</button><button class="pri sm" data-a="boost" data-id="${esc(r.id)}" aria-label="Boost with M-Pesa">💸</button></div>`).join(''):'<p class="mute">No requests yet. Be the first.</p>';
+ const sn=i=>(stage['a'+i]||{}).n||0,ord=ART.map((_,i)=>i).sort((x,y)=>sn(y)-sn(x)),mxs=Math.max(1,sn(ord[0]));
+ $('#stg').innerHTML=ord.map((i,r)=>{const n=sn(i),f=voted.has('S'+i);return `<div class="row${r===0&&n>0?' top':''}"><div class="rk">${r+1}</div><div class="mid"><b>${esc(ART[i])}</b><small>${n} vote${n==1?'':'s'}${r===0&&n>0?' · 🔥 leading':''}</small><div class="heat"><i style="width:${Math.round(100*n/mxs)}%"></i></div></div><button class="vote sm${f?' on':''}" data-a="svote" data-i="${i}">${f?'✓ Voted':'▲ Free'}</button><button class="pri sm" data-a="stage" data-i="${i}" aria-label="Boost with M-Pesa">💸</button></div>`}).join('');
+ $('#cel').innerHTML=Object.entries(celebs).sort((a,b)=>b[1].t-a[1].t).map(([id,c])=>`<div class="row cel${fresh('c'+id)}"><div class="mid"><b>🎉 ${esc(c.name)}</b><small>${esc(c.occ)} · ${c.n||0} gift${c.n==1?'':'s'} · ${KES(c.g)}</small></div><button class="pri sm" data-a="gift" data-id="${esc(id)}">🎁 Gift</button></div>`).join('')||'<p class="mute">No celebrations yet.</p>';
+ if(!dj)return;
+ const D=Object.values(done),pl=D.filter(d=>d.s==='played').length,E=Object.values(evs);
+ const votes=[...Object.values(reqs),...D].reduce((n,r)=>n+(r.v||0),0);
+ const bv=sum(E.filter(e=>e.type==='boost'||e.type==='stage')),oth=sum(E.filter(e=>e.type!=='boost'&&e.type!=='stage'));
+ $('#stats').innerHTML=[['Requests',L.length+D.length],['Votes',votes],['Played',pl],['Skipped',D.length-pl],['Shout-outs',Object.keys(shouts).length],['Tips',KES(sum(E.filter(e=>e.type==='tip')))]].map(([k,v])=>`<div class="st"><b>${v}</b><small>${k}</small></div>`).join('');
+ $('#club').innerHTML=[['Gross',bv+oth],['Club earns',bv*.6],['DJ & artists',bv*.3+oth*.9],['Shikishaa',bv*.1+oth*.1]].map(([k,v])=>`<div class="st"><b>${KES(v)}</b><small>${k}</small></div>`).join('')+`<div class="st"><b>${E.length}</b><small>Payments</small></div>`;
+ const mx=Math.max(1,...L.map(r=>r.v||0));
+ $('#djq').innerHTML=L.length?L.map((r,i)=>{const v=r.v||0,hot=i===0&&v>1;return `<div class="row dj${hot?' top':''}">${hot?'<div class="tag">🔥 Crowd pick</div>':''}<div class="rk">${i+1}</div><div class="mid"><b>${esc(r.title)}</b><small>${esc(r.artist)} · ${KES(r.k)}</small><div class="heat"><i style="width:${Math.max(6,Math.round(100*v/mx))}%"></i></div></div><div class="hot"><b>${v}</b><small>${v===1?'vote':'votes'}</small></div><button class="bpmb" data-a="bpm" data-id="${esc(r.id)}">${r.bpm?Math.round(r.bpm):'?'}<small>BPM</small></button><div class="acts"><button class="pri" data-a="played" data-id="${esc(r.id)}">Played</button><button data-a="skip" data-id="${esc(r.id)}">Skip</button></div></div>`}).join(''):'<p class="mute">Queue is empty.</p>';
+ const SH=Object.entries(shouts).map(([id,s])=>({id,...s})).filter(s=>!s.seen).sort((a,b)=>(b.amount>0)-(a.amount>0)||b.t-a.t);
+ $('#djshouts').innerHTML=SH.length?SH.map(s=>`<div class="row${s.amount>0?' top':''}"><div class="mid" style="white-space:normal"><b style="white-space:normal">To ${esc(s.to)}${s.amount?' · '+KES(s.amount):''}</b><small style="white-space:normal">${esc(s.msg)}${s.from?' — '+esc(s.from):''}</small></div><div style="display:flex;flex-direction:column;gap:6px">${s.ok?`<button class="on sm" data-a="wallno" data-id="${esc(s.id)}">On wall ✓</button>`:`<button class="pri sm" data-a="wallok" data-id="${esc(s.id)}">📺 Wall</button>`}<button class="sm" data-a="dismiss" data-id="${esc(s.id)}">Dismiss</button></div></div>`).join(''):'<p class="mute">No shout-outs waiting.</p>';
+ const P=E.filter(e=>e.type==='tip'||e.type==='gift').sort((a,b)=>b.t-a.t).slice(0,10);
+ $('#djpay').innerHTML=P.map(e=>`<div class="row"><div class="mid" style="white-space:normal"><b style="white-space:normal">${e.type==='tip'?'💸 Tip':'🎁 Gift for '+esc((celebs[e.ref]||{}).name||'')} · ${KES(e.amount)}</b>${e.msg?`<small style="white-space:normal">${esc(e.msg)}</small>`:''}</div></div>`).join('')||'<p class="mute">Nothing yet.</p>';
+ $('#djcel').innerHTML=Object.entries(celebs).sort((a,b)=>b[1].t-a[1].t).map(([id,c])=>`<div class="row"><div class="mid"><b>🎉 ${esc(c.name)}</b><small>${esc(c.occ)}</small></div>${c.ok?`<button class="on sm" data-a="cwallno" data-id="${esc(id)}">On wall ✓</button>`:`<button class="pri sm" data-a="cwallok" data-id="${esc(id)}">📺 Wall</button>`}</div>`).join('')||'<p class="mute">None yet.</p>';
+ $('#djstg').innerHTML=ART.map((a,i)=>{const s=stage['a'+i]||{};return `<div class="row"><div class="mid"><b>${esc(a)}</b><small>${s.n||0} votes · ${KES(s.k)}</small></div></div>`}).join('');
+}
+function show(t){$('#patron').hidden=t==='dj';$('#t-dj').hidden=t!=='dj';$('#tabs').hidden=t==='dj';$('#djb').textContent=dj?'Exit DJ':'DJ'}
+function tab(n){['songs','stage','cel','tip'].forEach(x=>{$('#p-'+x).hidden=x!==n});document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));ls.set('tt_tab',n);scrollTo({top:0})}
+async function poll(){
+ try{
+  if(dj){const a=await api.get('')||{};reqs=a.requests||{};shouts=a.shouts||{};done=a.done||{};evs=a.events||{};celebs=a.celebs||{};stage=a.stage||{}}
+  else{[reqs,celebs,stage]=(await Promise.all([api.get('requests'),api.get('celebs'),api.get('stage')])).map(x=>x||{});ls.set('tt_cache',JSON.stringify({reqs,celebs,stage}))}
+  loaded=true;if(DB_URL)await flush();
+  const o=$('#off');o.textContent='Sending your saved actions…';o.hidden=!outbox().length;render();
+ }catch(e){const o=$('#off');o.textContent='Weak signal. Your votes and payments are saved and will send automatically.';o.hidden=false}
+ clearTimeout(pt);pt=setTimeout(poll,dj?2000:4000);
+}
+
+/* ---- payments: simulated STK push until PAY_URL points at the Daraja functions ---- */
+let sig={stop:false},ptitle='',ptimer=null;
+const psleep=ms=>new Promise(r=>setTimeout(r,ms)),pst=x=>{$('#pm').dataset.s=x};
+async function stk(phone,amount,sg){
+ if(!PAY_URL){for(let i=0;i<12&&!sg.stop;i++)await psleep(200);if(sg.stop)throw new Error('stopped');return 'SHK'+Math.random().toString(36).slice(2,8).toUpperCase()}
+ const r=await fetch(PAY_URL+'/stkpush',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,amount})}),d=await r.json();
+ if(!d.ok)throw new Error(d.error||'pay');
+ for(let i=0;i<30&&!sg.stop;i++){await psleep(3000);if(sg.stop)break;
+  const s=await (await fetch(PAY_URL+'/mpesa-status?id='+encodeURIComponent(d.id))).json();
+  if(s.status==='paid')return s.receipt;
+  if(s.status==='cancelled'||s.status==='failed')throw new Error(s.status)}
+ if(sg.stop)throw new Error('stopped');throw new Error('timeout');
+}
+function pay(title,def,cb){ptitle=title;$('#pt').textContent=title;$('#pa').value=def;$('#pph').value=ls.get('tt_ph')||'';$('#ps').textContent=PAY_URL?'':'Demo mode: simulated M-Pesa prompt.';pst('form');$('#pm').hidden=false;pcb=cb}
+function payclose(){if($('#pm').dataset.s==='wait')toast('Cancelled. If you already paid, you’ll get an M-Pesa SMS.');sig.stop=true;clearInterval(ptimer);$('#pm').hidden=true}
+async function paygo(){
+ const amt=Math.round(+$('#pa').value),ph=$('#pph').value.replace(/[\s+-]/g,''),ps=$('#ps');
+ if(!(amt>=1)){ps.textContent='Enter an amount.';return}
+ if(!/^(0[17]\d{8}|254[17]\d{8})$/.test(ph)){ps.textContent='Enter a valid Safaricom number.';return}
+ ls.set('tt_ph',ph);sig={stop:false};const sg=sig;$('#pwa').textContent=KES(amt);pst('wait');
+ let sec=0;$('#pwt').textContent='Waiting…';clearInterval(ptimer);ptimer=setInterval(()=>{sec++;$('#pwt').textContent='Waiting… '+sec+'s'},1000);
+ let code;
+ try{code=await stk(ph,amt,sg)}catch(e){clearInterval(ptimer);if(sg.stop)return;
+  $('#pem').textContent=e.message==='cancelled'?'You cancelled the M-Pesa prompt.':e.message==='timeout'?'No response from M-Pesa. If money left your account you’ll get an SMS.':'Payment failed. You were not charged.';pst('err');return}
+ clearInterval(ptimer);
+ try{await pcb(amt,code)}catch(e){}
+ $('#rca').textContent=KES(amt);$('#rcp').textContent=ptitle;$('#rcc').textContent=code;$('#rcn').textContent=ph.slice(0,4)+' *** '+ph.slice(-3);$('#rct').textContent=new Date().toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'});
+ pst('ok');burst(innerWidth/2,innerHeight/3);cheer();navigator.vibrate&&navigator.vibrate([30,40,30]);poll();
+}
+
+/* ---- actions ---- */
+async function vote(id){
+ if(voted.has(id)){toast('Free vote used. Boost it with 💸 to add more.');return}
+ voted.add(id);saveVoted();if(reqs[id])reqs[id].v=(reqs[id].v||0)+1;render();
+ await api.patch('requests/'+id,{v:inc(1)});
+}
+async function request(title,artist,did,bpm){
+ const now=Date.now();
+ if(now-last.req<20000){toast('Easy! Wait a few seconds before your next request.');return}
+ const key=(title+'|'+artist).toLowerCase(),dup=ranked().find(r=>(r.title+'|'+r.artist).toLowerCase()===key);
+ if(dup){
+  if(voted.has(dup.id))toast('Already in the queue. Boost it with 💸 to push it up.');
+  else{await vote(dup.id);toast('Already in the queue. Your vote was added.')}
+  return;
+ }
+ last.req=now;
+ const id=await api.post('requests',bpm>0?{title,artist,v:1,t:now,bpm}:{title,artist,v:1,t:now});
+ voted.add(id);saveVoted();toast('Requested! The DJ can see it now.');
+ if(did)jsonp('https://api.deezer.com/track/'+did).then(d=>{if(d&&d.bpm>0)return api.patch('requests/'+id,{bpm:d.bpm})}).catch(()=>{});
+}
+async function finish(id,s){
+ const r=reqs[id];if(!r)return;
+ await api.put('done/'+id,{...r,s,d:Date.now()});await api.del('requests/'+id);delete reqs[id];render();
+}
+async function search(){
+ const q=$('#q').value.trim();if(!q)return;
+ $('#res').innerHTML='<p class="mute">Searching…</p>';
+ const w=q.toLowerCase().split(/\s+/);
+ const mine=catalog.filter(x=>{const t=(x.t+' '+x.a).toLowerCase();return w.every(k=>t.includes(k))}).slice(0,8).map(x=>({title:x.t,artist:x.a,bpm:x.b,img:'',own:1}));
+ let ext=[];
+ try{const d=await jsonp('https://api.deezer.com/search?q='+encodeURIComponent(q)+'&limit=6');
+  ext=(d.data||[]).map(x=>({id:x.id,title:x.title,artist:(x.artist&&x.artist.name)||'',img:(x.album&&x.album.cover_small)||''}))}catch(e){}
+ found=[...mine,...ext];
+ $('#res').innerHTML=found.map((x,i)=>`<div class="row">${x.img?`<img src="${esc(x.img)}" alt="" width="44" height="44">`:''}<div class="mid"><b>${esc(x.title)}</b><small>${x.own?'✓ In the DJ’s crate · ':''}${esc(x.artist)}</small></div><button class="pri" data-a="pick" data-i="${i}">Request</button></div>`).join('')+`<button class="wide" data-a="manual">Can’t find it? Request what I typed</button>`;
+}
+async function loadCatalog(){
+ try{const c=await api.get('catalog');catalog=Array.isArray(c)?c.filter(Boolean):Object.values(c||{})}catch(e){}
+ if(!DB_URL&&!catalog.length)catalog=[1,2,3,4].map(n=>({t:'Demo Track '+n,a:'Demo Artist',b:[140,128,150,98][n-1]}));
+ const el=$('#crateinfo');if(el)el.textContent=catalog.length?catalog.length+' tracks in the crate.':'No crate loaded yet.';
+}
+function parseCsv(txt){
+ const L=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim());if(L.length<2)return[];
+ const d=L[0].includes('\t')?'\t':',';
+ const sp=l=>{const o=[];let c='',q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===d&&!q){o.push(c);c=''}else c+=ch}o.push(c);return o.map(v=>v.trim())};
+ const h=sp(L[0]).map(v=>v.toLowerCase()),ix=re=>h.findIndex(v=>re.test(v));
+ const ti=ix(/^(track\s*)?(title|name)|^song/),ar=ix(/artist/),bp=ix(/bpm|tempo/);
+ if(ti<0)return[];
+ return L.slice(1).map(l=>{const c=sp(l);return{t:c[ti]||'',a:ar>=0?c[ar]||'':'',b:bp>=0?Math.round(parseFloat(c[bp]))||0:0}}).filter(x=>x.t).slice(0,2000);
+}
+async function seed(){
+ const now=Date.now();
+ for(const [t,b,n] of [['Demo Amapiano Track',112,6],['Demo Gengetone Track',100,4],['Demo Afrobeats Track',104,3],['Demo Hip-Hop Track',92,2]]){
+  const id=await api.post('requests',{title:t,artist:'Demo artist',v:n,k:n*50,bpm:b,t:now});await ev('boost',n*50,{ref:id})}
+ const c=await api.post('celebs',{name:'Brian',occ:'30th birthday',t:now,g:700,n:3,ok:true});await ev('gift',700,{ref:c});
+ await ev('tip',500,{msg:'Keep it going!'});await api.post('shouts',{to:'DJ',msg:'Happy birthday Brian! 🎂',from:'Team Nairobi',t:now,amount:200,seen:false,ok:true});await ev('shout',200,{});
+ for(let i=0;i<3;i++){await api.patch('stage/a'+i,{n:inc(8-i*3),k:inc((8-i*3)*50)});await ev('stage',(8-i*3)*50,{ref:'a'+i})}
+}
+
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ navigator.vibrate&&navigator.vibrate(8);
+ if(b.dataset.tab){tab(b.dataset.tab);return}
+ if(b.dataset.t){show(b.dataset.t);return}
+ const a=b.dataset.a,id=b.dataset.id;
+ try{
+  if(a==='search')await search();
+  else if(a==='pick'){const x=found[+b.dataset.i];if(x){await request(x.title,x.artist,x.id,x.bpm);burst(e.clientX,e.clientY);cheer()}}
+  else if(a==='manual'){const q=$('#q').value.trim();if(q&&rude(q)){toast(KIND);return}if(q){await request(q,'',null);burst(e.clientX,e.clientY);cheer()}}
+  else if(a==='vote'){await vote(id);burst(e.clientX,e.clientY);cheer()}
+  else if(a==='boost')pay('Boost this track',50,async amt=>{const n=Math.max(1,Math.floor(amt/50));if(reqs[id]){reqs[id].v=(reqs[id].v||0)+n}await api.patch('requests/'+id,{v:inc(n),k:inc(amt)});await ev('boost',amt,{ref:id})});
+  else if(a==='svote'){const i=+b.dataset.i,k='a'+i;if(voted.has('S'+i)){toast('You already voted for them. Boost with 💸 to lift them higher.');return}voted.add('S'+i);saveVoted();(stage[k]=stage[k]||{}).n=(stage[k].n||0)+1;render();await api.patch('stage/'+k,{n:inc(1)});burst(e.clientX,e.clientY);cheer()}
+  else if(a==='stage'){const i=+b.dataset.i,k='a'+i;pay('Boost '+ART[i]+' for the next stage',50,async amt=>{await api.patch('stage/'+k,{n:inc(Math.max(1,Math.floor(amt/50))),k:inc(amt)});await ev('stage',amt,{ref:k})})}
+  else if(a==='gift')pay('Surprise them with a gift',100,async amt=>{await api.patch('celebs/'+id,{g:inc(amt),n:inc(1)});await ev('gift',amt,{ref:id})});
+  else if(a==='tip'){const msg=$('#tm').value.trim();if(rude(msg)){toast(KIND);return}pay('Tip the DJ',100,async amt=>{await ev('tip',amt,{msg});$('#tm').value=''})}
+  else if(a==='celadd'){const name=$('#cn').value.trim();if(!name){toast('Add a name first.');return}if(rude(name+' '+$('#co').value)){toast(KIND);return}await api.post('celebs',{name,occ:$('#co').value.trim()||'Celebrating',t:Date.now(),g:0,n:0});$('#cn').value=$('#co').value='';toast('You’re on the screen! 🎉');burst(e.clientX,e.clientY);cheer()}
+  else if(a==='chip')$('#pa').value=b.dataset.v;
+  else if(a==='paycancel'||a==='paydone')payclose();
+  else if(a==='payretry')pst('form');
+  else if(a==='paygo')await paygo();
+  else if(a==='seed'){await seed();toast('Demo data loaded.')}
+  else if(a==='played'){await finish(id,'played');cheer()}
+  else if(a==='skip')await finish(id,'skipped');
+  else if(a==='bpm'){const v=parseFloat(prompt('BPM for this track?',(reqs[id]&&reqs[id].bpm)||''));if(v>0){await api.patch('requests/'+id,{bpm:v});if(reqs[id])reqs[id].bpm=v;render()}}
+  else if(a==='wallok'||a==='wallno')await api.patch('shouts/'+id,{ok:a==='wallok'});
+  else if(a==='cwallok'||a==='cwallno')await api.patch('celebs/'+id,{ok:a==='cwallok'});
+  else if(a==='dismiss')await api.patch('shouts/'+id,{seen:true});
+  else if(a==='shout'){
+   const msg=$('#msg').value.trim();
+   if(!msg){toast('Type a message first.');return}
+   if(rude(msg+' '+$('#from').value)){toast(KIND);return}
+   if(Date.now()-last.shout<30000){toast('Wait a moment before another shout-out.');return}
+   const from=$('#from').value.trim(),tip=Math.round(+$('#st').value)||0,to=$('#to').value;ls.set('tt_name',from);
+   const send=async amount=>{last.shout=Date.now();await api.post('shouts',{to,msg,from,t:Date.now(),seen:false,amount});if(amount)await ev('shout',amount,{});$('#msg').value=$('#st').value='';toast('Shout-out sent to the booth.')};
+   if(tip>0)pay('Tip with your shout-out',tip,amt=>send(amt));
+   else{await send(0);burst(e.clientX,e.clientY);cheer()}
+  }
+  else if(a==='dj'){
+   if(dj){dj=false;show('req')}
+   else if(prompt('DJ PIN')===DJ_PIN){dj=true;show('dj')}
+   else toast('Wrong PIN.');
+  }
+ }catch(err){toast('Something went wrong. Try again.')}
+ if(a!=='paygo')poll();
+});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')search().catch(()=>{})});
+$('#to').innerHTML=WHO.map(w=>`<option>${esc(w)}</option>`).join('');
+$('#from').value=ls.get('tt_name')||'';
+$('#csv').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const items=parseCsv(await f.text());
+  if(!items.length){toast('Could not read that file. It needs a title column.');return}
+  await api.put('catalog',items);catalog=items;$('#crateinfo').textContent=items.length+' tracks in the crate.';toast(items.length+' tracks loaded.')}
+ catch(err){toast('Upload failed. Try again.')}
+ e.target.value='';
+});
+$('#floor').innerHTML=scene();
+$('#demo').hidden=!!DB_URL;
+try{const c=JSON.parse(ls.get('tt_cache')||'null');if(c){reqs=c.reqs||{};celebs=c.celebs||{};stage=c.stage||{};loaded=true;render()}}catch(e){}
+let ip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#inst').hidden=false});
+$('#inst').onclick=async()=>{if(ip){ip.prompt();await ip.userChoice;ip=null;$('#inst').hidden=true}};
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+addEventListener('online',()=>poll());
+tab(ls.get('tt_tab')||'songs');
+loadCatalog();
+poll();
+</script></body></html>
