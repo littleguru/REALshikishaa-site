@@ -28,6 +28,7 @@ header{border-bottom-width:.4vmin}footer{border-top-width:.4vmin}
 .bar{grid-column:2/4;height:1.4vmin;background:#222;border-radius:9px;overflow:hidden;margin-top:-1vmin}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--g))}
 .qr{height:26vmin;border-radius:2vmin;margin-top:2vmin;background:#fff;padding:1vmin}
 .spons{font-size:2.8vmin;letter-spacing:.3vmin;color:var(--mute)}.spons b{color:var(--tx);font-size:3.4vmin}
+.pill{display:inline-block;margin-top:3vmin;padding:1vmin 3vmin;border:.4vmin solid var(--p);border-radius:99px;font-size:3.4vmin;font-weight:800;color:var(--g)}
 #hint{position:fixed;right:2vmin;bottom:9vmin;font-size:1.8vmin;color:var(--mute);transition:opacity 1s}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
 </style></head><body>
@@ -47,14 +48,16 @@ const BAD=new Set('fuck fucks fucked fucker fucking motherfucker shit shitty bit
 function rude(t){const n=String(t||'').toLowerCase().replace(/[@4]/g,'a').replace(/0/g,'o').replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/[5$]/g,'s').replace(/(.)\1{2,}/g,'$1$1');
  if(n.split(/[^a-z]+/).some(x=>BAD.has(x)))return true;
  const q=n.replace(/[^a-z]/g,'').replace(/(.)\1+/g,'$1');return BADS.some(x=>q.includes(x.replace(/(.)\1+/g,'$1')))}
-let D={shouts:{},celebs:{},stage:{},requests:{}},shown=new Set(),idx=0;
+let D={shouts:{},celebs:{},stage:{},requests:{},wall:{}},shown=new Set(),idx=0,lastPick=0;
 const get=p=>fetch(`${DB}/tt/${p}.json`).then(r=>r.json());
-async function refresh(){try{const [s,c,g,r]=await Promise.all(['shouts','celebs','stage','requests'].map(get));D={shouts:s||{},celebs:c||{},stage:g||{},requests:r||{}}}catch(e){}}
+async function refresh(){try{const [s,c,g,r,w]=await Promise.all(['shouts','celebs','stage','requests','wall'].map(get));D={shouts:s||{},celebs:c||{},stage:g||{},requests:r||{},wall:w||{}}}catch(e){}}
 const shouts=()=>Object.entries(D.shouts).map(([id,s])=>({id,...s})).filter(s=>s.ok&&!s.seen&&s.msg&&!rude(s.msg+' '+(s.from||''))).sort((a,b)=>(b.amount>0)-(a.amount>0)||b.t-a.t);
 const celebs=()=>Object.entries(D.celebs).map(([id,c])=>({id,...c})).filter(c=>c.ok&&!rude(c.name+' '+(c.occ||''))).sort((a,b)=>b.t-a.t);
+const pick=()=>{const p=(D.wall||{}).pick;return p&&p.on&&p.title&&!rude(p.title+' '+(p.artist||''))?p:null};
 const V={
  shout:s=>`<div class="lab">${s.amount>0?'⚡ BOOSTED SHOUT-OUT':'📣 SHOUT-OUT'} · TO ${esc(s.to).toUpperCase()}</div><div class="big">“${esc(s.msg)}”</div><div class="sub">— ${esc(s.from||'Anonymous')}</div>`,
  celeb:c=>`<div class="lab">🎉 CELEBRATING TONIGHT</div><div class="huge">${esc(c.name)}</div><div class="big" style="margin-top:2vmin">${esc(c.occ)}</div><div class="sub">${c.n||0} gift${c.n==1?'':'s'} so far · scan to join in</div>`,
+ pick:p=>`<div class="lab">🎧 DJ’S PICK · THE CROWD IS FEELING THIS</div><div class="huge" style="font-size:10vmin">${esc(p.title)}</div>${p.artist?`<div class="big" style="margin-top:2vmin">${esc(p.artist)}</div>`:''}<div class="pill">${p.v?p.v+' crowd vote'+(p.v==1?'':'s'):'Requested by the crowd'}${p.bpm?' · '+Math.round(p.bpm)+' BPM':''}</div>`,
  stage:()=>{const L=ART.map((a,i)=>({a,n:(D.stage['a'+i]||{}).n||0})).sort((x,y)=>y.n-x.n).slice(0,4),mx=Math.max(1,L[0].n);
   return `<div class="lab">🎤 WHO HITS THE STAGE NEXT?</div><div class="rows">${L.map((r,i)=>`<div class="rw"><div class="n">${i+1}</div><div class="t">${esc(r.a)}</div><small>${r.n} votes</small><div class="bar"><i style="width:${Math.round(100*r.n/mx)}%"></i></div></div>`).join('')}</div>`},
  queue:()=>{const L=Object.values(D.requests).sort((a,b)=>(b.v||0)-(a.v||0)).slice(0,5),mx=Math.max(1,(L[0]||{}).v||1);
@@ -63,14 +66,18 @@ const V={
  cta:()=>`<div class="lab">YOUR TURN</div><div class="big">Request a song · Vote for artists · Send a shout-out</div><div class="huge" style="font-size:8vmin;margin-top:2vmin">${esc(URL_TXT)}</div>${QR_IMG?`<img class="qr" src="${esc(QR_IMG)}" alt="QR code">`:''}`
 };
 function cycle(){
- const L=[()=>V.stage(),()=>V.queue()];
+ const L=[];const p=pick();
+ if(p)L.push(()=>V.pick(p));
+ L.push(()=>V.stage(),()=>V.queue());
  shouts().slice(0,3).forEach(s=>L.push(()=>V.shout(s)));
- celebs().slice(0,2).forEach(c=>L.push(()=>V.celeb(c)));
+ celebs().slice(0,3).forEach(c=>L.push(()=>V.celeb(c)));
+ if(p)L.push(()=>V.pick(p));
  L.push(()=>V.sponsor(),()=>V.cta());return L;
 }
 function tick(){
- const f=shouts().find(s=>!shown.has(s.id));let h,ms=9000;
- if(f){shown.add(f.id);h=V.shout(f);ms=10000}
+ const f=shouts().find(s=>!shown.has(s.id)),p=pick();let h,ms=9000;
+ if(p&&p.t!==lastPick){lastPick=p.t;h=V.pick(p);ms=12000}   // a new DJ pick jumps the queue
+ else if(f){shown.add(f.id);h=V.shout(f);ms=10000}
  else{const L=cycle();h=L[idx++%L.length]()}
  $('#stage').innerHTML=`<div class="slide">${h}</div>`;
  setTimeout(tick,ms);
