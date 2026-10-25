@@ -92,8 +92,9 @@ button.pri{box-shadow:0 0 16px rgba(57,255,20,.35)}
 .mp{color:#3ddc84}.sm{padding:9px 10px}.cel{border-color:var(--p)}
 
 /* modern shell: tabs, sheet, skeletons */
-header{padding-top:calc(14px + env(safe-area-inset-top))}body{padding-bottom:96px}#toast{bottom:calc(78px + env(safe-area-inset-bottom))}
-#tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0e0e14ee;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:40}
+header{padding-top:calc(14px + env(safe-area-inset-top))}body{padding-bottom:112px}#toast{bottom:calc(88px + env(safe-area-inset-bottom))}
+/* tabs float left so the bottom-right corner stays free for the Netlify badge */
+#tabs{position:fixed;left:10px;right:96px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;background:#0e0e14ee;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:20px;padding:6px;z-index:40}
 #tabs button{flex:1;background:none;border:0;border-radius:12px;padding:6px 0;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px}
 #tabs button i{font-style:normal;font-size:22px;transition:transform .15s}#tabs button.on{color:var(--g)}#tabs button.on i{transform:translateY(-2px) scale(1.15)}
 .tab{animation:tin .25s ease-out}@keyframes tin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -110,6 +111,7 @@ header{padding-top:calc(14px + env(safe-area-inset-top))}body{padding-bottom:96p
 .spin{width:54px;height:54px;border-radius:50%;border:5px solid var(--line);border-top-color:#12b24f;margin:8px auto 14px;animation:rot2 .9s linear infinite}@keyframes rot2{to{transform:rotate(360deg)}}
 .tick{width:64px;height:64px;border-radius:50%;background:#12b24f;color:#fff;font-size:36px;display:grid;place-items:center;margin:4px auto 10px;animation:pop .4s cubic-bezier(.3,1.6,.5,1)}.tick.bad{background:#c0392b}@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
 .rc{margin:12px 0;border:1px dashed var(--line);border-radius:12px;padding:10px}.rc div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:14px}.rc span{color:var(--mute)}#rcc{font-family:monospace;letter-spacing:1px;color:var(--g)}
+.wallbox{position:relative;width:100%;aspect-ratio:16/9;border:1px solid var(--p);border-radius:14px;overflow:hidden;background:#000;margin:8px 0}.wallbox iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0}.lnk{color:var(--g);font-weight:700}
 </style></head><body>
 <header>
 <svg viewBox="0 0 120 120" role="img" aria-label="Shikishaa logo"><rect width="120" height="120" rx="26" fill="#0b0b0f" stroke="#26262f"/><g fill="none" stroke="#39ff14" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 58 60 20l42 38"/><path d="M30 54v44h60V54"/></g><g fill="#b026ff" class="eq"><rect x="41" y="74" width="7" height="16" rx="3.5"/><rect x="51" y="62" width="7" height="28" rx="3.5"/><rect x="61" y="70" width="7" height="20" rx="3.5"/><rect x="71" y="58" width="7" height="32" rx="3.5"/></g></svg>
@@ -149,7 +151,10 @@ header{padding-top:calc(14px + env(safe-area-inset-top))}body{padding-bottom:96p
 </div>
 <section id="t-dj" hidden>
 <h2>Night stats</h2><div class="stats" id="stats"></div>
-<h2>Club earnings</h2><p class="mute">Boosts and stage votes: 60% club, 30% DJ/artists, 10% Shikishaa. Tips, shout-outs and gifts: 90% recipient, 10% Shikishaa.</p><div class="stats" id="club"></div>
+<h2>Tonight’s earnings</h2><p class="mute">Your take-home and the artists’, after all fees. Track boosts and tips go to the DJ; stage votes go to the artists; shout-outs go to whoever they were sent to.</p><div class="stats" id="club"></div>
+<h2>Big screen wall</h2><p class="mute">Live preview of the club screen. Tap 📺 Wall on any track, shout-out or celebration below to put it up for the whole room.</p>
+<div class="wallbox" id="wallbox"><iframe id="wallf" title="Wall preview"></iframe></div>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><a class="lnk" href="/wall.html" target="_blank" rel="noopener">Open full screen ↗</a><button class="pri sm" data-a="cast">📺 Cast to club screen</button><button class="sm" data-a="wallclear">Clear DJ pick</button><button class="sm" data-a="walltest">Send a test shout to the wall</button></div>
 <h2>Queue</h2><p class="mute">Votes count once per phone, boosts add more. A longer bar means more of the crowd wants it.</p><div id="djq"></div>
 <h2>Shout-outs</h2><p class="mute">Only items you send to the wall appear on the big screen (open <b>/wall.html</b> on the venue display).</p><div id="djshouts"></div>
 <h2>Tips &amp; gifts</h2><div id="djpay"></div>
@@ -157,6 +162,7 @@ header{padding-top:calc(14px + env(safe-area-inset-top))}body{padding-bottom:96p
 <h2>Stage votes</h2><div id="djstg"></div>
 <h2>Crate</h2><p class="mute" id="crateinfo"></p><input type="file" id="csv" accept=".csv,.txt,.tsv"><p class="mute">Export your playlist from Serato, rekordbox or Traktor as CSV/TXT (title, artist, BPM columns) and upload it. Patrons search it first, with your BPMs.</p>
 <button class="wide" data-a="seed">Load demo data</button>
+<button class="wide" data-a="reset">Reset demo (clear tonight’s data)</button>
 </section>
 </main>
 <nav id="tabs" aria-label="Main"><button class="on" data-tab="songs"><i>🎵</i>Songs</button><button data-tab="stage"><i>🎤</i>Stage</button><button data-tab="cel"><i>🎉</i>Celebrate</button><button data-tab="tip"><i>💸</i>Tip</button></nav>
@@ -242,9 +248,12 @@ function scene(){
  const pax=PC.map((c,i)=>{const x=124+i*21;return `<rect x="${x}" y="69" width="17" height="15" rx="2.5" fill="#1a0d2e" stroke="${i%2?'#00e5ff':'#ff2e93'}" stroke-width=".8"/><g class="pax" style="--d:${(i*.11).toFixed(2)}s;--t:${(.38+(i%3)*.08).toFixed(2)}s"><circle cx="${x+8.5}" cy="75.5" r="3.3" fill="${c}"/><rect x="${x+4}" y="78.5" width="9" height="5.5" rx="2.7" fill="${c}"/><rect class="pa" style="transform-origin:${x+3.1}px 78px;--d:${(i*.07).toFixed(2)}s" x="${x+2}" y="70.5" width="2.2" height="7.5" rx="1.1" fill="${c}"/></g>`}).join('');
  const lights=[0,1,2,3,4,5].map(i=>`<circle class="lt" style="--d:${(i*.15).toFixed(2)}s" cx="${192+i*11}" cy="55" r="2"/>`).join('');
  const wheel=cx=>`<g class="wh" style="transform-origin:${cx}px 106px"><circle cx="${cx}" cy="106" r="9" fill="#0b0b10" stroke="#555" stroke-width="1"/><circle cx="${cx}" cy="106" r="5" fill="#1c1c28" stroke="#39ff14" stroke-width=".8"/><path d="M${cx} 101v10M${cx-5} 106h10" stroke="#b026ff" stroke-width="1.2"/></g>`;
- const out=[[24,0,'#39ff14',.5],[62,.2,'#ff2e93',.62],[318,.1,'#00e5ff',.56],[354,.3,'#ffd400',.5]].map(([x,d,c,t])=>`<g transform="translate(${x} 78) scale(.62)">${dancer(c,d,t)}</g>`).join('');
+ /* dancers: [x, y, scale, colour, delay, speed]. "back" is drawn before the bus (behind it), "front" after it (in front of it). */
+ const dl=l=>l.map(([x,y,s,c,d,t])=>`<g transform="translate(${x} ${y}) scale(${s})">${dancer(c,d,t)}</g>`).join('');
+ const back=dl([[8,80,.6,'#39ff14',0,.5],[50,80,.6,'#ff2e93',.2,.62],[106,76,.62,'#00e5ff',.1,.56],[268,76,.62,'#ffd400',.3,.5],[362,80,.6,'#b026ff',.15,.6]]);
+ const front=dl([[112,83,.8,'#ffd400',.05,.5],[140,83,.8,'#39ff14',.25,.44],[254,83,.8,'#ff2e93',.15,.52],[282,83,.8,'#00e5ff',.35,.46]]);
  const notes=[[150,0,'♪'],[166,1,'♫'],[180,2,'♪']].map(([x,d,n])=>`<text class="nt" x="${x}" y="50" style="animation-delay:${d}s">${n}</text>`).join('');
- return `<svg class="scene" viewBox="0 0 390 130" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A nganya bus with passengers dancing"><defs><linearGradient id="liv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a1fd1"/><stop offset="1" stop-color="#e0208f"/></linearGradient><linearGradient id="beam" x1="0" x2="1"><stop offset="0" stop-color="#fff8c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff8c4" stop-opacity="0"/></linearGradient><radialGradient id="gg"><stop offset="0" stop-color="#39ff14" stop-opacity=".9"/><stop offset="1" stop-color="#39ff14" stop-opacity="0"/></radialGradient><radialGradient id="gp"><stop offset="0" stop-color="#b026ff" stop-opacity=".95"/><stop offset="1" stop-color="#b026ff" stop-opacity="0"/></radialGradient><radialGradient id="mn"><stop offset="0" stop-color="#ff7ad9"/><stop offset="1" stop-color="#ff2e93" stop-opacity="0"/></radialGradient></defs><circle cx="338" cy="26" r="16" fill="url(#mn)" opacity=".8"/>${sky(B2,'#1f1438','#00e5ff','sky1')}${sky(B1,'#130d24','#ffd400','sky2')}<rect y="108" width="390" height="22" fill="#0c0a14"/><rect y="108" width="390" height="1.5" fill="#b026ff"/><line class="dash" x1="0" x2="420" y1="121" y2="121" stroke="#f2f2f5" stroke-opacity=".35" stroke-width="1.6" stroke-dasharray="14 12"/>${out}<ellipse class="ug" cx="198" cy="113" rx="92" ry="6" fill="url(#gg)"/><ellipse class="ug" style="animation-delay:.46s" cx="198" cy="113" rx="92" ry="6" fill="url(#gp)"/><g class="bus"><polygon points="279,93 350,80 350,114 279,99" fill="url(#beam)"/><rect x="122" y="58" width="152" height="6" rx="3" fill="#2a1646"/><rect x="140" y="51" width="34" height="8" rx="2" fill="#1b1230" stroke="#b026ff" stroke-width=".8"/><circle class="spk" cx="150" cy="55" r="3" fill="#39ff14"/><circle class="spk" cx="164" cy="55" r="3" fill="#39ff14"/><rect x="186" y="52" width="64" height="6" rx="3" fill="#1b1230"/>${lights}<rect x="118" y="62" width="160" height="44" rx="7" fill="url(#liv)" stroke="#b026ff" stroke-width=".8"/>${pax}<path d="M250 69h20q4 0 4 4v11h-24z" fill="#2b1850" stroke="#00e5ff" stroke-width=".8"/><circle cx="262" cy="76" r="3" fill="#ffd400"/><rect x="118" y="90" width="160" height="2.4" fill="#39ff14"/><path d="M128 92.5l1.7 3.5 3.8.5-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.7 3.8-.5z" fill="#ffd400"/><path d="M268 93.5l-6.5 6.5h4.2l-3.2 5 7.5-7h-4.4z" fill="#00e5ff"/><text x="198" y="102" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="8" letter-spacing="1" fill="#fff">THE TRAP HOUSE</text><circle cx="277" cy="96" r="2.6" fill="#fff8c4"/>${wheel(148)}${wheel(246)}</g>${notes}</svg>`;
+ return `<svg class="scene" viewBox="0 0 390 130" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A nganya bus with passengers dancing"><defs><linearGradient id="liv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a1fd1"/><stop offset="1" stop-color="#e0208f"/></linearGradient><linearGradient id="beam" x1="0" x2="1"><stop offset="0" stop-color="#fff8c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff8c4" stop-opacity="0"/></linearGradient><radialGradient id="gg"><stop offset="0" stop-color="#39ff14" stop-opacity=".9"/><stop offset="1" stop-color="#39ff14" stop-opacity="0"/></radialGradient><radialGradient id="gp"><stop offset="0" stop-color="#b026ff" stop-opacity=".95"/><stop offset="1" stop-color="#b026ff" stop-opacity="0"/></radialGradient><radialGradient id="mn"><stop offset="0" stop-color="#ff7ad9"/><stop offset="1" stop-color="#ff2e93" stop-opacity="0"/></radialGradient></defs><circle cx="338" cy="26" r="16" fill="url(#mn)" opacity=".8"/>${sky(B2,'#1f1438','#00e5ff','sky1')}${sky(B1,'#130d24','#ffd400','sky2')}<rect y="108" width="390" height="22" fill="#0c0a14"/><rect y="108" width="390" height="1.5" fill="#b026ff"/><line class="dash" x1="0" x2="420" y1="121" y2="121" stroke="#f2f2f5" stroke-opacity=".35" stroke-width="1.6" stroke-dasharray="14 12"/>${back}<ellipse class="ug" cx="198" cy="113" rx="92" ry="6" fill="url(#gg)"/><ellipse class="ug" style="animation-delay:.46s" cx="198" cy="113" rx="92" ry="6" fill="url(#gp)"/><g class="bus"><polygon points="279,93 350,80 350,114 279,99" fill="url(#beam)"/><rect x="122" y="58" width="152" height="6" rx="3" fill="#2a1646"/><rect x="140" y="51" width="34" height="8" rx="2" fill="#1b1230" stroke="#b026ff" stroke-width=".8"/><circle class="spk" cx="150" cy="55" r="3" fill="#39ff14"/><circle class="spk" cx="164" cy="55" r="3" fill="#39ff14"/><rect x="186" y="52" width="64" height="6" rx="3" fill="#1b1230"/>${lights}<rect x="118" y="62" width="160" height="44" rx="7" fill="url(#liv)" stroke="#b026ff" stroke-width=".8"/>${pax}<path d="M250 69h20q4 0 4 4v11h-24z" fill="#2b1850" stroke="#00e5ff" stroke-width=".8"/><circle cx="262" cy="76" r="3" fill="#ffd400"/><rect x="118" y="90" width="160" height="2.4" fill="#39ff14"/><path d="M128 92.5l1.7 3.5 3.8.5-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.7 3.8-.5z" fill="#ffd400"/><path d="M268 93.5l-6.5 6.5h4.2l-3.2 5 7.5-7h-4.4z" fill="#00e5ff"/><text x="198" y="102" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="8" letter-spacing="1" fill="#fff">THE TRAP HOUSE</text><circle cx="277" cy="96" r="2.6" fill="#fff8c4"/>${wheel(148)}${wheel(246)}</g>${notes}${front}</svg>`;
 }
 const seenIds=new Set();const fresh=id=>seenIds.has(id)?'':(seenIds.add(id),' new');
 function render(){
@@ -255,21 +264,30 @@ function render(){
  $('#stg').innerHTML=ord.map((i,r)=>{const n=sn(i),f=voted.has('S'+i);return `<div class="row${r===0&&n>0?' top':''}"><div class="rk">${r+1}</div><div class="mid"><b>${esc(ART[i])}</b><small>${n} vote${n==1?'':'s'}${r===0&&n>0?' · 🔥 leading':''}</small><div class="heat"><i style="width:${Math.round(100*n/mxs)}%"></i></div></div><button class="vote sm${f?' on':''}" data-a="svote" data-i="${i}">${f?'✓ Voted':'▲ Free'}</button><button class="pri sm" data-a="stage" data-i="${i}" aria-label="Boost with M-Pesa">💸</button></div>`}).join('');
  $('#cel').innerHTML=Object.entries(celebs).sort((a,b)=>b[1].t-a[1].t).map(([id,c])=>`<div class="row cel${fresh('c'+id)}"><div class="mid"><b>🎉 ${esc(c.name)}</b><small>${esc(c.occ)} · ${c.n||0} gift${c.n==1?'':'s'} · ${KES(c.g)}</small></div><button class="pri sm" data-a="gift" data-id="${esc(id)}">🎁 Gift</button></div>`).join('')||'<p class="mute">No celebrations yet.</p>';
  if(!dj)return;
- const D=Object.values(done),pl=D.filter(d=>d.s==='played').length,E=Object.values(evs);
+ /* DJ view: earnings are net. Gross and Shikishaa's share are never shown here. */
+ const D=Object.values(done),pl=D.filter(d=>d.s==='played').length,E=Object.values(evs),S=Object.values(shouts);
  const votes=[...Object.values(reqs),...D].reduce((n,r)=>n+(r.v||0),0);
- const bv=sum(E.filter(e=>e.type==='boost'||e.type==='stage')),oth=sum(E.filter(e=>e.type!=='boost'&&e.type!=='stage'));
- $('#stats').innerHTML=[['Requests',L.length+D.length],['Votes',votes],['Played',pl],['Skipped',D.length-pl],['Shout-outs',Object.keys(shouts).length],['Tips',KES(sum(E.filter(e=>e.type==='tip')))]].map(([k,v])=>`<div class="st"><b>${v}</b><small>${k}</small></div>`).join('');
- $('#club').innerHTML=[['Gross',bv+oth],['Club earns',bv*.6],['DJ & artists',bv*.3+oth*.9],['Shikishaa',bv*.1+oth*.1]].map(([k,v])=>`<div class="st"><b>${KES(v)}</b><small>${k}</small></div>`).join('')+`<div class="st"><b>${E.length}</b><small>Payments</small></div>`;
+ const T=t=>sum(E.filter(e=>e.type===t));
+ const boosts=T('boost'),stg=T('stage'),tips=T('tip'),gifts=T('gift');
+ const paid=S.filter(s=>s.amount>0),djSh=sum(paid.filter(s=>s.to==='DJ')),arSh=sum(paid.filter(s=>s.to!=='DJ'));
+ const djE=boosts*.3+tips*.9+djSh*.9,arE=stg*.3+arSh*.9;
+ const stageVotes=Object.values(stage).reduce((n,s)=>n+(s.n||0),0);
+ const tile=(k,v)=>`<div class="st"><b>${v}</b><small>${k}</small></div>`;
+ $('#stats').innerHTML=[['Requests',L.length+D.length],['Votes',votes],['Played',pl],['Skipped',D.length-pl],['Shout-outs',S.length],['Boosts',E.filter(e=>e.type==='boost').length],['Stage votes',stageVotes],['Celebrations',Object.keys(celebs).length]].map(([k,v])=>tile(k,v)).join('');
+ $('#club').innerHTML=[['DJ earnings',KES(djE)],['Artist earnings',KES(arE)],['Your tips',KES(tips*.9)],['Gifts to celebrants',KES(gifts*.9)]].map(([k,v])=>tile(k,v)).join('');
  const mx=Math.max(1,...L.map(r=>r.v||0));
- $('#djq').innerHTML=L.length?L.map((r,i)=>{const v=r.v||0,hot=i===0&&v>1;return `<div class="row dj${hot?' top':''}">${hot?'<div class="tag">🔥 Crowd pick</div>':''}<div class="rk">${i+1}</div><div class="mid"><b>${esc(r.title)}</b><small>${esc(r.artist)} · ${KES(r.k)}</small><div class="heat"><i style="width:${Math.max(6,Math.round(100*v/mx))}%"></i></div></div><div class="hot"><b>${v}</b><small>${v===1?'vote':'votes'}</small></div><button class="bpmb" data-a="bpm" data-id="${esc(r.id)}">${r.bpm?Math.round(r.bpm):'?'}<small>BPM</small></button><div class="acts"><button class="pri" data-a="played" data-id="${esc(r.id)}">Played</button><button data-a="skip" data-id="${esc(r.id)}">Skip</button></div></div>`}).join(''):'<p class="mute">Queue is empty.</p>';
+ $('#djq').innerHTML=L.length?L.map((r,i)=>{const v=r.v||0,hot=i===0&&v>1;return `<div class="row dj${hot?' top':''}">${hot?'<div class="tag">🔥 Crowd pick</div>':''}<div class="rk">${i+1}</div><div class="mid"><b>${esc(r.title)}</b><small>${esc(r.artist)} · ${KES(r.k)}</small><div class="heat"><i style="width:${Math.max(6,Math.round(100*v/mx))}%"></i></div></div><div class="hot"><b>${v}</b><small>${v===1?'vote':'votes'}</small></div><button class="bpmb" data-a="bpm" data-id="${esc(r.id)}">${r.bpm?Math.round(r.bpm):'?'}<small>BPM</small></button><div class="acts"><button class="pri" data-a="played" data-id="${esc(r.id)}">Played</button><button data-a="skip" data-id="${esc(r.id)}">Skip</button><button data-a="pickwall" data-id="${esc(r.id)}">📺 Wall</button></div></div>`}).join(''):'<p class="mute">Queue is empty.</p>';
  const SH=Object.entries(shouts).map(([id,s])=>({id,...s})).filter(s=>!s.seen).sort((a,b)=>(b.amount>0)-(a.amount>0)||b.t-a.t);
  $('#djshouts').innerHTML=SH.length?SH.map(s=>`<div class="row${s.amount>0?' top':''}"><div class="mid" style="white-space:normal"><b style="white-space:normal">To ${esc(s.to)}${s.amount?' · '+KES(s.amount):''}</b><small style="white-space:normal">${esc(s.msg)}${s.from?' — '+esc(s.from):''}</small></div><div style="display:flex;flex-direction:column;gap:6px">${s.ok?`<button class="on sm" data-a="wallno" data-id="${esc(s.id)}">On wall ✓</button>`:`<button class="pri sm" data-a="wallok" data-id="${esc(s.id)}">📺 Wall</button>`}<button class="sm" data-a="dismiss" data-id="${esc(s.id)}">Dismiss</button></div></div>`).join(''):'<p class="mute">No shout-outs waiting.</p>';
  const P=E.filter(e=>e.type==='tip'||e.type==='gift').sort((a,b)=>b.t-a.t).slice(0,10);
- $('#djpay').innerHTML=P.map(e=>`<div class="row"><div class="mid" style="white-space:normal"><b style="white-space:normal">${e.type==='tip'?'💸 Tip':'🎁 Gift for '+esc((celebs[e.ref]||{}).name||'')} · ${KES(e.amount)}</b>${e.msg?`<small style="white-space:normal">${esc(e.msg)}</small>`:''}</div></div>`).join('')||'<p class="mute">Nothing yet.</p>';
+ $('#djpay').innerHTML=P.map(e=>`<div class="row"><div class="mid" style="white-space:normal"><b style="white-space:normal">${e.type==='tip'?'💸 Tip':'🎁 Gift for '+esc((celebs[e.ref]||{}).name||'')} · ${KES(e.amount*.9)}</b>${e.msg?`<small style="white-space:normal">${esc(e.msg)}</small>`:''}</div></div>`).join('')||'<p class="mute">Nothing yet.</p>';
  $('#djcel').innerHTML=Object.entries(celebs).sort((a,b)=>b[1].t-a[1].t).map(([id,c])=>`<div class="row"><div class="mid"><b>🎉 ${esc(c.name)}</b><small>${esc(c.occ)}</small></div>${c.ok?`<button class="on sm" data-a="cwallno" data-id="${esc(id)}">On wall ✓</button>`:`<button class="pri sm" data-a="cwallok" data-id="${esc(id)}">📺 Wall</button>`}</div>`).join('')||'<p class="mute">None yet.</p>';
- $('#djstg').innerHTML=ART.map((a,i)=>{const s=stage['a'+i]||{};return `<div class="row"><div class="mid"><b>${esc(a)}</b><small>${s.n||0} votes · ${KES(s.k)}</small></div></div>`}).join('');
+ $('#djstg').innerHTML=ART.map((a,i)=>{const s=stage['a'+i]||{},n=paid.filter(x=>x.to===a).length,e=sum(E.filter(x=>x.type==='stage'&&x.ref==='a'+i))*.3+sum(paid.filter(x=>x.to===a))*.9;return `<div class="row"><div class="mid"><b>${esc(a)}</b><small>${s.n||0} stage votes · ${n} paid shout-out${n==1?'':'s'}</small></div><div class="hot"><b style="font-size:18px">${KES(e)}</b><small>earned</small></div></div>`}).join('');
 }
-function show(t){$('#patron').hidden=t==='dj';$('#t-dj').hidden=t!=='dj';$('#tabs').hidden=t==='dj';$('#djb').textContent=dj?'Exit DJ':'DJ'}
+function fitWall(){const b=$('#wallbox'),f=$('#wallf');if(b&&f&&b.clientWidth)f.style.transform='scale('+b.clientWidth/1280+')'}
+addEventListener('resize',fitWall);
+function show(t){if(t==='dj'){const f=$('#wallf');if(!f.getAttribute('src'))f.setAttribute('src','/wall.html');setTimeout(fitWall,50)}
+$('#patron').hidden=t==='dj';$('#t-dj').hidden=t!=='dj';$('#tabs').hidden=t==='dj';$('#djb').textContent=dj?'Exit DJ':'DJ'}
 function tab(n){['songs','stage','cel','tip'].forEach(x=>{$('#p-'+x).hidden=x!==n});document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));ls.set('tt_tab',n);scrollTo({top:0})}
 async function poll(){
  try{
@@ -360,13 +378,27 @@ function parseCsv(txt){
  if(ti<0)return[];
  return L.slice(1).map(l=>{const c=sp(l);return{t:c[ti]||'',a:ar>=0?c[ar]||'':'',b:bp>=0?Math.round(parseFloat(c[bp]))||0:0}}).filter(x=>x.t).slice(0,2000);
 }
+/* demo data: a mixed crowd, not just one celebrant */
 async function seed(){
- const now=Date.now();
- for(const [t,b,n] of [['Demo Amapiano Track',112,6],['Demo Gengetone Track',100,4],['Demo Afrobeats Track',104,3],['Demo Hip-Hop Track',92,2]]){
-  const id=await api.post('requests',{title:t,artist:'Demo artist',v:n,k:n*50,bpm:b,t:now});await ev('boost',n*50,{ref:id})}
- const c=await api.post('celebs',{name:'Brian',occ:'30th birthday',t:now,g:700,n:3,ok:true});await ev('gift',700,{ref:c});
- await ev('tip',500,{msg:'Keep it going!'});await api.post('shouts',{to:'DJ',msg:'Happy birthday Brian! 🎂',from:'Team Nairobi',t:now,amount:200,seen:false,ok:true});await ev('shout',200,{});
- for(let i=0;i<3;i++){await api.patch('stage/a'+i,{n:inc(8-i*3),k:inc((8-i*3)*50)});await ev('stage',(8-i*3)*50,{ref:'a'+i})}
+ const now=Date.now(),m=60000;
+ const tr=[['Calm Down','Rema',107,7],['Essence','Wizkid ft. Tems',104,5],['Last Last','Burna Boy',86,4],['Suzanna','Sauti Sol',102,3],['Unavailable','Davido',108,2]];
+ for(let i=0;i<tr.length;i++){const [t,a,b,n]=tr[i];const id=await api.post('requests',{title:t,artist:a,v:n,k:n*50,bpm:b,t:now-i*m});await ev('boost',n*50,{ref:id})}
+ const ce=[['Wanjiru','25th birthday',1200,6],['Otieno & Achieng','1st anniversary',800,4],['Kevin','Promotion at work',500,3],['Amina','Graduation',1500,8],['Mercy','21st birthday',300,2],['Baraka','New job',200,1]];
+ for(let i=0;i<ce.length;i++){const [name,occ,g,n]=ce[i];const id=await api.post('celebs',{name,occ,t:now-i*m,g,n,ok:i<4});await ev('gift',g,{ref:id})}
+ const sh=[['DJ','Happy birthday Wanjiru! 🎂 Play something for the girls','Team Westlands',200],['MC Gigo','Otieno & Achieng, one year strong! ❤️','Wafula',300],['DJ','Amina graduated today! Make some noise 🎓','Her squad',150],['Bien Khalif','Kevin got the promotion! Drinks on him 🥂','Mutua',0],['Mlami Official','Mercy turns 21! Shout her out 🎉','Cousin Wambui',100]];
+ for(let i=0;i<sh.length;i++){const [to,msg,from,amount]=sh[i];await api.post('shouts',{to,msg,from,t:now-i*m,amount,seen:false,ok:i<3});if(amount)await ev('shout',amount,{})}
+ for(const [msg,amt] of [['Keep it going!',500],['That Wizkid transition 🔥',200],['Best DJ in Nairobi',300]])await ev('tip',amt,{msg});
+ for(let i=0;i<4;i++){const n=[9,7,5,3][i];await api.patch('stage/a'+i,{n:inc(n),k:inc(n*50)});await ev('stage',n*50,{ref:'a'+i})}
+}
+async function resetNight(){
+ if(!confirm('Clear ALL requests, shout-outs, celebrations, stage votes and earnings?'))return;
+ for(const n of ['requests','done','shouts','events','celebs','stage','wall'])await api.del(n);
+ reqs={};done={};shouts={};evs={};celebs={};stage={};voted.clear();saveVoted();render();toast('Clean slate. Load demo data next.');
+}
+function cast(){
+ const fallback=()=>{window.open('/wall.html','shikishaa_wall');toast('Drag that window to the club screen, then double-click it for full screen.')};
+ try{if(window.PresentationRequest){new PresentationRequest([location.origin+'/wall.html']).start().then(()=>toast('Casting to the club screen')).catch(fallback);return}}catch(e){}
+ fallback();
 }
 
 document.addEventListener('click',async e=>{
@@ -391,11 +423,16 @@ document.addEventListener('click',async e=>{
   else if(a==='payretry')pst('form');
   else if(a==='paygo')await paygo();
   else if(a==='seed'){await seed();toast('Demo data loaded.')}
+  else if(a==='reset')await resetNight();
   else if(a==='played'){await finish(id,'played');cheer()}
   else if(a==='skip')await finish(id,'skipped');
   else if(a==='bpm'){const v=parseFloat(prompt('BPM for this track?',(reqs[id]&&reqs[id].bpm)||''));if(v>0){await api.patch('requests/'+id,{bpm:v});if(reqs[id])reqs[id].bpm=v;render()}}
   else if(a==='wallok'||a==='wallno')await api.patch('shouts/'+id,{ok:a==='wallok'});
   else if(a==='cwallok'||a==='cwallno')await api.patch('celebs/'+id,{ok:a==='cwallok'});
+  else if(a==='pickwall'){const r=reqs[id];if(r){await api.put('wall/pick',{title:r.title,artist:r.artist||'',bpm:r.bpm||0,v:r.v||0,t:Date.now(),on:true});toast('On the club screen 📺')}}
+  else if(a==='wallclear'){await api.put('wall/pick',{on:false,t:Date.now()});toast('DJ pick cleared from the wall')}
+  else if(a==='cast')cast();
+  else if(a==='walltest'){await api.post('shouts',{to:'DJ',msg:'Shikishaa wall test. Hello Nairobi! 🔥',from:'Shikishaa',t:Date.now(),seen:false,amount:0,ok:true});toast('Test shout sent to the wall.')}
   else if(a==='dismiss')await api.patch('shouts/'+id,{seen:true});
   else if(a==='shout'){
    const msg=$('#msg').value.trim();
