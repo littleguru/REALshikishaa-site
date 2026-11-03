@@ -56,38 +56,6 @@ In `wall.html`: `URL_TXT`, `QR_IMG`, `SPONSOR` (change per night), `ART` (must m
 
 The DJ screen shows only the DJ's and artists' net earnings. Gross takings and Shikishaa's share are intentionally not displayed there.
 
-## Deploying
-
-Netlify is connected to this GitHub repo. Commit to `main` and Netlify publishes automatically (about a minute). Check progress under Netlify → Deploys. To roll back, open a previous deploy and click **Publish deploy**.
-
-```
-git add .
-git commit -m "describe the change"
-git push origin main
-```
-
-If the PWA looks stale after a deploy, bump the cache name in `sw.js` and hard-refresh.
-
-## Running a night
-
-1. Before doors: change `DJ_PIN`, set the sponsor on `wall.html`, deploy.
-2. Open `https://shikishaa.netlify.app/wall.html` on the venue display and double-click for full screen (or use **Cast to club screen** from the DJ page).
-3. DJ logs in with the PIN, uploads the crate, and taps **Reset demo** if any test data is left.
-4. During the night: approve shout-outs and celebrations with 📺, pin a track with 📺 Wall, mark tracks Played.
-5. After close: read tonight's earnings off the DJ screen.
-
-## Status and roadmap
-
-- Working: requests, voting, stage votes, celebrations, shout-outs, tips, DJ queue, wall, PWA, simulated M-Pesa
-- Written, not yet live: Daraja STK push and status functions (needs Safaricom production credentials and a shortcode)
-- Next: Daraja go-live, one-night club pilot, nightly settlement report for the club, per-venue branding, login for the DJ beyond a PIN
-
-## Known limitations (be honest about these)
-
-- `DJ_PIN` lives in client code, so it deters casual access but is not real security. Move DJ authentication server-side before handling real money at scale.
-- The Firebase database rules must be tightened before production so patrons can only write their own votes and requests.
-- Payments are simulated until `PAY_URL` is switched on.
-
 ## Tech
 
 Plain HTML/CSS/JavaScript (no build step), Firebase Realtime Database (REST), Deezer search API, Netlify hosting and functions, Safaricom Daraja for M-Pesa.
