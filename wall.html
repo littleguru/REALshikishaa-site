@@ -2392,7 +2392,7 @@ const cdParts=ms=>{ms=Math.max(0,ms);return{d:Math.floor(ms/864e5),h:Math.floor(
 async function wallData(){
  if(SANDBOX)return sandboxWall();
  const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
- try{const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/shk_wall_board',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({p_key:KEY||null}),signal:c.signal});
+ try{const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/shk_wall_board',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY},body:JSON.stringify({p_key:KEY||null}),signal:c.signal});
   if(!r.ok)throw new Error('http');return await r.json()}finally{clearTimeout(t)}
 }
 function sandboxWall(){return Promise.reject(new Error('off'))}
@@ -2491,4 +2491,6 @@ setTimeout(()=>{$('#hint').style.opacity=0},8000);
 setInterval(refresh,3000);setInterval(tickClock,1000);setInterval(()=>{if(D&&!first&&brandOnly()!==$('#brand').classList.contains('on'))apply(!brandOnly())},1500);
 tickClock();refresh();
 </script></body></html>
+
+
 
