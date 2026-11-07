@@ -42,12 +42,15 @@ Full-screen rotation of: DJ's pick, artist vote leaderboard, crowd-voted queue, 
 
 | Constant | What it does |
 |---|---|
-| `DB_URL` | Firebase Realtime Database URL. Empty = local demo mode |
-| `DJ_PIN` | PIN for the DJ screen. **Change before every real night** |
-| `PAY_URL` | `''` = simulated M-Pesa (safe for demos). `'/.netlify/functions'` = real Daraja payments |
+| `SUPABASE_URL` | Project root only, e.g. `https://YOURREF.supabase.co` — **do not** append `/rest/v1` |
+| `SUPABASE_ANON_KEY` | Publishable/anon key. Public by design; RPCs and RLS protect data |
 | `WHO` | DJ and artist names for shout-outs and stage votes |
 
-In `wall.html`: `URL_TXT`, `QR_IMG`, `SPONSOR` (change per night), `ART` (must match `WHO` in `index.html`).
+RPC calls go to `SUPABASE_URL + /rest/v1/rpc/shk_*`. Auth is `SUPABASE_URL + /auth/v1`. A doubled `/rest/v1/rest/v1` path returns PostgREST `PGRST125`.
+
+Run `sql/shikishaa_network.sql` in the Supabase SQL editor to enable multi-venue persistence (`shk_net_health`). Until then, The Trap House uses the live `shk_board` night and BG10 runs as an independent local room.
+
+In `wall.html`: `URL_TXT`, `SPONSOR` (change per night).
 
 ## Money flow
 
