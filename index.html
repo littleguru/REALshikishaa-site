@@ -302,6 +302,7 @@ body[data-theme="afro-futuristic"]{--g:#d6ff3d;--p:#5b2bff;--k:#ff4d9a}
 <input id="jaba-in" placeholder="Say something in this Jaba room" maxlength="140">
 <button class="pri wide" data-a="jabasend">Send</button>
 <p class="priv">Report abuse from Me. AI may flag likely abuse for a human moderator. It never transfers money or publishes for you.</p>
+<a class="wide" href="/community.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:12px">Discover artists · Q&amp;As · Store · Challenges ↗</a>
 </section>
 </div>
 <div class="tab" id="p-me" hidden>
@@ -351,7 +352,7 @@ body[data-theme="afro-futuristic"]{--g:#d6ff3d;--p:#5b2bff;--k:#ff4d9a}
 <div class="who"><small id="rolelbl2" class="mute"></small></div>
 </aside>
 <div class="cmain">
-<div class="chead"><div><h1>Console</h1><p class="mute" id="rolelbl"></p><p class="mute" id="kst"></p></div><button id="kbt" data-a="killtoggle"></button><button id="djx" class="sm" data-a="dj">Exit</button></div>
+<div class="chead"><div><h1>Console</h1><p class="mute" id="rolelbl"></p><p class="mute" id="kst"></p></div><button id="kbt" data-a="killtoggle"></button><a id="venueDashLink" class="sm" href="/venue-dashboard.html" hidden style="color:var(--g);text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px">Venue dashboard ↗</a><button id="djx" class="sm" data-a="dj">Exit</button></div>
 <div class="cgrid">
 <div class="cc">
 <section class="card g" id="c-now"><h2>Now Playing</h2><div id="dnp"></div></section>
@@ -912,7 +913,7 @@ function renderConsoleExtra(){
  const pl=d.poll;$('#dpoll').innerHTML=pl?`<div class="kv"><span>${esc(pl.q)}</span><b>${pl.status==='open'?'LIVE':'closed'}</b></div>${pl.opts.map(o=>`<div class="kv"><span>${esc(o.l)}</span><b>${o.n}</b></div>`).join('')}`:'<p class="mute" style="margin:0">No poll running.</p>';
  const R=d.reactions||{};$('#drx').innerHTML=Object.keys(RXE).map(k=>`<span class="chip">${RXE[k]} <b>${R[k]||0}</b></span>`).join('');
  const vn=role==='venue'||role==='owner',ow=role==='owner';
- $('#c-venue').hidden=!vn;$('#c-events').hidden=!vn;$('#c-fin').hidden=!ow;$('#c-ops').hidden=!ow;
+ $('#c-venue').hidden=true;$('#venueDashLink').hidden=!vn;$('#c-events').hidden=!vn;$('#c-fin').hidden=!ow;$('#c-ops').hidden=!ow;
  $('#demor').hidden=!SANDBOX;if(SANDBOX)$('#demor').textContent=role==='venue'?'Demo: back to the DJ view':'Demo: view as the venue manager';
 }
 function renderVenue(){
@@ -1098,3 +1099,4 @@ pingDb().then(()=>paintTonight()).catch(()=>{});
 restoreDj();
 
 </script></body></html>
+
