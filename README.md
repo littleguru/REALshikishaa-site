@@ -4,7 +4,7 @@
 
 Shikishaa is a mobile web app for clubs and events in Kenya. Party-goers scan a QR code on the club screens and, from their own phones, request songs, vote on what plays next, vote for which artist hits the stage, send shout-outs, celebrate birthdays and milestones, and tip the DJ, all paid through M-Pesa. The DJ gets a private booth screen with a live, crowd-ranked queue, and a big-screen "wall" shows the best of it to the whole room.
 
-Live: https://shikishaa.netlify.app
+Live: shikishaa.trapshikishaa.workers.dev
 
 ## What it does
 
