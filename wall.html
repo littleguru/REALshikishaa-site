@@ -60,12 +60,39 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:2vmin;p
 #fx span{position:fixed;bottom:9vmin;font-size:6vmin;z-index:40;pointer-events:none;animation:flt 2.4s ease-out forwards}@keyframes flt{from{opacity:1;transform:translateY(0) scale(.8)}to{opacity:0;transform:translateY(-70vh) scale(1.5)}}
 #hint{position:fixed;right:2vmin;bottom:9vmin;font-size:1.6vmin;color:var(--mute);transition:opacity 1s;z-index:50}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
+
+/* ---- Jaba room themes on the club wall ---- */
+body[data-theme="matatu-midnight"]{--g:#00ffa3;--p:#ff2e93;--k:#ffd400;--y:#ffd400}
+body[data-theme="koroga-corner"]{--g:#ffb300;--p:#e64a19;--k:#ffe082;--y:#ffe082}
+body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
+body[data-theme="afro-futuristic"]{--g:#d6ff3d;--p:#5b2bff;--k:#ff4d9a}
+body[data-theme="east-african"]{--g:#00e5ff;--p:#b026ff;--k:#ff2e93}
+body[data-theme="roots-future"]{--g:#d4a017;--p:#1f8a4c;--k:#c45c26}
+body[data-theme="mtaa-metaverse"]{--g:#f5c518;--p:#ff3d00;--k:#00e5ff}
+/* ---- full-screen club transition: a curtain that clears top-down ---- */
+#tr{position:fixed;inset:0;z-index:80;pointer-events:none;background:linear-gradient(180deg,#05070d 0%,#0b1020 55%,#05070d 100%);
+    clip-path:inset(0 0 100% 0);transition:clip-path .3s cubic-bezier(.4,0,.2,1);will-change:clip-path}
+#tr.run{clip-path:inset(0 0 0 0)}
+#tr.run::after{content:"";position:absolute;left:0;right:0;bottom:0;height:.9vmin;
+    background:linear-gradient(90deg,transparent,var(--g),var(--p),transparent);opacity:.9}
+/* ---- panels glide instead of blinking when their content changes ---- */
+.p.in{animation:panelIn .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes panelIn{from{opacity:.45;transform:translate3d(0,1.4vmin,0)}to{opacity:1;transform:none}}
+#tk.on{animation:tkIn .55s cubic-bezier(.2,.8,.3,1)}
+@keyframes tkIn{from{opacity:0;transform:scale(.965) translate3d(0,1.2vmin,0);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+/* ---- merch QR on the wall ---- */
+#merch{display:flex;align-items:center}
+#merch .merchqr{display:flex;align-items:center;gap:1.2vmin;background:#0d1424cc;border:.25vmin solid var(--line);border-radius:1.4vmin;padding:.8vmin 1.2vmin}
+#merch .merchqr svg{display:block;width:9vmin;height:9vmin;background:#fff;border-radius:.6vmin;padding:.4vmin}
+#merch .merchqr b{display:block;font:900 1.9vmin var(--imp);letter-spacing:.18vmin;color:var(--g)}
+#merch .merchqr small{display:block;font:700 1.5vmin system-ui;color:var(--mute);letter-spacing:.1vmin}
+@media (prefers-reduced-motion:reduce){#tr{transition:none}.p.in,#tk.on{animation:none}}
 </style></head><body>
 <div class="stripe"></div>
-<header><div class="logo">SHIKI<span>SHAA</span></div><div class="ven"><b id="wv">THE TRAP HOUSE</b><small id="wa"></small></div><span class="live" id="wl">LIVE</span><div class="clock"><b id="wc"></b><span id="wd"></span></div></header>
+<header><div class="logo"><img src="/brand/shikishaa-wordmark.svg" alt="Shikishaa" style="height:6.2vmin;width:auto;display:block"></div><div class="ven"><b id="wv">THE TRAP HOUSE</b><small id="wa"></small></div><span class="live" id="wl">LIVE</span><div class="clock"><b id="wc"></b><span id="wd"></span></div></header>
 <div id="grid"><section class="p g" id="wnp"></section><section class="p" id="wlb"></section><section class="p" id="wsh"></section><section class="p" id="wst"></section><section class="p k" id="wex"></section><section class="p pp" id="wmc"></section></div>
 <footer><div class="sp" id="sp"></div><div class="tag">GOOD MUSIC<span>•</span>GOOD PEOPLE<span>•</span>GOOD VIBES</div><div id="door"></div><span class="mp">M-PESA</span></footer>
-<div id="tk"></div><div id="brand"></div><div id="fx"></div><div id="hint">Double-click for full screen</div>
+<div id="tr" aria-hidden="true"></div><div id="merch"></div><div id="tk"></div><div id="brand"></div><div id="fx"></div><div id="hint">Double-click for full screen</div>
 <script>
 /* qrcode-generator 1.4.4 (c) 2009 Kazuhiko Arase, MIT licence. Bundled so the door QR works with no third-party request. */
 //---------------------------------------------------------------------
@@ -2371,6 +2398,8 @@ var qrcode = function() {
 const SUPABASE_URL='https://eygqsukulturxmbjhaxq.supabase.co';       // same two values as in index.html (EMPTY = sandbox demo)
 const SUPABASE_ANON_KEY='sb_publishable_B6kaVm52eA4F7p8Nsu-tmw_K9cXrZVP';
 const SANDBOX=false;
+const THEME_CHOICE=new URLSearchParams(location.search).get('theme')||'';
+if(THEME_CHOICE)document.body.dataset.theme=THEME_CHOICE;
 const URL_TXT='shikishaa.trapshikishaa.workers.dev';       // shown when there is no door QR
 const SPONSOR={line:'Tonight\u2019s sponsor',name:'The Trap House'};   // change per night
 const TAGLINE='Nairobi\u2019s mobile party ecosystem';
@@ -2446,7 +2475,17 @@ function paintBrand(){
  const i=Math.floor(Date.now()/9000)%slides.length;
  const html=`<div class="slide">${slides[i]()}</div>`;if($('#brand').dataset.i!==String(i)||nx){ $('#brand').innerHTML=html;$('#brand').dataset.i=String(i)}
 }
-function takeover(html,ms){clearTimeout(tkTimer);const t=$('#tk');t.innerHTML=html;t.classList.add('on');tkTimer=setTimeout(()=>t.classList.remove('on'),ms||10000)}
+function wipe(cb){
+ const tr=$('#tr');if(!tr){cb&&cb();return}
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){cb&&cb();return}
+ clearTimeout(tr._a);clearTimeout(tr._b);
+ tr.classList.add('run');
+ tr._a=setTimeout(()=>{cb&&cb()},300);
+ tr._b=setTimeout(()=>{tr.classList.remove('run')},620);
+}
+function takeover(html,ms){clearTimeout(tkTimer);const t=$('#tk');
+ wipe(()=>{t.innerHTML=html;t.classList.add('on')});
+ tkTimer=setTimeout(()=>t.classList.remove('on'),ms||10000)}
 const V={
  shout:s=>`<div class="lab">${s.boosted?'⚡ BOOSTED SHOUT-OUT':'📣 SHOUT-OUT'} · TO ${esc(String(s.to).toUpperCase())}</div><div class="bigt">“${esc(s.msg)}”</div><div class="subt">— ${esc(s.from||'Anonymous')}</div>`,
  celeb:c=>`<div class="lab">🎉 CELEBRATING TONIGHT</div><div class="huge">${esc(c.name)}</div><div class="bigt" style="margin-top:2vmin">${esc(c.occ)}</div><div class="subt">Send them a gift or a ❤ from your phone</div>`,
@@ -2479,11 +2518,30 @@ async function refresh(){
 }
 function apply(was){
  const bo=brandOnly(),d=D||{};
+ if(bo!==was)wipe();
+ if(d.theme)document.body.dataset.theme=THEME_CHOICE||d.theme;
  $('#brand').classList.toggle('on',bo);
  if(bo){paintBrand();if(D){$('#wv').textContent=String(d.venue||'').toUpperCase();$('#wa').textContent=(d.area||'')}renderDoor();return}
  $('#wv').textContent=String(d.venue||'').toUpperCase();$('#wa').textContent=(d.area||'Nairobi')+(d.dj_name?' · '+d.dj_name:'');
  const l=$('#wl');l.textContent='LIVE';
- renderPanels();renderDoor();reactions();events();
+ renderPanels();renderDoor();paintMerch();reactions();events();
+}
+/* panels animate when their content actually changes, not on every poll */
+document.querySelectorAll('.p').forEach(el=>{
+ if(!('MutationObserver' in window))return;
+ new MutationObserver(()=>{el.classList.remove('in');void el.offsetWidth;el.classList.add('in')}).observe(el,{childList:true})
+});
+/* while artists are on stage, the room can buy their work from the wall */
+function paintMerch(){
+ let el=$('#merch');
+ if(!el){el=document.createElement('div');el.id='merch';document.querySelector('footer').insertBefore(el,$('#door'))}
+ const acts=((D&&D.stage)||[]).filter(a=>a&&a.n>0);
+ const url=location.origin+'/community#store';
+ if(!acts.length){if(el.dataset.u!=='none'){el.dataset.u='none';el.innerHTML='<span class="cta">SHOP · ART &amp; MERCH</span>'}return}
+ if(el.dataset.u===url)return;
+ el.dataset.u=url;
+ const q=qrcode(0,'M');q.addData(url);q.make();
+ el.innerHTML=`<div class="merchqr">${q.createSvgTag(3,0)}<div><b>BUY THE MERCH</b><small>ART · TEES · PRINTS</small></div></div>`;
 }
 $('#sp').innerHTML=`${esc(SPONSOR.line)} <b>${esc(SPONSOR.name)}</b>`;
 addEventListener('dblclick',()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()});

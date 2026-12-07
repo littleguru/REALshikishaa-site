@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070a12"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070a12"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/favicon-64.png" sizes="64x64"><link rel="icon" href="/icon-192.png" sizes="192x192"><link rel="mask-icon" href="/icon-maskable-512.png" color="#39ff14"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Shikishaa</title>
+<noscript><style>#sting{display:none}</style></noscript>
 <meta name="robots" content="noindex,nofollow">
 <style>
 :root{--bg:#070a12;--bg2:#0b1020;--card:#0d1424;--card2:#121b30;--line:#1c2742;--tx:#f4f6fb;--mute:#8b95ad;--g:#39ff14;--p:#b026ff;--k:#ff2e93;--c:#00e5ff;--y:#ffd400;--imp:Impact,'Arial Black',sans-serif}
@@ -214,7 +215,43 @@ body[data-theme="roots-future"]{--g:#d4a017;--p:#1f8a4c;--k:#c45c26}
 body[data-theme="east-african"]{--g:#00e5ff;--p:#b026ff;--k:#ff2e93}
 body[data-theme="afro-futuristic"]{--g:#d6ff3d;--p:#5b2bff;--k:#ff4d9a}
 #room[hidden],#tonight[hidden]{display:none!important}
-</style></head><body>
+body[data-theme="matatu-midnight"]{--g:#00ffa3;--p:#ff2e93;--k:#ffd400}
+body[data-theme="koroga-corner"]{--g:#ffb300;--p:#e64a19;--k:#ffe082}
+body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
+
+/* ---- brand sting: the wordmark assembles, sweeps, and clears ---- */
+#sting{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 42%,#111c36 0%,#070a12 58%,#03050a 100%);transition:opacity .42s ease,visibility .42s}
+#sting.gone{opacity:0;visibility:hidden;pointer-events:none}
+#sting .wrap{position:relative;width:min(88vw,580px);display:grid;justify-items:center;gap:2.2vh;overflow:hidden}
+#sting svg.mark{width:min(84vw,520px);height:auto;overflow:visible}
+#sting svg.mark rect.bar{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);animation:barUp .62s cubic-bezier(.2,.9,.15,1) forwards}
+#sting svg.mark rect.b1{animation-delay:.04s}#sting svg.mark rect.b2{animation-delay:.12s}
+#sting svg.mark rect.b3{animation-delay:.2s}#sting svg.mark rect.b4{animation-delay:.28s}
+#sting svg.mark text{opacity:0;letter-spacing:.16em;animation:wordIn .9s cubic-bezier(.2,.8,.2,1) .34s forwards}
+#sting .sub{font:800 clamp(10px,3.1vw,13px)/1.3 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;letter-spacing:.42em;text-transform:uppercase;color:#9fb0d0;opacity:0;animation:subIn .7s ease .9s forwards;text-align:center}
+#sting .th{width:min(78vw,420px);height:auto;opacity:0;animation:subIn .8s cubic-bezier(.2,.8,.2,1) 1.15s forwards}
+#sting .sweep{position:absolute;inset:-40% -12%;pointer-events:none;background:linear-gradient(104deg,transparent 40%,rgba(57,255,20,.5) 49%,rgba(176,38,255,.42) 55%,transparent 64%);mix-blend-mode:screen;transform:translate3d(-130%,0,0);animation:sweep 1.25s ease .62s forwards}
+@keyframes barUp{to{transform:scaleY(1)}}
+@keyframes wordIn{to{opacity:1;letter-spacing:-.02em}}
+@keyframes subIn{to{opacity:1}}
+@keyframes sweep{to{transform:translate3d(130%,0,0)}}
+@media (prefers-reduced-motion:reduce){
+ #sting svg.mark rect.bar,#sting svg.mark text,#sting .sub,#sting .th{animation-duration:.01s;animation-delay:0s}
+ #sting .sweep{display:none}
+}
+/* ---- shop ---- */
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.shopitem{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card2);text-align:left;display:grid;gap:6px}
+.shopitem b{font-size:14px;line-height:1.25}
+.shopitem .pr{font-weight:900;color:var(--g)}
+.shopitem small{color:var(--mute);font-size:11px}
+.shopitem .by{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mute)}
+.shopitem button{width:100%;margin-top:2px}
+/* ---- wall-cast style panel transitions (patron side) ---- */
+.tab{animation:tabIn .34s cubic-bezier(.2,.8,.2,1)}
+@keyframes tabIn{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tab{animation:none}}
+</style></head><body><div id="sting" aria-hidden="true" onclick="this.classList.add('gone')"><div class="wrap"><svg class="mark" viewBox="0 0 512 300" role="img" aria-label="Shikishaa"><defs><linearGradient id="sg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#39ff14"/><stop offset="1" stop-color="#00e5ff"/></linearGradient><linearGradient id="sp" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#b026ff"/><stop offset="1" stop-color="#ff2e93"/></linearGradient></defs><rect class="bar b1" x="160" y="266" width="30" height="96" rx="15" fill="url(#sg)"/><rect class="bar b2" x="214" y="212" width="30" height="150" rx="15" fill="url(#sg)"/><rect class="bar b3" x="268" y="150" width="30" height="212" rx="15" fill="url(#sp)"/><rect class="bar b4" x="322" y="238" width="30" height="124" rx="15" fill="#00e5ff"/><text x="256" y="292" text-anchor="middle" font-family="Inter,Helvetica Neue,Arial,sans-serif" font-size="54" font-weight="900" fill="#f2f7ff">SHIKI<tspan fill="url(#sp)">SHAA</tspan></text></svg><div class="sweep"></div><div class="sub" id="stingsub">The crowd picks the music</div></div></div>
 <div id="patron">
 <header class="top">
 <div class="brand"><svg viewBox="0 0 120 120" role="img" aria-label="Shikishaa logo"><rect width="120" height="120" rx="26" fill="#070a12" stroke="#1c2742"/><g fill="none" stroke="#39ff14" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 58 60 20l42 38"/><path d="M30 54v44h60V54"/></g><g fill="#b026ff"><rect x="41" y="74" width="7" height="16" rx="3.5"/><rect x="51" y="62" width="7" height="28" rx="3.5"/><rect x="61" y="70" width="7" height="20" rx="3.5"/><rect x="71" y="58" width="7" height="32" rx="3.5"/></g></svg><b>SHIKI<span>SHAA</span></b></div>
@@ -305,6 +342,16 @@ body[data-theme="afro-futuristic"]{--g:#d6ff3d;--p:#5b2bff;--k:#ff4d9a}
 <a class="wide" href="/community.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:12px">Discover artists · Q&amp;As · Store · Challenges ↗</a>
 </section>
 </div>
+<div class="tab" id="p-shop" hidden>
+<section class="card"><h2>The Shop <small>Art &amp; merch from tonight’s artists</small></h2>
+<p class="mute" style="margin:0 0 10px">Own a piece of the night. Money goes straight to the artist: 90% artist, 10% Shikishaa. Pay with M-Pesa, pick up at the door.</p>
+<div class="chips" id="shopchips" style="margin-bottom:10px"></div>
+<div id="shoplist" class="shopgrid"></div>
+<p class="mute" id="shopmsg" style="margin-top:10px"></p>
+</section>
+<section class="card"><h2>Your orders</h2><div id="myorders"><p class="mute">No orders yet tonight.</p></div>
+<a class="wide" href="/community#store" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:10px">See every artist &amp; the full store ↗</a></section>
+</div>
 <div class="tab" id="p-me" hidden>
 <section class="card"><h2>You</h2>
 <small class="mute">Display name / nickname — optional. Used for shout-outs and gifts.</small>
@@ -339,7 +386,7 @@ body[data-theme="afro-futuristic"]{--g:#d6ff3d;--p:#5b2bff;--k:#ff4d9a}
 <button data-tab="pulse"><svg viewBox="0 0 24 24"><path d="M4 14h3v6H4zM10.5 8h3v12h-3zM17 4h3v16h-3z"/></svg>Pulse</button>
 <button data-tab="connect"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M4 19c.8-3 3-5 6-5s5.2 2 6 5M14 19c.3-1.4 1.2-2.6 2.4-3.4"/></svg>Connect</button>
 <button data-tab="talk"><svg viewBox="0 0 24 24"><path d="M4 6h16v10H8l-4 4V6z"/></svg>Talk</button>
-<button data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 19c1.2-3.2 3.4-5 7-5s5.8 1.8 7 5"/></svg>Me</button>
+<button data-tab="shop"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1.4 12H5.4L4 8z"/><path d="M9 8a3 3 0 016 0"/></svg>Shop</button><button data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 19c1.2-3.2 3.4-5 7-5s5.8 1.8 7 5"/></svg>Me</button>
 </nav>
 </div>
 
@@ -423,7 +470,7 @@ body[data-theme="afro-futuristic"]{--g:#d6ff3d;--p:#5b2bff;--k:#ff4d9a}
 const SUPABASE_URL='https://eygqsukulturxmbjhaxq.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_B6kaVm52eA4F7p8Nsu-tmw_K9cXrZVP';
 const SANDBOX=false;   /* real build: never runs in sandbox mode */
-const WHO=['DJ','MC Gigo','Mlami','Khalif','Mauru Gwash'],ART=WHO.slice(1);
+const WHO=['DJ','MC Gigo','Mlami Official','Bien Khalif','Mauru Gwash'],ART=WHO.slice(1);
 const $=s=>document.querySelector(s);
 const KIND='Keep it friendly, please. Try different words.';
 const BAD=new Set('fuck fucks fucked fucker fucking motherfucker shit shitty bitch bitches bastard asshole dick dicks pussy pussies cunt whore whores slut sluts nigga nigger niggers faggot retard rape rapist kuma malaya mavi kumbafu mpumbavu'.split(' ')),BADS=['fuck','bitch','cunt','nigga','faggot','asshole','whore','pussy','malaya'];
@@ -440,7 +487,7 @@ let loaded=false,reqs={},shouts={},celebs={},stage={},dj=false,role=null,found=[
 let evs=[],nextEv=null,evInfo=null,stats={},heat=0,acts=0,tsongs=[],tarts=[],battle=null,qpoll=null,rx={},rxSeen=null,ciReq=false,ciIn=false,myHearts=new Set(),vbd=null,finrec=null,fino=null,finau=[],wallKey='',lastVb=0,lastFin=0,lastEv=0,lastAct=Date.now(),myRx={};
 
 /* ---- talking to the database: plain REST calls to Supabase functions (no third-party code) ---- */
-const FRIENDLY={site_off:'The night is not live right now.',rude:KIND,slow_down:'Easy! Wait a few seconds.',busy:'Busy right now. Try again in a moment.',gone:'That is no longer available.',payments_off:'Payments are not open yet.',bad_input:'Please check what you typed.',bad_amount:'Please check the amount.',bad_device:'Reload the page and try again.',banned:'You have been blocked from this night.',checkin_required:'Scan the QR at the venue to take part.',bad_token:'That door code is not valid. Scan the QR again.',duplicate_pending:'A payment prompt is already open for this.'};
+const FRIENDLY={site_off:'The night is not live right now.',rude:KIND,slow_down:'Easy! Wait a few seconds.',busy:'Busy right now. Try again in a moment.',gone:'That is no longer available.',payments_off:'Payments are not open yet.',bad_input:'Please check what you typed.',bad_amount:'Please check the amount.',bad_device:'Reload the page and try again.',banned:'You have been blocked from this night.',checkin_required:'Scan the QR at the venue to take part.',bad_token:'That door code is not valid. Scan the QR again.',duplicate_pending:'A payment prompt is already open for this.',test_mode:'Test mode: nothing was charged.',expired:'That M-Pesa prompt timed out. Try again.',money_not_configured:'M-Pesa is not switched on yet tonight.'};
 const friendly=e=>FRIENDLY[e&&e.message]||'Something went wrong. Try again.';
 function apiHeaders(){
  return{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+(djTok||SUPABASE_ANON_KEY)};
@@ -490,7 +537,7 @@ function jsonp(u){return new Promise((res,rej)=>{
 
 const sbx=()=>Promise.reject(new Error('off'));
 
-const THEMES=[{id:'nairobi-future',n:'Nairobi Future'},{id:'mtaa-metaverse',n:'Mtaa to Metaverse'},{id:'roots-future',n:'Roots × Future'},{id:'east-african',n:'East African Frequencies'},{id:'afro-futuristic',n:'Afro Futuristic Nights'}];
+const THEMES=[{id:'nairobi-future',n:'Nairobi 2040',c:'Chromed skyline, green matatu lights, bass you can see.',g:'#39ff14',p:'#7c4dff',k:'#00e5ff'},{id:'mtaa-metaverse',n:'Mtaa to Metaverse',c:'Estate slang meets avatars. No gatekeepers, just the group chat live.',g:'#f5c518',p:'#ff3d00',k:'#00e5ff'},{id:'matatu-midnight',n:'Matatu Midnight',c:'Chrome, graffiti and a subwoofer rattling the shutters at 2am.',g:'#00ffa3',p:'#ff2e93',k:'#ffd400'},{id:'koroga-corner',n:'Koroga Corner',c:'Nyama choma smoke, blankets, and the best argument in the room.',g:'#ffb300',p:'#e64a19',k:'#ffe082'},{id:'rhumba-rebels',n:'Rhumba Rebels',c:'Lingala guitars and old Nairobi, for people who never sit down.',g:'#ffd400',p:'#b026ff',k:'#ff5252'},{id:'roots-future',n:'Roots \u00d7 Future',c:'Drum patterns older than the club, cut with new machines.',g:'#d4a017',p:'#1f8a4c',k:'#c45c26'},{id:'east-african',n:'East African Frequencies',c:'Bongo, gengetone and amapiano on one dial.',g:'#00e5ff',p:'#b026ff',k:'#ff2e93'},{id:'afro-futuristic',n:'Afro Futuristic Nights',c:'Sunset synths, gold light, tomorrow\u2019s Nairobi.',g:'#d6ff3d',p:'#5b2bff',k:'#ff4d9a'}];
 const VENUES=[{id:'trap-house',name:'The Trap House',area:'Nairobi',theme:'nairobi-future',blurb:'See what’s happening, connect with the crowd and make your mark.',hint:'DJ playing · Live crowd'},{id:'bg10',name:'BG10',area:'Nairobi',theme:'mtaa-metaverse',blurb:'Independent room: its own events, DJ queue, audience and gifts.',hint:'Own queue · Own door'}];
 let venueId=null,dbOk=false,netReady=false,previewOn=false;
 const currentVenue=()=>VENUES.find(v=>v.id===venueId)||null;
@@ -517,10 +564,22 @@ function paintTonight(){
  $('#vcards').innerHTML=VENUES.map(v=>`<button class="vcard" data-a="enter" data-id="${v.id}"><div class="meta"><small class="mute">${esc(v.area)}</small><span class="chip">${v.id==='trap-house'&&dbOk?'Live':'Ready'}</span></div><h2>${esc(v.name)}</h2><p class="mute">${esc(v.blurb)}</p><small class="sw">${esc(v.hint)}</small></button>`).join('');
 }
 function enterVenue(id){
+ sting('room');
  const v=VENUES.find(x=>x.id===id)||VENUES[0];venueId=v.id;ls.set('shk_venue',v.id);
  document.body.dataset.theme=ls.get('shk_theme')||v.theme;
  $('#tonight').hidden=true;$('#room').hidden=false;$('#tabs').hidden=false;
  ven={v:v.name,a:v.area,d:ven.d||'DJ'};setHead();tab('songs');loaded=false;poll();
+}
+function sting(mode){
+ const el=$('#sting');if(!el)return;
+ try{if(mode!=='room'&&sessionStorage.getItem('tt_sting'))return}catch(e){}
+ const sub=$('#stingsub');
+ if(sub)sub.textContent=mode==='room'?'Welcome to The Trap House':'The crowd picks the music';
+ el.classList.remove('gone');el.hidden=false;
+ el.style.animation='none';void el.offsetWidth;el.style.animation='';
+ if(mode!=='room')try{sessionStorage.setItem('tt_sting','1')}catch(e){}
+ clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.add('gone')},mode==='room'?1900:2250);
+ el.onclick=()=>{clearTimeout(el._t);el.classList.add('gone')};
 }
 function leaveVenue(){$('#tonight').hidden=false;paintTonight();scrollTo({top:0})}
 function localBoard(){
@@ -696,10 +755,10 @@ function show(t){if(t==='dj'){const f=$('#wallf');if(!f.getAttribute('src'))f.se
 $('#patron').hidden=t==='dj';$('#t-dj').hidden=t!=='dj';document.body.classList.toggle('dj',t==='dj');scrollTo({top:0})}
 function tab(n){
  n=({stage:'connect',cel:'pulse',tip:'talk'}[n]||n);
- if(!['songs','pulse','connect','talk','me'].includes(n))n='songs';
- ['songs','pulse','connect','talk','me'].forEach(x=>{const el=$('#p-'+x);if(el)el.hidden=x!==n});
+ if(!['songs','pulse','connect','talk','shop','me'].includes(n))n='songs';
+ ['songs','pulse','connect','talk','shop','me'].forEach(x=>{const el=$('#p-'+x);if(el)el.hidden=x!==n});
  document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));
- ls.set('tt_tab',n);if(n==='me')openMe();if(n==='connect')paintConnect();if(n==='talk')paintTalk();scrollTo({top:0})}
+ ls.set('tt_tab',n);if(n==='me')openMe();if(n==='connect')paintConnect();if(n==='talk')paintTalk();if(n==='shop')paintShop();scrollTo({top:0})}
 async function poll(){
  clearTimeout(pt);
  if(!dj&&!venueId)venueId='trap-house';
@@ -749,10 +808,12 @@ const psleep=ms=>new Promise(r=>setTimeout(r,ms)),pst=x=>{$('#pm').dataset.s=x};
 async function stkLive(phone,amount,spec,sg){
  const r=await fetch(SUPABASE_URL+'/functions/v1/stk-push',{method:'POST',headers:apiHeaders(),body:JSON.stringify({device:DEV,phone,amount,kind:spec.kind,ref:String(spec.ref==null?'':spec.ref),payload:spec.payload||{}})});
  const d=await r.json().catch(()=>({}));if(!r.ok||!d.checkout_id)throw new Error(d.error||'pay');
+ if(d.test)throw new Error('test_mode');
  for(let i=0;i<30&&!sg.stop;i++){await psleep(3000);if(sg.stop)break;
-  const s=await rpc('payment_status',{p_checkout:d.checkout_id});
-  if(s.status==='paid')return s.receipt;
-  if(s.status==='failed'||s.status==='cancelled')throw new Error(s.status)}
+  let s=await rpc('payment_status',{p_checkout:d.checkout_id});
+  if(!s||s.status==='unknown'){try{s=await rpc('pay_status',{p_checkout:d.checkout_id})}catch(e){}}
+  if(s&&s.status==='paid')return s.receipt;
+  if(s&&['failed','cancelled','expired'].includes(s.status))throw new Error(s.status)}
  if(sg.stop)throw new Error('stopped');throw new Error('timeout');
 }
 function pay(title,def,spec){
@@ -773,13 +834,52 @@ async function paygo(){
   else if(pm==='live'){ls.set('tt_ph',ph);code=await stkLive(ph,amt,pspec,sg)}
   else throw new Error('payments_off');
  }catch(e){clearInterval(ptimer);if(sg.stop)return;
-  const m=e.message;$('#pem').textContent=m==='cancelled'?'You cancelled the M-Pesa prompt.':m==='timeout'?'No response from M-Pesa. If money left your account you’ll get an SMS.':FRIENDLY[m]?FRIENDLY[m]:'Payment failed. You were not charged.';pst('err');return}
+  const m=e.message;$('#pem').textContent=m==='cancelled'?'You cancelled the M-Pesa prompt.':m==='timeout'?'No response from M-Pesa. If money left your account you’ll get an SMS.':m==='expired'?'The M-Pesa prompt timed out. Try again.':m==='test_mode'?'Test mode: no M-Pesa prompt was sent and nothing was charged.':(m==='money_not_configured'||m==='daraja_auth'||m==='stk_failed'||m==='payment_service')?'M-Pesa is not switched on yet tonight.':FRIENDLY[m]?FRIENDLY[m]:'Payment failed. You were not charged.';pst('err');return}
  clearInterval(ptimer);
  try{pspec.after&&pspec.after()}catch(e){}
  $('#rca').textContent=KES(amt);$('#rcp').textContent=ptitle;$('#rcc').textContent=code;$('#rcn').textContent=pm==='sim'?'Demo (no number sent)':ph.slice(0,4)+' *** '+ph.slice(-3);$('#rct').textContent=new Date().toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'});
  pst('ok');burst(innerWidth/2,innerHeight/3);cheer();navigator.vibrate&&navigator.vibrate([30,40,30]);poll();
 }
 
+/* ---- the shop: artist art & merch, paid with M-Pesa ---- */
+let shopItems=null,shopPick='all';
+const myOrders=()=>{try{return JSON.parse(ls.get('shk_orders')||'[]')}catch(e){return[]}};
+const saveOrder=o=>{const a=myOrders().filter(x=>x.id!==o.id);a.unshift(o);ls.set('shk_orders',JSON.stringify(a.slice(0,20)));paintOrders()};
+function paintOrders(){
+ const el=$('#myorders');if(!el)return;const a=myOrders();
+ el.innerHTML=a.length?a.map(o=>`<div class="row"><div class="mid"><b>${esc(o.title)}</b><small>${esc(o.seller||'')} · ${KES(o.total)} · ${esc(o.status)}</small></div><span class="chip">${o.id?esc(String(o.id).slice(-6)).toUpperCase():''}</span></div>`).join(''):'<p class="mute">No orders yet tonight.</p>';
+}
+function paintShop(){
+ const chips=$('#shopchips'),list=$('#shoplist'),msg=$('#shopmsg');
+ if(chips)chips.innerHTML=['all',...ART].map(a=>`<button class="theme${shopPick===a?' pri':''}" data-a="shoppick" data-id="${esc(a)}">${a==='all'?'Everything':esc(a)}</button>`).join('');
+ paintOrders();
+ if(shopItems===null){
+  if(list)list.innerHTML='<p class="mute">Loading the rail…</p>';
+  rpc('store_list').then(d=>{shopItems=Array.isArray(d)?d:[];paintShop()}).catch(e=>{shopItems=[];if(msg)msg.textContent=friendly(e);paintShop()});
+  return;
+ }
+ if(!list)return;
+ const items=shopItems.filter(p=>shopPick==='all'||String(p.seller||'').toLowerCase().includes(shopPick.toLowerCase()));
+ list.innerHTML=items.length?items.map(p=>`<div class="shopitem">
+   <div class="by">${avatar(p.seller||'?')}<span>${esc(p.seller||'Artist')}</span></div>
+   <b>${esc(p.title)}</b><small>${esc(p.category||'Merch')}</small>
+   <div class="pr">${KES(p.price_kes)}</div>
+   <button class="pri sm" data-a="shopbuy" data-id="${esc(p.id)}">Buy · M-Pesa</button></div>`).join('')
+  :'<p class="mute">The rail is empty right now. Artists can put work up at the door — check the community page.</p>';
+ if(msg&&!items.length)msg.textContent='';
+}
+async function shopBuy(id){
+ const p=(shopItems||[]).find(x=>String(x.id)===String(id));if(!p)return;
+ const nm=ls.get('tt_name')||'Guest';
+ try{
+  const o=await rpc('store_order_create',{p_product:p.id,p_device:DEV,p_name:nm,p_quantity:1});
+  const order={id:o.order_id,title:p.title,seller:p.seller,total:o.total_kes,status:'awaiting payment',t:Date.now()};
+  saveOrder(order);
+  rpc('merch_order_record',{p_order:o.order_id,p_product:p.id,p_device:DEV,p_name:nm,p_total:o.total_kes,p_title:p.title,p_seller:p.seller||''}).catch(()=>{});
+  if(pm==='off'){toast('Order held — payments open at the door. Show this order.');$('#shopmsg').textContent='Order '+String(o.order_id).slice(-6).toUpperCase()+' held for '+KES(o.total_kes)+'. Payments are off, so nothing was charged.';return}
+  pay('Merch · '+p.title,o.total_kes,{kind:'merch',ref:o.order_id,payload:{product:p.id,title:p.title,seller:p.seller||''},after:()=>{order.status='paid';saveOrder(order);toast('Paid. Show your order at the merch table.')}});
+ }catch(e){$('#shopmsg').textContent=friendly(e)}
+}
 /* ---- guest actions ---- */
 async function vote(id){
  if(voted.has(id)){toast('Free vote used. Boost it with 💸 to add more.');return}
@@ -958,6 +1058,8 @@ document.addEventListener('click',async e=>{
   else if(a==='forget')await forget();
   else if(a==='enter')enterVenue(b.dataset.id);
   else if(a==='leavev')leaveVenue();
+  else if(a==='shoppick'){shopPick=b.dataset.id||'all';paintShop();return}
+  else if(a==='shopbuy'){shopBuy(b.dataset.id);return}
   else if(a==='theme'){ls.set('shk_theme',b.dataset.id);document.body.dataset.theme=b.dataset.id;paintTonight()}
   else if(a==='saveid'){ls.set('tt_name',$('#myname').value.trim());$('#from').value=$('#myname').value.trim();toast('Saved.')}
   else if(a==='savecons'){saveConsent();toast('Choices saved. You can withdraw them any time.')}
@@ -1085,6 +1187,7 @@ $('#csv').addEventListener('change',async e=>{
 
 $('#floor').innerHTML=scene();
 if(SANDBOX){$('#demo').innerHTML='Sandbox demo: everything you do stays on your own device.';$('#demo').hidden=false}
+sting('open');
 let ip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#inst').hidden=false});
 $('#inst').onclick=async()=>{if(ip){ip.prompt();await ip.userChoice;ip=null;$('#inst').hidden=true}};
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));

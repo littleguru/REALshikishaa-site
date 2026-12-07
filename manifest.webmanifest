@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "Shikishaa — the crowd picks the music",
+  "short_name": "Shikishaa",
+  "description": "Request songs, vote the queue, back artists, send shout-outs and celebrate — paid with M-Pesa. No sign-up.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#070a12",
+  "theme_color": "#070a12",
+  "lang": "en-KE",
+  "dir": "ltr",
+  "categories": ["music", "entertainment", "lifestyle"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Request a song", "short_name": "Request", "url": "/?go=songs", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "The club screen", "short_name": "Wall", "url": "/wall", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
