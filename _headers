@@ -19,5 +19,9 @@
   Cache-Control: no-cache
 /venue-dashboard
   Cache-Control: no-cache
+/artist.html
+  Cache-Control: no-cache
+/artist
+  Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: no-cache

@@ -14,6 +14,7 @@ Shikishaa is a mobile web app for clubs and events in Kenya. Party-goers scan a 
 | `/wall` | `wall.html` | The club big-screen display |
 | `/community` | `community.html` | Artists, Q&A, Jaba rooms, creative store, challenges |
 | `/venue-dashboard` | `venue-dashboard.html` | Venue management, finance, merch fulfilment |
+| `/artist.html?a=<slug>` | `artist.html` + `artists.json` | Artist profiles for The Trap House roster |
 
 Extensionless routes work on Cloudflare (static asset hosting serves `wall.html` for `/wall`). Keep the files at the repo root and keep `_headers`.
 
@@ -26,7 +27,11 @@ Extensionless routes work on Cloudflare (static asset hosting serves `wall.html`
 - Celebrations: put a birthday, anniversary or graduation on the screen; friends send gifts
 - Shout-outs to the DJ or any artist, with an optional tip to get noticed first
 - Tip the DJ directly
-- **Shop**: artist art and merch, paid with M-Pesa, with a clear order record
+- **Shop**: artist art and merch, paid with M-Pesa. One order record per purchase; the door marks it collected
+- **Tip an artist** from their card or profile, with M-Pesa, showing exactly what the money buys
+- **Artist profiles** for the artists on The Trap House roster who agreed to one
+- **Who's here**: switch the patron radar on and tell the room your vibe and where you are (90 minutes, opt-in)
+- **BPM** beside Deezer results: every track is looked up for its tempo. Deezer publishes no tempo for many tracks, so the DJ taps the beat four times in the booth and it is saved
 - Installable as a home-screen app (PWA), works on weak signal and syncs when back online
 
 **For the DJ (PIN-protected booth screen)**
@@ -38,7 +43,7 @@ Extensionless routes work on Cloudflare (static asset hosting serves `wall.html`
 - Profanity filter on everything that can reach the wall
 
 **For the club screens (`/wall`)**
-Full-screen rotation of: DJ's pick, artist vote leaderboard, crowd-voted queue, approved shout-outs, celebrations, sponsor slide, merch QR while artists are on stage, and the QR call-to-action. Only items the DJ approves appear. Transitions are CSS-only (curtain wipe, panel glide) so a mini PC can run the wall all night.
+Full-screen rotation of: DJ's pick, artist vote leaderboard, crowd-voted queue, approved shout-outs, celebrations, sponsor slide, merch QR while artists are on stage, and the QR call-to-action. Only items the DJ approves appear. No top strip: the wall is edge-to-edge panels over a lit room. Transitions are CSS-only (a curtain wipe between scenes, panels gliding in) so a mini PC can run the wall all night.
 
 **For the venue (`/venue-dashboard`)**
 Sign in with a Supabase email/password account to see finance, engagement, top tracks, moderation, event operations — and **merch orders**, with a "Mark collected" action for the door.
@@ -47,7 +52,8 @@ Sign in with a Supabase email/password account to see finance, engagement, top t
 
 | Path | Purpose |
 |---|---|
-| `index.html` | Patron screens, DJ booth, payments sheet, brand sting, shop |
+| `index.html` | Patron screens, DJ booth, payments sheet, shop, patron radar |
+| `artist.html`, `artists.json` | Artist profiles (roster of artists who agreed), their merch and crate tracks |
 | `wall.html` | Club-screen display, wall transitions, merch QR |
 | `community.html`, `venue-dashboard.html` | Community page and venue management |
 | `manifest.webmanifest`, `sw.js`, `icon-*.png`, `apple-touch-icon.png` | PWA install and icons |
@@ -70,7 +76,7 @@ RPC calls go to `SUPABASE_URL + /rest/v1/rpc/shk_*`. Auth is `SUPABASE_URL + /au
 
 In `wall.html`: `URL_TXT` (the fallback line when no door QR is live), `SPONSOR` (change per night). The wall theme follows `?theme=<id>`, otherwise the venue's theme from the board.
 
-Run `sql/shikishaa_network.sql` to enable multi-venue persistence, and `sql/2026-12-07_pay_and_merch.sql` for M-Pesa payment records and merch orders. Both are additive; neither drops anything.
+Run `sql/shikishaa_network.sql` to enable multi-venue persistence, and `sql/2026-12-07_pay_and_merch.sql` for M-Pesa payment records, merch pick-ups and the patron radar. Both are additive; neither drops anything.
 
 ## Money flow
 
@@ -85,7 +91,7 @@ The DJ screen shows only the DJ's and artists' net earnings. Gross takings and S
 The app posts to `SUPABASE_URL + /functions/v1/stk-push` and then polls `shk_payment_status`, falling back to `shk_pay_status`.
 
 1. `stk-push` — validates the phone, starts a Safaricom Daraja STK push, records the prompt as pending, returns `checkout_id`
-2. `mpesa-callback` — Safaricom calls it; the raw callback is stored, the prompt is settled `paid`/`cancelled`/`expired`/`failed`, and merch orders flip to `paid`
+2. `mpesa-callback` — Safaricom calls it; the raw callback is stored and the prompt is settled `paid`/`cancelled`/`expired`/`failed`. The `kind`/`ref` on that row say what was bought
 3. `expire-pending` — marks prompts nobody answered as expired (schedule every 5 minutes)
 4. `health` — public uptime check for monitors
 
@@ -105,7 +111,7 @@ supabase secrets set MPESA_ENV=sandbox MPESA_KEY=... MPESA_SECRET=... \
 
 ## Deploy
 
-Static hosting on **Cloudflare**, serving the repo root. No build step, no framework, no bundler.
+Static hosting on **Cloudflare**, serving the repo root. No build step, no framework, no bundler. `artists.json` is edited by hand as artists confirm their details.
 
 1. Push to `github.com/littleguru/shikishaa` (branch `master`).
 2. Cloudflare serves the repo root as static assets; `_headers` applies the CSP and security headers.

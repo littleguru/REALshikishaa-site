@@ -36,10 +36,14 @@ async function loadMerch(){
  try{
   const list=await rpc('shk_merch_orders_list');
   if(!Array.isArray(list)||!list.length){box.textContent='No merch orders tonight.';return}
-  box.innerHTML=list.map(o=>`<div class="row" style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)">
-   <div><b>${esc(o.title)}</b><div class="muted">${esc(o.seller||'')} · ${esc(o.buyer||'Guest')} · KSh ${Number(o.total||0).toLocaleString()}</div>
-   <small>${esc(o.status)}${o.receipt?' · '+esc(o.receipt):''} · ${esc(String(o.order).slice(-6).toUpperCase())}</small></div>
-   ${o.status==='collected'?'<span class="muted">collected</span>':`<button data-collect="${esc(o.order)}">Mark collected</button>`}</div>`).join('');
+  box.innerHTML=list.map(o=>{
+   const order=String(o.order||o.id||o.order_id||''),title=o.title||o.product_id||'Shop order',
+    seller=o.seller||o.artist||'',buyer=o.buyer||o.buyer_name||o.name||'Guest',
+    total=o.total||o.total_kes||0,taken=!!o.collected_at;
+   return `<div class="row" style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)">
+   <div><b>${esc(title)}</b><div class="muted">${esc(seller)}${seller?' · ':''}${esc(buyer)} · KSh ${Number(total).toLocaleString()}</div>
+   <small>${taken?'collected':'awaiting handover'} · ${esc(order.slice(-6).toUpperCase())}</small></div>
+   ${taken?'<span class="muted">collected</span>':`<button data-collect="${esc(order)}">Mark collected</button>`}</div>`}).join('');
  }catch(e){box.textContent='Could not load orders: '+e.message}
 }
 function metric(label,value){return `<div class="metric"><b>${value??'—'}</b><small>${label}</small></div>`}

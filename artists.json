@@ -1,0 +1,10 @@
+{
+  "_note": "Artists on The Trap House roster who agreed to a Shikishaa profile. Fill bio, genres, photo and links only with the artist's own words — nothing here is invented. A missing bio shows as 'profile being written'.",
+  "_venue": "The Trap House",
+  "artists": [
+    { "slug": "mc-gigo", "name": "MC Gigo", "role": "MC", "genres": [], "bio": "", "photo": "", "links": {} },
+    { "slug": "mlami-official", "name": "Mlami Official", "role": "Artist", "genres": [], "bio": "", "photo": "", "links": {} },
+    { "slug": "bien-khalif", "name": "Bien Khalif", "role": "Artist", "genres": [], "bio": "", "photo": "", "links": {} },
+    { "slug": "mauru-gwash", "name": "Mauru Gwash", "role": "Artist", "genres": [], "bio": "", "photo": "", "links": {} }
+  ]
+}

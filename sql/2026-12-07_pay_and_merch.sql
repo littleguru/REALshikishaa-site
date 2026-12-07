@@ -1,5 +1,5 @@
 -- ============================================================================
--- Shikishaa: M-Pesa payment records + artist merch orders
+-- Shikishaa: M-Pesa payment records, merch pickups and the patron radar
 -- Run this whole file in the Supabase SQL editor (project eygqsukulturxmbjhaxq).
 --
 -- Additive only: every statement is "create table if not exists" or
@@ -7,11 +7,13 @@
 -- altered, and none of the existing shk_* night functions are touched.
 --
 -- What this adds:
---   1. shk_pay_intents   one row per M-Pesa prompt (pending -> paid/failed)
---   2. shk_pay_callbacks the raw Safaricom callback, kept for disputes
---   3. shk_merch_orders  artist merch orders + fulfilment state
---   4. the RPCs the edge functions call (shk_service_*), the status poll the
---      app falls back to (shk_pay_status) and the merch order RPCs.
+--   1. shk_pay_intents    one row per M-Pesa prompt (pending -> paid/failed)
+--   2. shk_pay_callbacks  the raw Safaricom callback, kept for disputes
+--   3. shk_merch_pickups  a pick-up mark for a shop order. The order itself is
+--                         written once, by the existing shk_store_order_create.
+--   4. shk_presence       the opt-in "who's here / open to a hang" radar
+--   5. the RPCs the edge functions call (shk_service_*), the status poll the
+--      app falls back to (shk_pay_status), the staff merch list and the radar.
 --
 -- NOTE on shk_service_log_callback: the live mpesa-callback edge function
 -- already calls this exact signature, but it did not exist in this project,
@@ -42,24 +44,28 @@ create table if not exists public.shk_pay_callbacks (
   received_at  timestamptz not null default now()
 );
 
-create table if not exists public.shk_merch_orders (
-  id             uuid primary key default gen_random_uuid(),
-  store_order_id text not null unique,          -- the id shk_store_order_create returned
-  product_id     text,
-  title          text not null default '',
-  seller         text not null default '',
-  device_id      text not null default '',
-  buyer_name     text not null default '',
-  total_kes      int  not null default 0,
-  status         text not null default 'reserved', -- reserved | paid | collected | cancelled
-  receipt        text,
-  created_at     timestamptz not null default now(),
-  collected_at   timestamptz
+-- A pick-up is not an order: it is one row saying "this order left the table".
+create table if not exists public.shk_merch_pickups (
+  store_order_id text primary key,
+  collected_at   timestamptz not null default now()
 );
+
+-- The patron radar. A row exists only while a patron has switched it on.
+create table if not exists public.shk_presence (
+  device_id    text primary key,
+  display_name text not null default '',
+  vibe         text not null default '',
+  spot         text not null default '',
+  venue        text not null default 'trap-house',
+  open         boolean not null default true,
+  updated_at   timestamptz not null default now()
+);
+create index if not exists shk_presence_live on public.shk_presence (updated_at);
 
 alter table public.shk_pay_intents   enable row level security;
 alter table public.shk_pay_callbacks enable row level security;
-alter table public.shk_merch_orders  enable row level security;
+alter table public.shk_merch_pickups enable row level security;
+alter table public.shk_presence      enable row level security;
 -- no policies: everything below runs through security definer functions only.
 
 -- ---------------------------------------------------------------------------
@@ -110,19 +116,15 @@ begin
      and status in ('pending')
   returning kind, ref into v_kind, v_ref;
 
-  -- merch: the order the customer was buying becomes paid (money really arrived)
-  if pay_ok and v_kind = 'merch' and v_ref is not null then
-    update shk_merch_orders
-       set status = 'paid', receipt = nullif(p_receipt,'')
-     where store_order_id = v_ref and status = 'reserved';
-  end if;
-
-  -- boosts, tips and stage votes are credited by Shikishaa's own night logic.
+  -- The shop order itself is not rewritten here. shk_pay_intents already holds
+  -- kind='merch' and ref=<order id>, so the door reconciles a paid order from
+  -- this row and marks it collected in shk_merch_pickups.
+  --
+  -- Boosts, tips and stage votes are credited by Shikishaa's own night logic.
   -- That function is already in this database (the one shk_pay_sim uses in sim
-  -- mode). If you want the live path to credit automatically, call it here on
-  -- the line below, then this payment path is complete end to end:
-  --   perform public.<your_existing_credit_function>(p_checkout, p_receipt, p_amount);
-  return jsonb_build_object('ok', true, 'status', st);
+  -- mode). If you want the live path to credit automatically, call it here:
+  --   if pay_ok then perform public.<your_existing_credit_function>(p_checkout, p_receipt, p_amount); end if;
+  return jsonb_build_object('ok', true, 'status', st, 'kind', v_kind, 'ref', v_ref);
 end $$;
 
 -- ---------------------------------------------------------------------------
@@ -153,62 +155,96 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------------
--- 5. Artist merch orders: record, list for fulfilment, mark collected
+-- 5. Merch: list orders for the door, mark one collected
+--    One order record only (shk_store_orders, written by
+--    shk_store_order_create). This reads it without assuming its columns.
 -- ---------------------------------------------------------------------------
-create or replace function public.shk_merch_order_record(
-  p_order text, p_product text, p_device text, p_name text,
-  p_total int, p_title text, p_seller text
-) returns jsonb
-language plpgsql security definer set search_path = public as $$
-begin
-  insert into shk_merch_orders (store_order_id, product_id, device_id, buyer_name,
-                                total_kes, title, seller)
-  values (p_order, p_product, coalesce(p_device,''), coalesce(p_name,'Guest'),
-          coalesce(p_total,0), coalesce(p_title,''), coalesce(p_seller,''))
-  on conflict (store_order_id) do nothing;
-  return jsonb_build_object('ok', true, 'order_id', p_order);
-end $$;
-
 create or replace function public.shk_merch_orders_list()
 returns jsonb
 language sql stable security definer set search_path = public as $$
-  select coalesce(jsonb_agg(jsonb_build_object(
-    'id', id, 'order', store_order_id, 'title', title, 'seller', seller,
-    'buyer', buyer_name, 'total', total_kes, 'status', status,
-    'receipt', receipt, 'created_at', created_at) order by created_at desc), '[]'::jsonb)
-  from shk_merch_orders
-  where created_at > now() - interval '3 days';
+  select coalesce(jsonb_agg(to_jsonb(o) || jsonb_build_object(
+           'collected_at', p.collected_at)), '[]'::jsonb)
+  from (select * from public.shk_store_orders limit 200) o
+  left join public.shk_merch_pickups p on p.store_order_id = o.id::text;
 $$;
 
 create or replace function public.shk_merch_order_fulfil(p_order text, p_status text)
 returns jsonb
 language plpgsql security definer set search_path = public as $$
 begin
-  if p_status not in ('paid','collected','cancelled') then
-    raise exception 'bad_status';
+  if coalesce(p_order,'') = '' then raise exception 'bad_order'; end if;
+  if p_status = 'collected' then
+    insert into shk_merch_pickups (store_order_id) values (p_order)
+    on conflict (store_order_id) do nothing;
+  else
+    delete from shk_merch_pickups where store_order_id = p_order;
   end if;
-  update shk_merch_orders
-     set status = p_status,
-         collected_at = case when p_status = 'collected' then now() else collected_at end
-   where store_order_id = p_order;
-  return jsonb_build_object('ok', true);
+  return jsonb_build_object('ok', true, 'order', p_order);
 end $$;
 
 -- ---------------------------------------------------------------------------
--- 6. Permissions
+-- 6. Patron radar: opt in, opt out, read the room
+--    Anything older than 90 minutes is simply invisible.
 -- ---------------------------------------------------------------------------
-grant execute on function public.shk_pay_status(text)                       to anon, authenticated;
-grant execute on function public.shk_merch_order_record(text,text,text,text,int,text,text) to anon, authenticated;
--- the fulfilment list is staff-only: sign in on /venue-dashboard with the Supabase login
-grant execute on function public.shk_merch_orders_list()                     to authenticated;
-grant execute on function public.shk_merch_order_fulfil(text,text)            to authenticated;
+create or replace function public.shk_presence_ping(
+  p_device text, p_name text, p_vibe text default '', p_where text default ''
+) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(p_device,'') = '' then raise exception 'bad_device'; end if;
+  if coalesce(p_name,'') = '' then raise exception 'no_name'; end if;
+  insert into shk_presence (device_id, display_name, vibe, spot, open, updated_at)
+  values (p_device, left(p_name,40), left(coalesce(p_vibe,''),40), left(coalesce(p_where,''),60), true, now())
+  on conflict (device_id) do update
+    set display_name = excluded.display_name,
+        vibe         = excluded.vibe,
+        spot         = excluded.spot,
+        open         = true,
+        updated_at   = now();
+  return jsonb_build_object('ok', true);
+end $$;
+
+create or replace function public.shk_presence_off(p_device text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  update shk_presence set open = false, updated_at = now() where device_id = p_device;
+  return jsonb_build_object('ok', true);
+end $$;
+
+create or replace function public.shk_presence_list(p_device text default null)
+returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'name',  display_name,
+           'vibe',  vibe,
+           'where', spot,
+           'mins',  greatest(0, round(extract(epoch from (now() - updated_at)) / 60)::int)
+         ) order by updated_at desc), '[]'::jsonb)
+  from shk_presence
+  where open
+    and display_name <> ''
+    and updated_at > now() - interval '90 minutes';
+$$;
+
+-- ---------------------------------------------------------------------------
+-- 7. Permissions
+-- ---------------------------------------------------------------------------
+grant execute on function public.shk_pay_status(text)  to anon, authenticated;
+grant execute on function public.shk_presence_ping(text,text,text,text) to anon, authenticated;
+grant execute on function public.shk_presence_off(text)                 to anon, authenticated;
+grant execute on function public.shk_presence_list(text)               to anon, authenticated;
+-- the door list is staff-only: sign in on /venue-dashboard with the Supabase login
+grant execute on function public.shk_merch_orders_list()               to authenticated;
+grant execute on function public.shk_merch_order_fulfil(text,text)     to authenticated;
 
 -- the service-role-only functions must NOT be callable from a browser
 revoke execute on function public.shk_service_payment_pending(text,text,text,text,int,jsonb) from anon, authenticated;
 revoke execute on function public.shk_service_log_callback(text,int,text,numeric,jsonb)     from anon, authenticated;
-revoke execute on function public.shk_service_expire_pay_intents()                        from anon, authenticated;
+revoke execute on function public.shk_service_expire_pay_intents()                          from anon, authenticated;
 
 -- ---------------------------------------------------------------------------
--- 7. Check it worked
+-- 8. Check it worked
 -- ---------------------------------------------------------------------------
 select public.shk_pay_status('does-not-exist') as status_probe;   -- expect {"status":"unknown"}
+select public.shk_presence_list(null)          as radar_probe;    -- expect []
+select public.shk_merch_orders_list()          as merch_probe;    -- expect []
