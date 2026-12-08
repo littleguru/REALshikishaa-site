@@ -155,6 +155,16 @@ With both set, `stk-push` accepts `{ "test": true }` plus the header `x-test-key
 
 Never fake a paid path: real money is only ever credited by a callback with a receipt.
 
+### Rehearsal checkout (nothing to switch on)
+
+While `payments_mode` is `off`, the **Boost** buttons on the songs tab, the stage and every artist profile still open the checkout and run it end to end as a simulation, so the flow can be used and demoed before a paybill exists.
+
+- The sheet is headed **SIMULATION · no money moves** and the receipt reads **Demo complete — nothing charged**, with a `SIM…` reference.
+- A demo boost adds the votes on that phone only (`tt_simv` in local storage, cleared after 12 hours). It never enters `shk_payments`, never reaches a balance or an earnings figure, and is invisible to the wall and the dashboard.
+- Tips, shouts, gifts and merch open the same sheet, but nothing is credited while payments are off: the receipt is a demo, and a merch order stays unpaid.
+- `payments_mode = 'sim'` makes the same sheet call `shk_pay_sim` (server-side test money, test rows); `payments_mode = 'live'` makes it call M-Pesa through `stk-push`.
+- The bar under the venue name always says which of the three the app is in, so nobody can mistake a rehearsal for takings.
+
 ## Deploy
 
 Static hosting on **Cloudflare**, serving the repo root. No build step, no framework, no bundler. `artists.json` is edited by hand as artists confirm their details.
@@ -186,7 +196,7 @@ Static hosting on **Cloudflare**, serving the repo root. No build step, no frame
 3. **Set the callback URL in Daraja** to `https://<project>.supabase.co/functions/v1/mpesa-callback?k=<MPESA_CALLBACK_SECRET>` — the same secret as the Supabase one, or callbacks are refused.
 4. **Schedule `stk-query` every 2 minutes** and `expire-pending` every 5 minutes (Supabase Cron or a free uptime pinger). Then sign in on `/venue-dashboard` and run the rehearsal in **Test run**: a test payment appears as **held**, *Recognise* it and the split shows, then *Clear test data*. Only after that make one real KSh 10 payment to yourself and confirm it appears under **Money tonight** as held.
 
-Payments stay `off` in the app until `payments_mode` is set to `live` in the database. Nothing in this repo can move money on its own.
+Payments stay `off` in the app until `payments_mode` is set to `live` in the database. Nothing in this repo can move money on its own. The three values the board RPC can return are `off` (rehearsal checkout in the browser), `sim` (server-side test money) and `live` (real M-Pesa).
 
 ## Experiences: culture as a product
 

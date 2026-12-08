@@ -58,7 +58,7 @@ button.k{background:var(--k);border-color:var(--k);color:#18000b}
 <p class="priv" style="margin:10px 0 0">Tracks here come from the DJ's own crate, so BPM is whatever the DJ exported.</p></section>
 <section class="card"><h2>Support</h2>
 <p class="priv">Tips are paid with M-Pesa inside the app. 90% goes to the artist, 10% to Shikishaa. A profile only exists because the artist agreed to it.</p>
-<div class="btns"><button class="pri" data-tip>Tip with M-PESA</button><button data-vote>Vote on stage</button></div></section>
+<div class="btns"><button class="pri" data-boost>Boost · KSh 50 = +1 vote</button><button data-tip>Tip with M-PESA</button><button data-vote>Vote on stage</button></div></section>
 </main>
 <script>
 const SUPABASE_URL='https://eygqsukulturxmbjhaxq.supabase.co';
@@ -81,9 +81,10 @@ function paint(want){
  $('#roster').innerHTML=ROSTER.map(a=>`<a class="${a.slug===me.slug?'on':''}" href="?a=${encodeURIComponent(a.slug)}">${esc(a.name)}</a>`).join('');
  $('#who').innerHTML=`<div class="hero"><span class="av" style="background:linear-gradient(135deg,hsl(${hue(me.name)} 85% 48%),hsl(${(hue(me.name)+70)%360} 85% 40%))">${pic?`<img src="${esc(pic)}" alt="${esc(me.name)}" loading="lazy">`:esc(initial)}</span>
   <div><span class="badge">THE TRAP HOUSE ROSTER</span><h1>${esc(me.name)}</h1><div class="role">${esc(me.role||'Artist')}${me.aka?' · also known as '+esc(me.aka):''}${me.genres&&me.genres.length?' · '+esc(me.genres.join(', ')):''}</div>
-  <div class="btns"><button class="pri" data-tip>Tip</button><button data-vote>Vote</button></div></div></div>
+  <div class="btns"><button class="pri" data-boost>Boost · KSh 50</button><button data-tip>Tip</button><button data-vote>Vote</button></div></div></div>
   <section class="card"><h2>About</h2>${me.photo?`<div class="portrait"><img src="${esc(me.photo)}" alt="${esc(me.name)}" loading="lazy"></div>`:''}<p class="${me.bio?'':'mute'}" style="margin:0;white-space:pre-line">${me.bio?esc(me.bio):'The artist is writing this. Until they do, here is what is true: they are on The Trap House roster and they agreed to a profile on Shikishaa.'}</p>
-  ${me.links&&Object.keys(me.links).length?'<div class="btns">'+Object.entries(me.links).map(([k,v])=>`<a href="${esc(v)}" target="_blank" rel="noopener"><button>${esc(k)}</button></a>`).join('')+'</div>':''}</section>`;
+  ${me.links&&Object.keys(me.links).length?'<div class="btns">'+Object.entries(me.links).map(([k,v])=>`<a href="${esc(v)}" target="_blank" rel="noopener"><button>${esc(k)}</button></a>`).join('')+'</div>':''}
+  <p class="priv" style="margin:10px 0 0">One free stage vote per phone. Every KSh 50 you boost adds another vote for ${esc(me.name)}.</p></section>`;
  const heroPic=$('#who img');
  if(heroPic)heroPic.onerror=()=>{const av=heroPic.parentNode;if(av)av.textContent=initial};
  document.title=me.name+' · Shikishaa';
@@ -119,6 +120,7 @@ async function loadTracks(){
 }
 document.addEventListener('click',e=>{
  if(!me)return;
+ if(e.target.closest('[data-boost]'))location.href='/?tab=connect&boost='+encodeURIComponent(me.name);
  if(e.target.closest('[data-tip]'))location.href='/?tip='+encodeURIComponent(me.name);
  if(e.target.closest('[data-vote]'))location.href='/?tab=connect';
 });

@@ -113,8 +113,8 @@ details{background:var(--card);border:1px solid var(--line);border-radius:14px;p
 .spin{width:54px;height:54px;border-radius:50%;border:5px solid var(--line);border-top-color:#12b24f;margin:8px auto 14px;animation:rot2 .9s linear infinite}@keyframes rot2{to{transform:rotate(360deg)}}
 .tick{width:64px;height:64px;border-radius:50%;background:#12b24f;color:#fff;font-size:36px;display:grid;place-items:center;margin:4px auto 10px;animation:pop .4s cubic-bezier(.3,1.6,.5,1)}.tick.bad{background:#c0392b}@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
 .rc{margin:12px 0;border:1px dashed var(--line);border-radius:12px;padding:10px}.rc div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:14px}.rc span{color:var(--mute)}#rcc{font-family:monospace;letter-spacing:1px;color:var(--g)}
-/* hide payment UI while payments are off */
-body[data-pm=off] [data-a=boost],body[data-pm=off] [data-a=stage],body[data-pm=off] [data-a=gift],body[data-pm=off] #t-tipdj,body[data-pm=off] #st{display:none!important}
+/* payment buttons are always available: live, test (sim) or the rehearsal checkout */
+body[data-pm=off] #t-tipdj{display:none!important}
 /* ===== DJ / owner console ===== */
 .con{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh}.cc{min-width:0}
 .rxbar{display:flex;gap:8px;margin:-4px 0 12px}.rxbar button{flex:1;font-size:22px;padding:9px 0;background:var(--card)}
@@ -251,6 +251,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <div class="statrow" id="statrow"></div>
 <p id="off" class="bar" hidden>Connection lost. Retrying…</p>
 <p id="demo" class="bar" hidden></p>
+<p id="paymode" class="bar" hidden></p>
 <main>
 <div class="tab" id="p-songs">
 <section class="card g np" id="np"></section>
@@ -264,7 +265,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 </section>
 <section id="trendc" hidden><h2>Trending Now <small>Gaining the most in the last 10 minutes</small></h2><div class="trend" id="trends"></div></section>
 <section id="t-q">
-<div class="sech"><h2>Up Next <small>Vote free, or boost with M-Pesa</small></h2></div>
+<div class="sech"><h2>Up Next <small>Vote free · boost KSh 50 for +1 vote</small></h2></div>
 <div id="qlist"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
 </section>
 </div>
@@ -288,7 +289,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 </div>
 <div class="tab" id="p-connect" hidden>
 <section class="card"><h2>Rooms <small>Independent venues, shared identity</small></h2><div id="connectv"></div><button class="wide" data-a="leavev">Change venue</button></section>
-<h2>Nani Anapanda Stage? <small>Who hits the stage next?</small></h2><p class="mute" style="margin:0 0 10px">One free vote per artist. Boost with M-Pesa: every KSh 50 adds a vote.</p>
+<h2>Nani Anapanda Stage? <small>Who hits the stage next?</small></h2> <p class="mute" style="margin:0 0 10px">One free vote per artist. Every KSh 50 adds a vote.</p>
 <div id="trenda" class="trend"></div>
 <div id="stg" class="artists"><div class="sk"></div><div class="sk"></div></div>
 <h3>Leaderboard</h3><div id="lb"></div>
@@ -450,14 +451,14 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <div id="ev" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Events"><div class="sh"><b>Events</b><button class="sm" data-a="evclose">Close</button></div><div class="scroll" id="evl"></div></div></div>
 <div id="lg" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="DJ sign in"><div class="mph" style="background:#1c2742"><span class="mpl">DJ LOGIN</span><span class="sec">🔒 Booth only</span></div><div><input id="lge" type="email" autocomplete="username" placeholder="DJ email"><input id="lgp" type="password" autocomplete="current-password" placeholder="Password"><p id="lgm" class="mute" style="text-align:center;min-height:20px;margin:4px 0 10px"></p><div class="pbtns"><button data-a="lgcancel">Cancel</button><button class="mpb" data-a="lgin">Sign in</button></div></div></div></div>
 <div id="pm" hidden data-s="form"><div class="sheet" role="dialog" aria-modal="true" aria-label="M-Pesa payment">
-<div class="mph"><span class="mpl">M-PESA</span><span class="sec">🔒 Secure payment</span></div>
+<div class="mph"><span class="mpl">M-PESA</span><span class="sec" id="psec">🔒 Secure payment</span></div>
 <div class="pf"><div class="pt" id="pt"></div><div class="amt"><small>KSh</small><input id="pa" type="number" inputmode="numeric" min="1" aria-label="Amount in KSh"></div>
 <p id="pv" class="mute" style="margin:2px 0 10px;text-align:center;min-height:18px"></p>
 <div class="chips" style="justify-content:center"><button data-a="chip" data-v="50">50</button><button data-a="chip" data-v="100">100</button><button data-a="chip" data-v="200">200</button><button data-a="chip" data-v="500">500</button><button data-a="chip" data-v="1000">1000</button></div>
 <input id="pph" type="tel" placeholder="M-Pesa number, e.g. 0712 345 678" autocomplete="tel"><p id="ps" class="mute" style="margin:4px 0 10px;text-align:center"></p>
 <div class="pbtns"><button data-a="paycancel">Cancel</button><button id="pg" class="mpb" data-a="paygo">Pay with M-PESA</button></div></div>
-<div class="pw"><div class="spin"></div><b>Check your phone</b><p class="mute">Enter your M-Pesa PIN to pay <b id="pwa"></b>.</p><small class="mute" id="pwt"></small><div class="pbtns" style="margin-top:12px"><button data-a="paycancel">Cancel</button></div></div>
-<div class="po"><div class="tick">✓</div><b style="font-size:20px">Payment received</b><div class="rc"><div><span>Amount</span><b id="rca"></b></div><div><span>For</span><b id="rcp"></b></div><div><span>M-Pesa code</span><b id="rcc"></b></div><div><span>Paid from</span><b id="rcn"></b></div><div><span>Time</span><b id="rct"></b></div></div><div class="pbtns"><button class="mpb" data-a="paydone">Done</button></div></div>
+<div class="pw"><div class="spin"></div><b id="pwt2">Check your phone</b><p class="mute" id="pwmsg">Enter your M-Pesa PIN to pay <b id="pwa"></b>.</p><small class="mute" id="pwt"></small><div class="pbtns" style="margin-top:12px"><button data-a="paycancel">Cancel</button></div></div>
+<div class="po"><div class="tick">✓</div><b style="font-size:20px" id="pctitle">Payment received</b><div class="rc"><div><span>Amount</span><b id="rca"></b></div><div><span>For</span><b id="rcp"></b></div><div><span id="rclab">M-Pesa code</span><b id="rcc"></b></div><div><span>Paid from</span><b id="rcn"></b></div><div><span>Time</span><b id="rct"></b></div></div><div class="pbtns"><button class="mpb" data-a="paydone">Done</button></div></div>
 <div class="pe"><div class="tick bad">!</div><b id="pem"></b><div class="pbtns" style="margin-top:14px"><button data-a="paydone">Close</button><button class="mpb" data-a="payretry">Try again</button></div></div>
 </div></div>
 <p id="toast" hidden></p>
@@ -707,6 +708,7 @@ function applyBoard(b){
  evInfo=b.event||null;nextEv=b.next||null;ciReq=!!b.checkin_required;ciIn=!!b.checked_in;stats=b.stats||{};heat=b.heat||0;acts=b.acts||0;tsongs=b.trending_songs||[];tarts=b.trending_artists||[];battle=b.battle||null;qpoll=b.poll||null;rx=b.rx||{};myHearts=new Set((b.my&&b.my.hearts)||[]);
  stage={};(b.stage||[]).forEach(s=>{stage['a'+s.i]={n:s.n}});
  if(b.my){(b.my.requests||[]).forEach(id=>voted.add(id));(b.my.artists||[]).forEach(i=>voted.add('S'+i));saveVoted()}
+ applySimVotes();paintPayMode();
 }
 function applyDj(d){
  role=d.role;cfg={live:d.live,msg:d.message};pm=d.payments_mode;document.body.dataset.pm=pm;djd=d;
@@ -715,6 +717,12 @@ function applyDj(d){
  celebs={};d.celebs.forEach(c=>{celebs[c.id]={name:c.name,occ:c.occ,n:c.n,g:c.g,t:c.t,ok:c.ok}});
  stage={};d.stage.forEach(s=>{stage['a'+s.i]={n:s.n}});
  shouts={};d.shouts.forEach(s=>{shouts[s.id]=s});
+ applySimVotes();paintPayMode();
+}
+function paintPayMode(){
+ const el=$('#paymode');if(!el)return;
+ const msg=pm==='live'?'':pm==='sim'?'Payments: test mode. The checkout is simulated and no real money moves.':'Payments: rehearsal checkout. Everything works end to end, but nothing is charged and paid totals do not move.';
+ el.textContent=msg;el.hidden=!msg;
 }
 function setHead(){
  const l=$('#live');l.textContent=cfg.live===false?'CLOSED':'LIVE';l.className='live'+(cfg.live===false?' off':'');
@@ -731,9 +739,9 @@ function render(){
  const L=ranked();
  $('#np').innerHTML=`<div class="np" style="display:contents">${npHtml(now)}</div>`;
  $('#pulse').textContent=(pulse||0).toLocaleString();
- $('#qlist').innerHTML=L.length?L.map((r,i)=>`<div class="row${fresh(r.id)}"><div class="rk">${i+1}</div>${coverImg(r.cover,r.title)}<div class="mid"><b>${esc(r.title)}</b><small>${esc(r.artist)}</small>${r.ded?`<small class="ded">💌 ${esc(r.ded)}</small>`:''}</div>${bpmChip(r)}<button class="vote sm${voted.has(r.id)?' on':''}" data-a="vote" data-id="${esc(r.id)}">▲ ${r.v||0}</button><button class="pri sm" data-a="boost" data-id="${esc(r.id)}" aria-label="Boost with M-Pesa">💸</button></div>`).join(''):'<p class="mute">No requests yet. Be the first. Weka wimbo!</p>';
+ $('#qlist').innerHTML=L.length?L.map((r,i)=>`<div class="row${fresh(r.id)}"><div class="rk">${i+1}</div>${coverImg(r.cover,r.title)}<div class="mid"><b>${esc(r.title)}</b><small>${esc(r.artist)}</small>${r.ded?`<small class="ded">💌 ${esc(r.ded)}</small>`:''}</div>${bpmChip(r)}<button class="vote sm${voted.has(r.id)?' on':''}" data-a="vote" data-id="${esc(r.id)}" aria-label="Upvote this song">▲ ${r.v||0}</button><button class="pri sm" data-a="boost" data-id="${esc(r.id)}" aria-label="Boost this song for KSh 50 a vote">Boost</button></div>`).join(''):'<p class="mute">No requests yet. Be the first. Weka wimbo!</p>';
  const sn=i=>(stage['a'+i]||{}).n||0,ord=ART.map((_,i)=>i).sort((x,y)=>sn(y)-sn(x)),mxs=Math.max(1,sn(ord[0]));
- $('#stg').innerHTML=ord.map((i,r)=>{const n=sn(i),f=voted.has('S'+i);return `<div class="ac${r===0&&n>0?' lead':''}">${avatar(ART[i],'')}<b>${esc(ART[i])}</b><small>${n} vote${n==1?'':'s'}${r===0&&n>0?' · 🔥 leading':''}</small><div class="bt"><button class="vote sm${f?' on':''}" data-a="svote" data-i="${i}">${f?'✓':'VOTE'}</button><button class="pri sm" data-a="stage" data-i="${i}" aria-label="Boost with M-Pesa">💸</button><button class="sm k" data-a="atip" data-i="${i}" aria-label="Tip this artist with M-Pesa">❤</button></div>
+ $('#stg').innerHTML=ord.map((i,r)=>{const n=sn(i),f=voted.has('S'+i);return `<div class="ac${r===0&&n>0?' lead':''}">${avatar(ART[i],'')}<b>${esc(ART[i])}</b><small>${n} vote${n==1?'':'s'}${r===0&&n>0?' · 🔥 leading':''}</small><div class="bt"><button class="vote sm${f?' on':''}" data-a="svote" data-i="${i}">${f?'✓':'VOTE'}</button><button class="pri sm" data-a="stage" data-i="${i}" aria-label="Boost this artist for KSh 50 a vote">Boost</button><button class="sm k" data-a="atip" data-i="${i}" aria-label="Tip this artist with M-Pesa">❤</button></div>
 <div class="bt" style="margin-top:6px"><button class="sm" data-a="prof" data-i="${i}" style="flex:1">Profile →</button></div></div>`}).join('');
  $('#lb').innerHTML=ord.map((i,r)=>{const n=sn(i);return `<div class="row"><div class="rk">${r+1}</div><div class="mid"><b>${esc(ART[i])}</b><div class="heat"><i style="width:${Math.round(100*n/mxs)}%"></i></div></div><div class="hot"><b>${n}</b><small>votes</small></div></div>`}).join('');
  $('#mainc').innerHTML=mainc?`${avatar(mainc.name,'lg')}<div style="flex:1;min-width:0"><div class="lbl">TONIGHT'S MAIN CHARACTER</div><h3>${esc(mainc.name)}</h3><p>${esc(mainc.occ)}</p><p class="gold">${mainc.h?mainc.h+' ❤ · ':''}${mainc.g?KES(mainc.g)+' in gifts · ':''}${mainc.n||0} gift${mainc.n==1?'':'s'}</p></div>`:`<div style="flex:1"><div class="lbl">TONIGHT'S MAIN CHARACTER</div><h3>Could be you</h3><p>Add a celebration and get gifted to the top.</p></div>`;
@@ -859,24 +867,46 @@ function milestoneHint(){
  const m=MILESTONES.find(x=>x.milestone===sel.value);
  el.textContent=m?`${m.label}: ${KES(m.price)} for ${m.seconds}s on the wall. Reviewed first; refunded if turned down.`:'Wall posts are reviewed before they show. If the club turns one down, the money is refunded.';
 }
+/* Rehearsal boosts: a demo payment lifts the tally on this phone only. Nothing is sent to the
+   ledger and no earnings move, so a rehearsal can never be mistaken for real takings. */
+const simVotes=()=>{try{const a=JSON.parse(ls.get('tt_simv')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+const saveSimVotes=a=>ls.set('tt_simv',JSON.stringify(a.slice(-200)));
+function applySimVotes(){
+ if(pm!=='off')return;
+ const cut=Date.now()-12*36e5;
+ simVotes().forEach(x=>{if(!(x.t>cut))return;
+  if(x.k==='boost'){const r=reqs[x.r];if(r)r.v=(r.v||0)+(x.v||0)}
+  else if(x.k==='stage'){const s=stage['a'+x.r]||(stage['a'+x.r]={});s.n=(s.n||0)+(x.v||0)}});
+}
+function demoCredit(spec,amt){
+ if(!spec||(spec.kind!=='boost'&&spec.kind!=='stage'))return;
+ const votes=Math.max(1,Math.floor(amt/50)),a=simVotes();
+ a.push({k:spec.kind,r:String(spec.ref==null?'':spec.ref),v:votes,t:Date.now()});saveSimVotes(a);
+}
 function pay(title,def,spec){
- if(pm==='off'){toast('Payments are not open yet. Votes are free!');return}
  ptitle=title;pspec=spec;$('#pt').textContent=title;$('#pa').value=def;$('#pph').value=ls.get('tt_ph')||'';
- $('#ps').textContent=pm==='live'?'':'Demo mode: simulated M-Pesa prompt. No money moves.';payHint();pst('form');$('#pm').hidden=false;
+ const demo=pm!=='live';
+ $('#psec').textContent=demo?'SIMULATION · no money moves':'🔒 Secure payment';
+ $('#pg').textContent=demo?'Simulate payment':'Pay with M-PESA';
+ $('#ps').textContent=demo?'Demo checkout: the flow is real, the money is not. Nothing is charged.':'';
+ payHint();pst('form');$('#pm').hidden=false;
 }
 function payclose(){if($('#pm').dataset.s==='wait')toast('Cancelled. If you already paid, you’ll get an M-Pesa SMS.');sig.stop=true;clearInterval(ptimer);$('#pm').hidden=true}
 async function paygo(){
  const amt=Math.round(+$('#pa').value),ph=$('#pph').value.replace(/[\s+-]/g,''),ps=$('#ps');
  if(!(amt>=1)){ps.textContent='Enter an amount.';return}
  if(pspec&&pspec.kind==='gift'&&amt<50){ps.textContent='Gifts start at KSh 50.';return}
- if(!/^(0[17]\d{8}|254[17]\d{8})$/.test(ph)){ps.textContent='Enter a valid Safaricom number.';return}
- sig={stop:false};const sg=sig;$('#pwa').textContent=KES(amt);pst('wait');
+ const demo=pm!=='live';
+ if(!demo&&!/^(0[17]\d{8}|254[17]\d{8})$/.test(ph)){ps.textContent='Enter a valid Safaricom number.';return}
+ if(!demo){$('#pwt2').textContent='Check your phone';$('#pwmsg').innerHTML='Enter your M-Pesa PIN to pay <b id="pwa"></b>.';const w=$('#pwa');if(w)w.textContent=KES(amt)}
+ else{$('#pwt2').textContent='Simulating the M-Pesa prompt';$('#pwmsg').textContent='Rehearsal only. No phone buzzes and no money moves.'}
+ sig={stop:false};const sg=sig;pst('wait');
  let sec=0;$('#pwt').textContent='Waiting…';clearInterval(ptimer);ptimer=setInterval(()=>{sec++;$('#pwt').textContent='Waiting… '+sec+'s'},1000);
  let code;
  try{
   if(pm==='sim'){await psleep(2200);if(sg.stop)throw new Error('stopped');const r=await rpc('pay_sim',{p_device:DEV,p_kind:pspec.kind,p_ref:String(pspec.ref==null?'':pspec.ref),p_amount:amt,p_payload:pspec.payload||{}});code=r.receipt}
   else if(pm==='live'){ls.set('tt_ph',ph);code=await stkLive(ph,amt,pspec,sg)}
-  else throw new Error('payments_off');
+  else{await psleep(1800);if(sg.stop)throw new Error('stopped');code='SIM'+Date.now().toString(36).slice(-6).toUpperCase();demoCredit(pspec,amt)}
  }catch(e){clearInterval(ptimer);if(sg.stop)return;
   const m=e.message;$('#pem').textContent=
    m==='cancelled'?'You cancelled the M-Pesa prompt. Nothing was charged.'
@@ -893,8 +923,11 @@ async function paygo(){
    :(m==='money_not_configured'||m==='daraja_auth'||m==='stk_failed'||m==='payment_service')?'M-Pesa is not switched on yet tonight. Nothing was charged.'
    :FRIENDLY[m]?FRIENDLY[m]:'Payment failed. You were not charged.';pst('err');return}
  clearInterval(ptimer);
- try{pspec.after&&pspec.after()}catch(e){}
- $('#rca').textContent=KES(amt);$('#rcp').textContent=ptitle;$('#rcc').textContent=code;$('#rcn').textContent=pm==='sim'?'Demo (no number sent)':ph.slice(0,4)+' *** '+ph.slice(-3);$('#rct').textContent=new Date().toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'});
+ if(pm!=='off'){try{pspec.after&&pspec.after()}catch(e){}}
+ $('#pctitle').textContent=pm==='live'?'Payment received':'Demo complete — nothing charged';
+ $('#rclab').textContent=pm==='live'?'M-Pesa code':'Reference';
+ $('#rca').textContent=KES(amt);$('#rcp').textContent=ptitle;$('#rcc').textContent=code;$('#rcn').textContent=pm==='live'?ph.slice(0,4)+' *** '+ph.slice(-3):'Simulated (no number sent)';$('#rct').textContent=new Date().toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'});
+ if(pm==='off'){applySimVotes();render()}
  pst('ok');burst(innerWidth/2,innerHeight/3);cheer();navigator.vibrate&&navigator.vibrate([30,40,30]);poll();
 }
 
@@ -1288,6 +1321,8 @@ pingDb().then(()=>paintTonight()).catch(()=>{});
 {const q=new URLSearchParams(location.search),tk=q.get('in'),v=q.get('venue')||ls.get('shk_venue')||'trap-house';
  enterVenue(v==='bg10'?'bg10':'trap-house');
  if(q.get('tab')==='connect')tab('connect');
+ const bq=q.get('boost');
+ if(bq){history.replaceState(null,'',location.pathname);setTimeout(()=>{tab('connect');const bi=ART.indexOf(bq);if(bi>=0)pay('Boost '+bq+' to the stage · KSh 50 = +1 vote',50,{kind:'stage',ref:bi});else toast('That artist is not on the roster yet.')},800)}
  const tipq=q.get('tip');
  if(tipq){history.replaceState(null,'',location.pathname);setTimeout(()=>pay('Tip '+tipq,100,{kind:'tip',payload:{artist:tipq,to:tipq},after:()=>toast('Tip sent to '+tipq+'. 90% goes to the artist.')}),800)}
  if(tk){history.replaceState(null,'',location.pathname);if(!SANDBOX)doCheckin(tk)}}
