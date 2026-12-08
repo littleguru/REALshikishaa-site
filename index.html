@@ -467,7 +467,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 const SUPABASE_URL='https://eygqsukulturxmbjhaxq.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_B6kaVm52eA4F7p8Nsu-tmw_K9cXrZVP';
 const SANDBOX=false;   /* real build: never runs in sandbox mode */
-const WHO=['DJ','Badcult','MWAOO AHUH','Mlami Official'],ART=WHO.slice(1);
+const WHO=['DJ','Baldcult','MWAOO AHUH','Mlami Official'],ART=WHO.slice(1);
 const slug=n=>String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const $=s=>document.querySelector(s);
 const KIND='Keep it friendly, please. Try different words.';
@@ -873,15 +873,19 @@ const simVotes=()=>{try{const a=JSON.parse(ls.get('tt_simv')||'[]');return Array
 const saveSimVotes=a=>ls.set('tt_simv',JSON.stringify(a.slice(-200)));
 function applySimVotes(){
  if(pm!=='off')return;
- const cut=Date.now()-12*36e5;
+ const cut=Date.now()-12*36e5,ST=typeof ART!=='undefined'?ART:[];
  simVotes().forEach(x=>{if(!(x.t>cut))return;
   if(x.k==='boost'){const r=reqs[x.r];if(r)r.v=(r.v||0)+(x.v||0)}
-  else if(x.k==='stage'){const s=stage['a'+x.r]||(stage['a'+x.r]={});s.n=(s.n||0)+(x.v||0)}});
+  /* a stage vote is stored with the artist's name too, so a roster change cannot hand it to
+     whoever now sits at the old index; older entries without a name fall back to the index. */
+  else if(x.k==='stage'){const byName=x.n?ST.indexOf(x.n):-1,key='a'+(byName>=0?byName:x.r),s=stage[key]||(stage[key]={});s.n=(s.n||0)+(x.v||0)}});
 }
 function demoCredit(spec,amt){
  if(!spec||(spec.kind!=='boost'&&spec.kind!=='stage'))return;
- const votes=Math.max(1,Math.floor(amt/50)),a=simVotes();
- a.push({k:spec.kind,r:String(spec.ref==null?'':spec.ref),v:votes,t:Date.now()});saveSimVotes(a);
+ const votes=Math.max(1,Math.floor(amt/50)),a=simVotes(),ST=typeof ART!=='undefined'?ART:[];
+ const e={k:spec.kind,r:String(spec.ref==null?'':spec.ref),v:votes,t:Date.now()};
+ if(spec.kind==='stage')e.n=ST[+spec.ref]||'';
+ a.push(e);saveSimVotes(a);
 }
 function pay(title,def,spec){
  ptitle=title;pspec=spec;$('#pt').textContent=title;$('#pa').value=def;$('#pph').value=ls.get('tt_ph')||'';
@@ -1338,7 +1342,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='msel')milesto
    room, the queue and payments keep working. */
 (() => {
  const $=s=>document.querySelector(s),esc=SHK.esc,KES=SHK.kes,DEV=SHK.DEV;
- const ART=(typeof WHO!=='undefined'?WHO:['DJ','Badcult','MWAOO AHUH','Mlami Official']).filter(x=>x!=='DJ');
+ const ART=(typeof WHO!=='undefined'?WHO:['DJ','Baldcult','MWAOO AHUH','Mlami Official']).filter(x=>x!=='DJ');
  let st={golden:null,freestyle:null,sets:[],awards:[]},gEnd=0,fEnd=0,picked=ART[0],busy=false;
  const votedKey=id=>'tn_fs_'+id;
  const myScore=a=>SHK.lsGet('tn_score_'+a);

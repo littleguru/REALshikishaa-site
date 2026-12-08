@@ -30,7 +30,7 @@ Extensionless routes work on Cloudflare (static asset hosting serves `wall.html`
 - Tip the DJ directly
 - **Shop**: artist art and merch, paid with M-Pesa. One order record per purchase; the door marks it collected
 - **Tip an artist** from their card or profile, with M-Pesa, showing exactly what the money buys
-- **Artist profiles** for the artists on The Trap House roster who agreed to one. The current roster is Badcult (Dann 56), MWAOO AHUH and Mlami Official, each with the uploads from their own channel: playable on the profile, thumbnails straight from the video
+- **Artist profiles** for the artists on The Trap House roster who agreed to one. The current roster is Baldcult (Dann 56), MWAOO AHUH and Mlami Official, each with the uploads from their own channel: playable on the profile, thumbnails straight from the video
 - **Wall milestones** priced by the club: a shout-out, a birthday or graduation spotlight, an anniversary, or a proposal / big moment with a photo, DJ announcement and a dedicated song
 - **Who's here**: switch the patron radar on and tell the room your vibe and where you are (90 minutes, opt-in)
 - **BPM** beside Deezer results: every track is looked up for its tempo. Deezer publishes no tempo for many tracks, so the DJ taps the beat four times in the booth and it is saved
