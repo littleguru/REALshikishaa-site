@@ -8,7 +8,13 @@
 //   * gifts have a KSh 50 floor, the same as the app shows
 //   * the raw phone number is never stored; only a salted hash
 //   * a failed prompt is reported to the app, never retried automatically
-// MPESA_TEST_MODE=true short-circuits Daraja: no prompt is sent and nothing is charged.
+//
+// TEST MONEY: POST {test:true, ...} + header x-test-key: MPESA_TEST_SECRET, with
+// MPESA_TEST_MODE=true, records a HELD payment without ever calling Safaricom.
+// Test rows are tagged is_test, are excluded from earnings and the night summary,
+// and are cleared from the dashboard with one button. The rehearsal is real
+// database, real ledger code, no money. While test mode is on, ordinary requests
+// are refused (409) so nothing can be half-real.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { json, preflight, normPhone, stamp } from '../_shared/http.ts';
 
@@ -42,13 +48,34 @@ Deno.serve(async (req) => {
   const ref = String(body.ref ?? '').slice(0, 64);
   const payload = (body.payload && typeof body.payload === 'object') ? body.payload : {};
 
-  if (!phone) return json(req, 400, { error: 'bad_phone' });
+  const wantsTest = body.test === true;
+
+  if (!phone && !wantsTest) return json(req, 400, { error: 'bad_phone' });
   if (!(amount >= 1 && amount <= 150000)) return json(req, 400, { error: 'bad_amount' });
   if (!device) return json(req, 400, { error: 'bad_device' });
   if (!kind) return json(req, 400, { error: 'bad_kind' });
   if (kind === 'gift' && amount < 50) return json(req, 400, { error: 'gift_min_50' });
 
   const sb = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'));
+
+  // ---- rehearsal: a held payment in the real ledger, no M-Pesa, no money ----
+  if (wantsTest) {
+    if (env('MPESA_TEST_MODE') !== 'true') return json(req, 403, { error: 'test_mode_off' });
+    const testKey = env('MPESA_TEST_SECRET');
+    if (!testKey || req.headers.get('x-test-key') !== testKey) {
+      return json(req, 403, { error: 'test_key' });
+    }
+    const subj = String(body.subject ?? (payload as Record<string, unknown>).artist
+      ?? (payload as Record<string, unknown>).to ?? '').slice(0, 40);
+    const { data } = await sb.rpc('shk_service_test_payment', {
+      p_kind: kind, p_amount: amount, p_subject: subj,
+      p_device: device, p_ref: ref, p_payload: { ...payload, test: true },
+    });
+    if (!data || data.ok === false) {
+      return json(req, 400, { error: (data && data.why) || 'test_failed' });
+    }
+    return json(req, 200, { ...data, test: true });
+  }
 
   // a wall milestone is priced by the database, not by the phone
   if (kind === 'wall') {
@@ -69,16 +96,9 @@ Deno.serve(async (req) => {
 
   const checkout = 'SHK' + crypto.randomUUID().replace(/-/g, '').slice(0, 24).toUpperCase();
 
-  // ---- test mode: never talks to Safaricom, never credits anything ----
+  // rehearsal mode is on: never pretend a real payment happened
   if (env('MPESA_TEST_MODE') === 'true') {
-    await sb.rpc('shk_service_payment_pending', {
-      p_checkout: checkout, p_device: device, p_kind: kind, p_ref: ref,
-      p_amount: amount, p_payload: { ...payload, test: true, phone_hash: hash },
-    });
-    return json(req, 200, {
-      checkout_id: checkout, test: true,
-      message: 'Test mode: no M-Pesa prompt was sent and nothing was charged.',
-    });
+    return json(req, 409, { error: 'test_mode_on' });
   }
 
   const key = env('MPESA_KEY'), secret = env('MPESA_SECRET');

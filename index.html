@@ -292,6 +292,13 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <div id="trenda" class="trend"></div>
 <div id="stg" class="artists"><div class="sk"></div><div class="sk"></div></div>
 <h3>Leaderboard</h3><div id="lb"></div>
+<section class="card k" id="tnc">
+<h2>Tonight <small>The show, live</small></h2>
+<div id="tngolden"><p class="mute" style="margin:0">No golden request open yet tonight.</p></div>
+<div id="tnfree"></div>
+<div id="tnscore"></div>
+<div id="tnaward"></div>
+</section>
 <section class="card"><h2>Cross-venue dedication</h2><p class="mute">A dedication is routed to the friend’s venue event, not a global night.</p>
 <select id="xvenue"></select>
 <input id="xfriend" placeholder="Friend’s display name or code" maxlength="30">
@@ -326,7 +333,8 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <input id="jaba-in" placeholder="Say something in this Jaba room" maxlength="140">
 <button class="pri wide" data-a="jabasend">Send</button>
 <p class="priv">Report abuse from Me. AI may flag likely abuse for a human moderator. It never transfers money or publishes for you.</p>
-<a class="wide" href="/community.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:12px">Discover artists · Q&amp;As · Store · Challenges ↗</a>
+<a class="wide" href="/artist.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:12px">Discover artists ↗</a>
+<a class="wide" href="/community.html" style="display:block;text-align:center;text-decoration:none;color:var(--mute);font-weight:700;padding:10px;border:1px solid var(--line);border-radius:12px;margin-top:8px">Q&amp;As · Store · Challenges · Tell us about your art ↗</a>
 </section>
 </div>
 <div class="tab" id="p-shop" hidden>
@@ -1287,5 +1295,106 @@ restoreDj();
 loadMilestones();
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='msel')milestoneHint()});
 
+</script>
+<script src="/tonight.js"></script>
+<script>
+/* Tonight: golden request, freestyle round, crowd set scores, awards.
+   Separate from the booth script on purpose: if any of it fails to load the
+   room, the queue and payments keep working. */
+(() => {
+ const $=s=>document.querySelector(s),esc=SHK.esc,KES=SHK.kes,DEV=SHK.DEV;
+ const ART=(typeof WHO!=='undefined'?WHO:['DJ','Badcult','Mwao','Khalif','Mlami Official','Gatchy']).filter(x=>x!=='DJ');
+ let st={golden:null,freestyle:null,sets:[],awards:[]},gEnd=0,fEnd=0,picked=ART[0],busy=false;
+ const votedKey=id=>'tn_fs_'+id;
+ const myScore=a=>SHK.lsGet('tn_score_'+a);
+ function line(id,text){const el=$(id);if(el)el.innerHTML='<p class="mute" style="margin:0">'+esc(text)+'</p>'}
+
+ function paintGolden(){
+  const g=st.golden,el=$('#tngolden');if(!el)return;
+  if(!g){el.innerHTML='<p class="mute" style="margin:0">No golden request open. When the DJ opens one, the most-requested track gets the countdown and the whole room can push it.</p>';return}
+  gEnd=new Date(g.ends_at).getTime();
+  el.innerHTML='<div class="lbl" style="font:800 10px system-ui;letter-spacing:1.6px;color:var(--y)">🔥 GOLDEN REQUEST · COUNTDOWN ON THE WALL</div>'
+   +'<h3 style="margin:4px 0 2px;font-size:18px">'+esc(g.title)+'</h3>'
+   +'<p class="mute" style="margin:0">'+esc(g.artist||'')+(g.artist?' · ':'')+'<b style="color:var(--y)" id="tngcd">'+SHK.left(g.seconds_left)+'</b> left</p>'
+   +'<p class="mute" style="margin:6px 0 0">'+Number(g.boosts||0)+' boost'+(g.boosts==1?'':'s')+' · '+KES(g.raised_kes)+' raised. Every KSh 50 is one more push.</p>'
+   +'<button class="pri wide" data-tn="gboost" style="margin-top:10px">Push it · KSh 50</button>';
+ }
+ function paintFreestyle(){
+  const f=st.freestyle,el=$('#tnfree');if(!el)return;
+  if(!f){el.innerHTML='<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px"><p class="mute" style="margin:0">No freestyle round open. When the host puts 3 words on the wall, artists freestyle on them here and the room picks the best round.</p></div>';return}
+  fEnd=new Date(f.ends_at).getTime();
+  const voted=SHK.lsGet(votedKey(f.id));
+  el.innerHTML='<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px">'
+   +'<div style="font:800 10px system-ui;letter-spacing:1.6px;color:var(--p)">🎤 FREESTYLE · 3 WORDS FROM THE CROWD · <span id="tnfcd">'+SHK.left(f.seconds_left)+'</span></div>'
+   +'<div class="chips" style="margin:8px 0">'+f.words.map(w=>'<span class="chip" style="font-weight:800">'+esc(w)+'</span>').join('')+'</div>'
+   +'<p class="mute" style="margin:0 0 8px">Pick the best round:</p>'
+   +ART.map(a=>{const t=(f.tally||[]).find(x=>x.artist===a)||{votes:0};
+     return '<button class="sm" data-tn="fsvote" data-artist="'+esc(a)+'"'+(voted?' disabled':'')+'>'+esc(a)+' · '+t.votes+'</button>'}).join(' ')
+   +(voted?'<p class="mute" style="margin:8px 0 0">Your pick: <b>'+esc(voted)+'</b>. Winners are announced on the wall.</p>':'')+'</div>';
+ }
+ function paintScores(){
+  const el=$('#tnscore');if(!el)return;
+  const sets=st.sets||[];
+  el.innerHTML='<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px">'
+   +'<div style="font:800 10px system-ui;letter-spacing:1.6px;color:var(--g)">🎚 SCORE THE SET · THE CROWD AS A&amp;R</div>'
+   +'<p class="mute" style="margin:6px 0">How good was it? 1 to 5. The top-voted artist earns a Trap House slot and a path to signing.</p>'
+   +'<div class="chips" style="margin-bottom:6px">'+ART.map(a=>'<button class="sm'+(a===picked?' on':'')+'" data-tn="pick" data-artist="'+esc(a)+'">'+esc(a)+(myScore(a)?' ✓':'')+'</button>').join('')+'</div>'
+   +'<div class="chips">'+[1,2,3,4,5].map(n=>'<button class="sm" data-tn="score" data-n="'+n+'">'+n+' ★</button>').join('')+'</div>'
+   +(sets.length?'<div style="margin-top:10px">'+sets.slice(0,5).map(s=>'<div class="row" style="padding:6px 0"><div class="mid"><b>'+esc(s.artist)+'</b><small>'+s.votes+' score'+(s.votes==1?'':'s')+'</small></div><span class="bpm">'+s.average+' ★</span></div>').join('')+'</div>':'<p class="mute" style="margin:8px 0 0">No set scored yet tonight.</p>')+'</div>';
+ }
+ function paintAwards(){
+  const el=$('#tnaward');if(!el)return;
+  const a=(st.awards||[])[0];
+  el.innerHTML=a?'<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px"><div style="font:800 10px system-ui;letter-spacing:1.6px;color:var(--y)">🏆 CROWD CHAMPION</div><p style="margin:6px 0 0"><b style="font-size:17px">'+esc(a.artist)+'</b> — Trap House slot and a path to signing.</p></div>':'';
+ }
+ function paint(){paintGolden();paintFreestyle();paintScores();paintAwards()}
+
+ async function pull(){
+  try{
+   const d=await SHK.rpc('shk_tonight_state');
+   if(d&&typeof d==='object'){st={golden:d.golden||null,freestyle:d.freestyle||null,sets:Array.isArray(d.sets)?d.sets:[],awards:Array.isArray(d.awards)?d.awards:[]};paint()}
+  }catch(e){
+   if(!st.golden&&!st.freestyle&&!st.sets.length)line('#tngolden','Tonight\u2019s show will appear here when the club opens it.');
+  }
+ }
+
+ function toast2(m){if(typeof toast==='function')return toast(m);}
+
+ document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-tn]');if(!b||busy)return;
+  const act=b.dataset.tn;
+  if(act==='gboost'){
+   const g=st.golden;if(!g)return;
+   if(typeof pay==='function'){pay('Golden request · '+g.title,50,{kind:'golden',ref:g.id,payload:{artist:g.artist||''}})}
+   else toast2('Payments open in the room.');
+   return;
+  }
+  if(act==='pick'){picked=b.dataset.artist;paintScores();return}
+  if(act==='score'){
+   busy=true;const n=Number(b.dataset.n);
+   try{const r=await SHK.rpc('shk_set_score',{p_artist:picked,p_score:n,p_device:DEV});
+    SHK.lsSet('tn_score_'+picked,String(n));
+    toast2('Scored '+picked+' '+n+'/5.');await pull();
+   }catch(err){toast2('Could not save that score. Try again.')}
+   busy=false;return;
+  }
+  if(act==='fsvote'){
+   busy=true;const a=b.dataset.artist;
+   try{const r=await SHK.rpc('shk_freestyle_vote',{p_artist:a,p_device:DEV});
+    if(r&&r.ok===false)throw new Error(r.why||'no_round');
+    if(st.freestyle)SHK.lsSet(votedKey(st.freestyle.id),a);
+    toast2('Vote for '+a+' counted.');await pull();
+   }catch(err){toast2(err.message==='no_round'?'That round just closed.':'Could not save that vote.')}
+   busy=false;
+  }
+ });
+
+ setInterval(()=>{
+  const g=$('#tngcd');if(g&&gEnd){g.textContent=SHK.left((gEnd-Date.now())/1000)}
+  const f=$('#tnfcd');if(f&&fEnd){f.textContent=SHK.left((fEnd-Date.now())/1000)}
+ },1000);
+ setInterval(()=>{if(!document.hidden)pull()},12000);
+ pull();
+})();
 </script></body></html>
 

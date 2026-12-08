@@ -25,5 +25,13 @@
   Cache-Control: no-cache
 /artists.json
   Cache-Control: no-cache
+/tonight.js
+  Cache-Control: no-cache
+/artists/*
+  Cache-Control: public, max-age=86400
+/experience
+  Cache-Control: no-cache
+/experience.html
+  Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: no-cache

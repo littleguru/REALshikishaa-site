@@ -41,6 +41,8 @@ button.k{background:var(--k);border-color:var(--k);color:#18000b}
 .frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
 .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .av img{width:100%;height:100%;object-fit:cover;border-radius:24px}
+.portrait{width:100%;max-height:420px;border-radius:16px;overflow:hidden;margin:0 0 12px;background:#000}
+.portrait img{display:block;width:100%;height:100%;max-height:420px;object-fit:cover;object-position:center 20%}
 .back{background:none;border:1px solid var(--line);color:var(--mute);font-size:12px;padding:7px 11px;border-radius:10px;margin:8px 0 0}
 @media(max-width:420px){.vgrid{grid-template-columns:1fr}}
 </style></head><body>
@@ -80,8 +82,10 @@ function paint(want){
  $('#who').innerHTML=`<div class="hero"><span class="av" style="background:linear-gradient(135deg,hsl(${hue(me.name)} 85% 48%),hsl(${(hue(me.name)+70)%360} 85% 40%))">${pic?`<img src="${esc(pic)}" alt="${esc(me.name)}" loading="lazy">`:esc(initial)}</span>
   <div><span class="badge">THE TRAP HOUSE ROSTER</span><h1>${esc(me.name)}</h1><div class="role">${esc(me.role||'Artist')}${me.aka?' · also known as '+esc(me.aka):''}${me.genres&&me.genres.length?' · '+esc(me.genres.join(', ')):''}</div>
   <div class="btns"><button class="pri" data-tip>Tip</button><button data-vote>Vote</button></div></div></div>
-  <section class="card"><h2>About</h2><p class="${me.bio?'':'mute'}" style="margin:0">${me.bio?esc(me.bio):'The artist is writing this. Until they do, here is what is true: they are on The Trap House roster and they agreed to a profile on Shikishaa.'}</p>
+  <section class="card"><h2>About</h2>${me.photo?`<div class="portrait"><img src="${esc(me.photo)}" alt="${esc(me.name)}" loading="lazy"></div>`:''}<p class="${me.bio?'':'mute'}" style="margin:0;white-space:pre-line">${me.bio?esc(me.bio):'The artist is writing this. Until they do, here is what is true: they are on The Trap House roster and they agreed to a profile on Shikishaa.'}</p>
   ${me.links&&Object.keys(me.links).length?'<div class="btns">'+Object.entries(me.links).map(([k,v])=>`<a href="${esc(v)}" target="_blank" rel="noopener"><button>${esc(k)}</button></a>`).join('')+'</div>':''}</section>`;
+ const heroPic=$('#who img');
+ if(heroPic)heroPic.onerror=()=>{const av=heroPic.parentNode;if(av)av.textContent=initial};
  document.title=me.name+' · Shikishaa';
  paintMedia();
 }

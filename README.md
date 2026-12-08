@@ -15,6 +15,7 @@ Shikishaa is a mobile web app for clubs and events in Kenya. Party-goers scan a 
 | `/community` | `community.html` | Artists, Q&A, Jaba rooms, creative store, challenges |
 | `/venue-dashboard` | `venue-dashboard.html` | Venue management, finance, merch fulfilment |
 | `/artist.html?a=<slug>` | `artist.html` + `artists.json` | Artist profiles for The Trap House roster, with each artist's own YouTube media |
+| `/experience` | `experience.html` | Experiences console: culture themes, create a night, campaigns, audience intelligence for venues, promoters and brands |
 
 Extensionless routes work on Cloudflare (static asset hosting serves `wall.html` for `/wall`). Keep the files at the repo root and keep `_headers`.
 
@@ -83,8 +84,8 @@ Run `sql/shikishaa_network.sql` to enable multi-venue persistence, and `sql/2026
 
 Percentages live in one table, `shk_share_rules`, so a change is one row, not a code edit.
 
-- Track boosts: **60% DJ, 30% club, 10% Shikishaa**
-- Stage votes: **60% artist, 30% DJ, 10% Shikishaa**
+- Track boosts, stage votes and golden requests: **40% artist, 30% DJ, 30% club** (Shikishaa takes nothing on these)
+- Change a split by editing one row in `shk_share_rules`; nothing is hard-coded.
 - Tips: **90% artist, 10% Shikishaa**
 - Shout-outs: **90% DJ, 10% Shikishaa**
 - Gifts and wall milestones: **90% club, 10% Shikishaa**
@@ -141,7 +142,18 @@ supabase secrets set MPESA_ENV=production MPESA_KEY=... MPESA_SECRET=... \
   APP_ORIGINS=https://shikishaa.trapshikishaa.workers.dev
 ```
 
-`MPESA_TEST_MODE=true` makes `stk-push` record a prompt and return `test: true` without contacting Safaricom — the app says plainly that nothing was charged and credits nothing. Never enable a fake "paid" path: a payment is only ever credited by a real callback with a receipt.
+### Test money (rehearsal, no real cash)
+
+Two switches, both in Supabase secrets: `MPESA_TEST_MODE=true` and `MPESA_TEST_SECRET=<long random string>`.
+
+With both set, `stk-push` accepts `{ "test": true }` plus the header `x-test-key: <MPESA_TEST_SECRET>` and calls `shk_service_test_payment`, which writes a **held** payment through the same table, the same receipt-unique rule and the same ledger code as real money. It never contacts Safaricom and never prompts a phone.
+
+- Test rows are tagged `is_test` and are excluded from gross, earnings, balances, payouts, `shk_night_summary` and `shk_service_close_night`.
+- They appear only in the dashboard's **Test run** panel, where you can *Recognise* one (it shows the 40/30/30 split without moving a balance) and *Clear test data* when finished.
+- While `MPESA_TEST_MODE=true`, ordinary (non-test) requests are refused with `409 test_mode_on`, so nothing can be half-real. Set it back to `false` before the doors open.
+- The rehearsal flow: dashboard → Test run → paste the test key → *Record a held test payment* → see **held** → *Recognise* → see the split → *Clear test data*. Nothing in *Money tonight* ever moves because of it.
+
+Never fake a paid path: real money is only ever credited by a callback with a receipt.
 
 ## Deploy
 
@@ -161,19 +173,73 @@ Static hosting on **Cloudflare**, serving the repo root. No build step, no frame
 | Supabase secrets | `MPESA_TYPE`, `MPESA_TILL` | `till` for Buy Goods, otherwise Paybill |
 | Supabase secrets | `MPESA_CALLBACK_SECRET` | Secret in the callback URL |
 | Supabase secrets | `MPESA_PHONE_PEPPER` | Salt for the one-way phone hash used by the prompt limit. Any long random string; changing it only resets today's counters |
+| Supabase secrets | `MPESA_TEST_MODE`, `MPESA_TEST_SECRET` | Rehearsal money. `true` refuses real prompts; the secret is the key the dashboard pastes to record test payments. Turn the mode off before opening |
+| Supabase secrets | `APP_ORIGINS` | Comma-separated browser origins allowed to call the functions (your live domain, and the preview origin while testing) |
 | Supabase secrets | `QUERY_SECRET` | Secret for the stk-query recovery job |
 | Supabase secrets | `EXPIRE_SECRET` | Secret for the expire-pending job |
-| Supabase secrets | `APP_ORIGINS` | Comma-separated origins allowed to call the functions |
 | Supabase (automatic) | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY` | Provided to edge functions by Supabase |
 
 ## Going live today (the only four things left)
 
-1. **Run the SQL.** In the Supabase SQL editor, run `sql/2026-12-07_pay_and_merch.sql`, then `sql/2026-12-08_money_ledger.sql`. The second one ends with probes; all of them should answer without an error.
+1. **Run the SQL, in this order:** `sql/2026-12-07_pay_and_merch.sql`, `sql/2026-12-08_money_ledger.sql`, `sql/2026-12-08b_test_experiences.sql`. Each ends with probes; all of them should answer without an error. The last one adds test money, the 40/30/30 split, the Experiences API and tonight's show.
 2. **Put your Paybill into Supabase secrets** (`MPESA_SHORTCODE`, `MPESA_PASSKEY`, `MPESA_KEY`, `MPESA_SECRET`) with `MPESA_ENV=production`, and set `MPESA_CALLBACK_SECRET` and `QUERY_SECRET` to long random strings. Deploy the five functions above.
 3. **Set the callback URL in Daraja** to `https://<project>.supabase.co/functions/v1/mpesa-callback?k=<MPESA_CALLBACK_SECRET>` — the same secret as the Supabase one, or callbacks are refused.
-4. **Schedule `stk-query` every 2 minutes** and `expire-pending` every 5 minutes (Supabase Cron or a free uptime pinger). Then sign in on `/venue-dashboard`, make one KSh 10 test payment to yourself, and confirm it appears under **Money tonight** as held.
+4. **Schedule `stk-query` every 2 minutes** and `expire-pending` every 5 minutes (Supabase Cron or a free uptime pinger). Then sign in on `/venue-dashboard` and run the rehearsal in **Test run**: a test payment appears as **held**, *Recognise* it and the split shows, then *Clear test data*. Only after that make one real KSh 10 payment to yourself and confirm it appears under **Money tonight** as held.
 
 Payments stay `off` in the app until `payments_mode` is set to `live` in the database. Nothing in this repo can move money on its own.
+
+## Experiences: culture as a product
+
+`/experience` is a console for venues, promoters and brands. The API is a set of `shk_*` RPCs in `sql/2026-12-08b_test_experiences.sql`.
+
+| Piece | Table / function | What it does |
+|---|---|---|
+| Culture themes | `shk_experience_themes`, `shk_experience_themes_list()` | Seven themed rooms (Trap House, Gengetone, Drill, Afro House, Bongo, R&B, Diaspora) with audience, energy and palette |
+| Experience | `shk_experiences`, `shk_experience_create()`, `shk_experience_status()`, `shk_experiences_list()`, `shk_experiences_live()` | A business creates a night with a theme, venue, sponsor, budget, window and a public join code |
+| Campaign | `shk_campaigns`, `shk_campaign_create()` | Objective, KPI, target and budget attached to one experience, so a result is measured not guessed |
+| Participation | `shk_experience_joins`, `shk_experience_join(code, device, channel)` | A guest joins from a QR, a link or in the app; one row per device per experience |
+| Signals | `shk_experience_signals`, `shk_experience_signal(code, device, signal, value)` | Known actions only: request, vote, boost, score, gift, share, freestyle, golden, merch, tip. Capped per device |
+| Intelligence | `shk_experience_stats(id)`, `shk_experience_network()` | People, actions, energy index, participation rate, peak hour, hour histogram, campaigns; the network view aggregates every room anonymously |
+
+Privacy is built into the shape: intelligence is aggregate, no device id or name is returned, and a business never sees gross money. Only the venue director reads the night's takings.
+
+## Tonight's show
+
+All of it is one public RPC, `shk_tonight_state()`, polled by the phone app (`/`) and the club wall (`/wall`).
+
+- **Score the set** — the crowd scores each artist 1–5 (`shk_set_score`, `shk_set_leaderboard`). The leaderboard feeds the wall and the award.
+- **Golden request** — `shk_golden_open(title, artist, minutes)` puts the highest-pushed track on a countdown, on the wall and in every phone. Boosts are payments of kind `golden`: KSh 50 = one push, split 40/30/30. The DJ keeps the final say.
+- **Freestyle by crowd prompt** — `shk_freestyle_open(array['word1','word2','word3'], minutes)` puts three words on the wall; `shk_freestyle_vote(artist, device)` picks the best round; `shk_freestyle_close()` announces the winner.
+- **Artist awards** — `shk_stage_award(artist, 'traphouse_slot')` announces the crowd champion on the wall: a Trap House slot and a path to signing.
+
+Only the DJ or director account can open or close a round; the crowd only votes, scores and pushes.
+
+## Credentials: exactly what is needed
+
+Nothing here is stored in the repo. Everything goes into **Supabase → Project Settings → Edge Functions → Secrets** (or `supabase secrets set`).
+
+**Supabase** — the anon key is already in the pages (it is public by design). Nothing else is needed in the browser. The functions get `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `SUPABASE_ANON_KEY` automatically. The only optional thing worth having is the project's **service-role key** if you want to run SQL from a terminal or let a deploy script apply the two migrations; the SQL editor does not need it.
+
+**Daraja (M-Pesa)** — from the Safaricom developer portal, on the app tied to your Paybill:
+
+| Secret | Where it comes from |
+|---|---|
+| `MPESA_KEY`, `MPESA_SECRET` | Consumer key and consumer secret of your Daraja app (production) |
+| `MPESA_SHORTCODE` | Your Paybill (or till) number |
+| `MPESA_PASSKEY` | Lipa na M-Pesa Online passkey for that shortcode |
+| `MPESA_TYPE`, `MPESA_TILL` | `paybill`, or `till` plus the till number for Buy Goods |
+| `MPESA_ENV` | `production` |
+| `MPESA_CALLBACK_SECRET` | A long random string you invent |
+| `QUERY_SECRET`, `EXPIRE_SECRET`, `MPESA_PHONE_PEPPER` | Long random strings you invent |
+| `MPESA_TEST_MODE`, `MPESA_TEST_SECRET` | `true` plus a random string while rehearsing, then `false` |
+
+**Pointing Daraja at the callback:** in the Daraja portal, open your app → *Lipa na M-Pesa Online* (STK) → Callback URL, and paste:
+
+```
+https://<your-project>.supabase.co/functions/v1/mpesa-callback?k=<MPESA_CALLBACK_SECRET>
+```
+
+Deploy that function with `--no-verify-jwt` (Safaricom has no Supabase login) and use the same secret on both sides — the function answers `403` to anything without it. The callback URL is sent with every prompt, so changing it takes effect on the next payment; no app release is needed.
 
 ## Tech
 

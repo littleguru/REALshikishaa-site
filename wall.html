@@ -2581,6 +2581,90 @@ addEventListener('dblclick',()=>{document.fullscreenElement?document.exitFullscr
 setTimeout(()=>{$('#hint').style.opacity=0},8000);
 setInterval(refresh,3000);setInterval(tickClock,1000);setInterval(()=>{if(D&&!first&&brandOnly()!==$('#brand').classList.contains('on'))apply(!brandOnly())},1500);
 tickClock();refresh();
+</script>
+<script src="/tonight.js"></script>
+<script>
+/* The golden request, the 3-word freestyle and the crowd champion, on the big
+   screen. Polls one public RPC; the wall itself keeps running if it fails. */
+(() => {
+ const esc=SHK.esc;
+ let seen={g:'',f:'',a:''},gEnd=0,fEnd=0,sets=[],armed=false;
+
+ function goldenHtml(g){
+  return '<div class="lab">🔥 GOLDEN REQUEST · THE ROOM ASKED LOUDEST</div>'
+   +'<div class="huge" style="font-size:9vmin">'+esc(g.title)+'</div>'
+   +(g.artist?'<div class="bigt" style="margin-top:1.6vmin">'+esc(g.artist)+'</div>':'')
+   +'<div class="cd" style="margin-top:2.4vmin"><div><b id="gtkm">'+Math.max(0,Math.floor(Number(g.seconds_left||0)/60))+'</b><small>MIN</small></div><div><b id="gtks">'+String(Math.max(0,Number(g.seconds_left||0)%60)).padStart(2,'0')+'</b><small>SEC</small></div></div>'
+   +'<div class="subt" style="margin-top:1.6vmin">'+Number(g.boosts||0)+' boost'+(g.boosts==1?'':'s')+' · KSh '+Number(g.raised_kes||0).toLocaleString()+' behind it</div>'
+   +'<div class="subt" style="color:var(--g)">PUSH IT FROM YOUR PHONE · KSh 50 = ONE BOOST</div>';
+ }
+ function freeHtml(f){
+  return '<div class="lab">🎤 FREESTYLE · 3 WORDS FROM THE CROWD</div>'
+   +'<div class="huge" style="font-size:12vmin;line-height:1.02">'+f.words.map(w=>esc(w)).join('<br>')+'</div>'
+   +'<div class="cd" style="margin-top:2.4vmin"><div><b id="ftkm">'+Math.max(0,Math.floor(Number(f.seconds_left||0)/60))+'</b><small>MIN</small></div><div><b id="ftks">'+String(Math.max(0,Number(f.seconds_left||0)%60)).padStart(2,'0')+'</b><small>SEC</small></div></div>'
+   +'<div class="subt" style="margin-top:1.6vmin">Artists: freestyle on these three. The room votes the best round from their phones.</div>';
+ }
+ function awardHtml(a){
+  return '<div class="lab">🏆 THE CROWD HAS CHOSEN</div>'
+   +'<div class="huge">'+esc(a.artist)+'</div>'
+   +'<div class="bigt" style="margin-top:2vmin">Trap House slot · a path to signing</div>'
+   +'<div class="subt">'+Number(a.votes||0)+' crowd vote'+(a.votes==1?'':'s')+(a.note?' · '+esc(a.note):'')+'</div>';
+ }
+
+ function scoreLine(){
+  const el=document.getElementById('wst');if(!el||!sets.length)return;
+  let n=document.getElementById('wscore');
+  if(!n){n=document.createElement('div');n.id='wscore';n.className='sub';n.style.cssText='margin-top:1.4vmin;color:var(--g)';el.appendChild(n)}
+  n.textContent='🎚 Crowd scores · '+sets.slice(0,3).map(s=>s.artist+' '+s.average+'★').join(' · ');
+ }
+
+ let pending=null,lastG=0,lastF=0;
+ function showGolden(g){seen.g=g.id;lastG=Date.now();takeover(goldenHtml(g),14000)}
+ function showFree(f){seen.f=f.id;lastF=Date.now();takeover(freeHtml(f),14000)}
+
+ async function pull(){
+  try{
+   const d=await SHK.rpc('shk_tonight_state');
+   if(!d||typeof d!=='object')return;
+   sets=Array.isArray(d.sets)?d.sets:[];
+   scoreLine();
+   const g=d.golden,f=d.freestyle,aw=(d.awards||[])[0],nowMs=Date.now();
+   if(g)gEnd=new Date(g.ends_at).getTime();
+   if(f)fEnd=new Date(f.ends_at).getTime();
+   if(!armed){pending={g:g,f:f,aw:aw};return}
+   if(typeof brandOnly==='function'&&brandOnly())return;
+   if(aw&&aw.at&&aw.at!==seen.a){seen.a=aw.at;takeover(awardHtml(aw),14000);return}
+   /* the golden request is the room's loudest ask: restage its countdown every
+      two minutes for as long as it is open, between the other slides */
+   if(g&&g.id){
+    if(g.id!==seen.g){lastG=0}
+    if(nowMs-lastG>120000){showGolden(g);return}
+   } else seen.g='';
+   if(f&&f.id){
+    if(f.id!==seen.f){lastF=0}
+    if(nowMs-lastF>180000){showFree(f);return}
+   } else seen.f='';
+  }catch(e){}
+ }
+ /* when the wall has settled, show whatever is already running, strongest first */
+ function arm(){
+  armed=true;const p=pending||{};pending=null;
+  if(typeof brandOnly==='function'&&brandOnly())return;
+  if(p.g){showGolden(p.g);return}
+  if(p.f){showFree(p.f);return}
+  if(p.aw&&p.aw.at){seen.a=p.aw.at;takeover(awardHtml(p.aw),14000)}
+ }
+
+ setInterval(()=>{
+  const m=document.getElementById('gtkm'),s=document.getElementById('gtks');
+  if(m&&gEnd){const left=Math.max(0,gEnd-Date.now());m.textContent=Math.floor(left/60000);if(s)s.textContent=String(Math.floor(left%60000/1000)).padStart(2,'0')}
+  const fm=document.getElementById('ftkm'),fs=document.getElementById('ftks');
+  if(fm&&fEnd){const left=Math.max(0,fEnd-Date.now());fm.textContent=Math.floor(left/60000);if(fs)fs.textContent=String(Math.floor(left%60000/1000)).padStart(2,'0')}
+ },1000);
+ setTimeout(arm,9000);
+ setInterval(pull,5000);
+ setTimeout(pull,1200);
+})();
 </script></body></html>
 
 

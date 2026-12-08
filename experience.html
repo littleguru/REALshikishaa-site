@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070a12"><meta name="robots" content="noindex,nofollow">
+<title>Shikishaa Experiences · Culture, run by business</title>
+<style>
+:root{--bg:#070a12;--bg2:#0b1020;--card:#0d1424;--card2:#121b30;--line:#1c2742;--tx:#f4f6fb;--mute:#8b95ad;--g:#39ff14;--p:#b026ff;--k:#ff2e93;--c:#00e5ff;--y:#ffd400;--imp:Impact,'Arial Black',sans-serif}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-40%;z-index:-1;pointer-events:none;background:radial-gradient(55% 45% at 20% 0%,rgba(176,38,255,.22),transparent 65%),radial-gradient(45% 40% at 90% 20%,rgba(0,229,255,.12),transparent 60%),radial-gradient(50% 40% at 70% 100%,rgba(57,255,20,.10),transparent 60%)}
+a{color:var(--g)}
+.top{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 18px 12px;position:sticky;top:0;z-index:9;background:#070a12e6;backdrop-filter:blur(12px);border-bottom:1px solid #111a2c}
+.top b{font:900 20px var(--imp);letter-spacing:1px}.top b span{color:var(--g)}
+.top nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.top nav a{text-decoration:none;color:var(--tx);font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 16px 70px}
+.hero{padding:26px 0 10px}
+.kicker{font:800 10px system-ui;letter-spacing:2px;color:var(--g);text-transform:uppercase}
+h1{margin:4px 0 8px;font:900 clamp(30px,6vw,54px)/.95 var(--imp);text-transform:uppercase;letter-spacing:.5px}
+h1 em{font-style:normal;color:var(--p)}
+.lede{color:#cfd6e6;max-width:660px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.card h2{margin:0 0 6px;font:900 18px var(--imp);text-transform:uppercase;letter-spacing:.5px}
+.card h3{margin:14px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--mute)}
+.mute{color:var(--mute)}
+.tcard{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card2);position:relative;overflow:hidden}
+.tcard:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--edge,#b026ff)}
+.tcard b{display:block;font-size:16px}
+.tcard small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.tcard .pick{position:absolute;inset:0;cursor:pointer;opacity:0}
+.tcard.on{outline:2px solid var(--g);outline-offset:1px}
+.chip{display:inline-block;font:700 11px system-ui;border:1px solid var(--line);border-radius:99px;padding:4px 9px;color:var(--mute);margin:0 4px 4px 0}
+.chip.g{color:var(--g);border-color:rgba(57,255,20,.4)}
+.chip.y{color:var(--y);border-color:rgba(255,212,0,.4)}
+label.f{display:block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:12px 0 2px}
+input,select,textarea{width:100%;background:#080f1d;border:1px solid var(--line);border-radius:11px;color:var(--tx);padding:11px;font:inherit}
+textarea{resize:vertical}
+button{border:1px solid var(--line);background:#1a2943;color:var(--tx);padding:11px 14px;border-radius:11px;font:inherit;font-weight:700;cursor:pointer}
+button.pri{background:var(--g);color:#041000;border-color:var(--g)}
+button.ghost{background:none}
+button.sm{padding:7px 10px;font-size:12px;border-radius:9px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}
+.row:first-child{border-top:0}
+.row .mid{flex:1;min-width:0}
+.row b{display:block}.row small{color:var(--mute);font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.metric{background:#0b1425;border:1px solid var(--line);border-radius:14px;padding:13px}
+.metric b{display:block;font:900 26px var(--imp);color:var(--g)}
+.metric small{color:var(--mute);font-size:12px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:10px}
+.bars i{flex:1;min-width:4px;background:linear-gradient(0deg,var(--p),var(--g));border-radius:3px 3px 0 0;height:2px}
+.barsx{display:flex;gap:4px;margin-top:4px;font-size:9px;color:var(--mute)}
+.barsx span{flex:1;text-align:center}
+.status{min-height:20px;font-size:13px;color:var(--mute);margin-top:8px}
+.hide{display:none!important}
+.live{display:inline-flex;align-items:center;gap:6px;font:800 10px system-ui;letter-spacing:1.4px;color:var(--g)}
+.live:before{content:"";width:7px;height:7px;border-radius:99px;background:var(--g);box-shadow:0 0 10px var(--g)}
+.code{font:900 22px ui-monospace,Menlo,monospace;letter-spacing:4px;color:var(--y)}
+.tabs{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
+.tabs button{border-radius:99px;font-size:13px;padding:8px 12px}
+.tabs button.on{background:var(--p);border-color:var(--p);color:#fff}
+.foot{color:var(--mute);font-size:12px;margin-top:26px;line-height:1.6}
+</style></head><body>
+<header class="top"><b>SHIKI<span>SHAA</span></b><nav>
+<a href="/">The room</a><a href="/artist.html">Artists</a><a href="/wall">Wall</a><a href="/venue-dashboard">Venue</a>
+</nav></header>
+<div class="wrap">
+<section class="hero">
+  <span class="kicker">Experiences</span>
+  <h1>A night is a <em>product</em>.<br>Run it like one.</h1>
+  <p class="lede">Shikishaa turns a culture theme into a live experience a business can host: the room joins, plays, scores and spends inside it, and the sponsor sees what actually moved. Venues, artists, promoters and brands all build on the same floor.</p>
+</section>
+
+<section class="card">
+  <div class="row" style="border:0;padding-top:0"><h2 style="margin:0">Live &amp; next up</h2><button class="sm ghost" id="reloadLive">Refresh</button></div>
+  <div class="grid" id="liveList"><p class="mute" style="margin:0">Loading experiences…</p></div>
+</section>
+
+<section class="card" id="loginCard">
+  <h2>Business sign-in</h2>
+  <p class="mute" style="margin:0 0 6px">Creating and reading intelligence needs the venue account. The live list above is public.</p>
+  <form id="loginForm">
+    <div class="two"><div><label class="f" for="email">Email</label><input id="email" type="email" autocomplete="username" placeholder="you@venue.co.ke" required></div>
+    <div><label class="f" for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password" required></div></div>
+    <button class="pri" style="margin-top:12px;width:100%">Sign in to the studio</button>
+  </form>
+  <div class="status" id="loginStatus"></div>
+</section>
+
+<div id="studio" class="hide">
+  <section class="card">
+    <h2>Build an experience</h2>
+    <p class="mute" style="margin:0 0 4px">Pick a culture theme, then the room, the promise and the money. The theme decides the look of the card and the audience it speaks to; everything else is yours.</p>
+    <div class="grid" id="themes" style="margin-top:12px"></div>
+    <label class="f" for="title">Title</label><input id="title" maxlength="70" placeholder="e.g. Gengetone Ground Zero · Vol. 3">
+    <label class="f" for="business">Your business or brand</label><input id="business" maxlength="60" placeholder="e.g. Green Trap, BG10, a promoter">
+    <div class="two">
+      <div><label class="f" for="venue">Venue</label><select id="venue"><option value="trap-house">The Trap House</option><option value="bg10">BG10</option><option value="other">Another room</option></select></div>
+      <div><label class="f" for="sponsor">Sponsor (optional)</label><input id="sponsor" maxlength="50" placeholder="Brand name"></div>
+    </div>
+    <label class="f" for="brief">The promise to the room</label><textarea id="brief" rows="3" maxlength="400" placeholder="What happens tonight, and why should they be in it?"></textarea>
+    <label class="f" for="audience">Who it is for</label><input id="audience" maxlength="80" placeholder="e.g. campus crowd, 18–26">
+    <div class="two">
+      <div><label class="f" for="budget">Budget (KSh)</label><input id="budget" type="number" min="0" step="500" placeholder="20000"></div>
+      <div><label class="f" for="status">Start as</label><select id="status"><option value="live">Live now</option><option value="draft">Draft</option></select></div>
+    </div>
+    <div class="two">
+      <div><label class="f" for="starts">Starts</label><input id="starts" type="datetime-local"></div>
+      <div><label class="f" for="ends">Ends</label><input id="ends" type="datetime-local"></div>
+    </div>
+    <button class="pri" id="createExp" style="margin-top:14px;width:100%">Create the experience</button>
+    <div class="status" id="createStatus"></div>
+  </section>
+
+  <section class="card">
+    <h2>Your experiences</h2>
+    <div id="mine"><p class="mute" style="margin:0">Nothing created yet.</p></div>
+  </section>
+
+  <section class="card">
+    <h2>Campaign on a night</h2>
+    <p class="mute" style="margin:0">A campaign is what you are trying to move: entries, spend, follows, table bookings. It hangs off one experience so the result is measured, not guessed.</p>
+    <div class="two" style="margin-top:10px">
+      <div><label class="f" for="cExp">Experience</label><select id="cExp"></select></div>
+      <div><label class="f" for="cName">Campaign name</label><input id="cName" maxlength="60" placeholder="e.g. First 100 join free shot"></div>
+    </div>
+    <div class="two">
+      <div><label class="f" for="cObj">Objective</label><select id="cObj"><option value="participation">Participation</option><option value="revenue">Revenue</option><option value="awareness">Awareness</option><option value="loyalty">Loyalty</option><option value="signups">Sign-ups</option></select></div>
+      <div><label class="f" for="cKpi">Measured by</label><select id="cKpi"><option value="entries">Entries</option><option value="spend">Spend (KSh)</option><option value="votes">Votes</option><option value="shares">Shares</option><option value="returns">Return visitors</option></select></div>
+    </div>
+    <div class="two">
+      <div><label class="f" for="cTarget">Target</label><input id="cTarget" type="number" min="1" value="100"></div>
+      <div><label class="f" for="cBudget">Budget (KSh)</label><input id="cBudget" type="number" min="0" step="500" placeholder="5000"></div>
+    </div>
+    <button class="pri" id="createCampaign" style="margin-top:12px;width:100%">Attach campaign</button>
+    <div class="status" id="campaignStatus"></div>
+  </section>
+
+  <section class="card">
+    <h2>What the room did</h2>
+    <p class="mute" style="margin:0">Aggregate and anonymous. No device, name or phone leaves this view; the numbers are what a promoter, label or brand can actually buy.</p>
+    <label class="f" for="statsExp">Experience</label><select id="statsExp"></select>
+    <div class="grid" id="stats" style="margin-top:12px"></div>
+    <div id="statsBars"></div>
+    <div id="statsCampaigns"></div>
+  </section>
+
+  <section class="card">
+    <h2>The network</h2>
+    <p class="mute" style="margin:0">Every room on Shikishaa, together. This is the part that gets more valuable with each venue.</p>
+    <div class="grid" id="network" style="margin-top:12px"></div>
+    <div id="networkBars"></div>
+  </section>
+</div>
+
+<p class="foot">Shikishaa keeps money and people apart: an experience can count a join, a vote, a score or a boost, but it never sees a phone number, never names a guest and never moves money on its own. Payments stay in the M-Pesa ledger, and only the venue director sees the night's gross.</p>
+</div>
+<script src="/tonight.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const esc = SHK.esc, rpc = SHK.rpc;
+  let THEMES = [], MINE = [], PICKED = '';
+
+  function status(el, msg, bad) {
+    const n = $(el); if (!n) return;
+    n.textContent = msg || '';
+    n.style.color = bad ? '#ff7a9c' : '';
+  }
+
+  /* ---------------- public: live experiences ---------------- */
+  function expCard(e, authed) {
+    const mine = MINE.some(m => m.id === e.id);
+    const st = e.status === 'live' ? '<span class="live">LIVE</span>' : '<span class="chip">' + esc(e.status || 'draft') + '</span>';
+    return '<article class="tcard" style="--edge:' + esc((e.palette || '#b026ff').split(',')[0]) + '">'
+      + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">'
+      + '<b>' + esc(e.title) + '</b>' + st + '</div>'
+      + '<small>' + esc(e.theme_label || e.theme || '') + ' · ' + esc(e.venue || '') + (e.business ? ' · ' + esc(e.business) : '') + '</small>'
+      + (e.brief ? '<p style="margin:8px 0 6px;font-size:13px">' + esc(e.brief) + '</p>' : '')
+      + '<div style="margin-top:6px"><span class="chip g">👥 ' + Number(e.people || 0) + ' joined</span>'
+      + (e.sponsor ? '<span class="chip y">sponsor · ' + esc(e.sponsor) + '</span>' : '')
+      + '<span class="chip">code ' + esc(e.code) + '</span></div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
+      + '<button class="sm" data-join="' + esc(e.code) + '">Join in the app</button>'
+      + (authed && mine ? '<button class="sm ghost" data-open="' + esc(e.id) + '">See the numbers</button>' : '')
+      + '</div></article>';
+  }
+
+  async function loadLive() {
+    try {
+      const list = await rpc('shk_experiences_live');
+      const arr = Array.isArray(list) ? list : [];
+      $('#liveList').innerHTML = arr.length
+        ? arr.map(e => expCard(e, true)).join('')
+        : '<p class="mute" style="margin:0">No experience is live yet. The first one is yours to create.</p>';
+    } catch (e) {
+      $('#liveList').innerHTML = '<p class="mute" style="margin:0">The live list could not load. Check the connection and refresh.</p>';
+    }
+  }
+
+  /* ---------------- themes ---------------- */
+  async function loadThemes() {
+    try {
+      const list = await rpc('shk_experience_themes_list');
+      THEMES = Array.isArray(list) ? list : [];
+    } catch (e) { THEMES = []; }
+    if (!THEMES.length) {
+      $('#themes').innerHTML = '<p class="mute" style="margin:0">Themes are loading when the connection allows.</p>';
+      return;
+    }
+    $('#themes').innerHTML = THEMES.map(t =>
+      '<article class="tcard' + (t.theme === PICKED ? ' on' : '') + '" data-theme="' + esc(t.theme) + '" style="--edge:' + esc((t.palette || '#b026ff').split(',')[0]) + ';cursor:pointer">'
+      + '<b>' + esc(t.label) + '</b><small>' + esc(t.audience || '') + '</small>'
+      + '<p style="margin:6px 0 0;font-size:12px;color:#c7d0e2">' + esc(t.blurb || '') + '</p>'
+      + '<div style="margin-top:8px"><span class="chip g">energy ' + Number(t.energy || 0) + '</span></div></article>').join('');
+  }
+  $('#themes').addEventListener('click', e => {
+    const c = e.target.closest('[data-theme]'); if (!c) return;
+    PICKED = c.dataset.theme;
+    document.querySelectorAll('#themes .tcard').forEach(x => x.classList.toggle('on', x.dataset.theme === PICKED));
+    const t = THEMES.find(x => x.theme === PICKED);
+    if (t && !$('#title').value.trim()) $('#title').value = t.label;
+    if (t && !$('#audience').value.trim()) $('#audience').value = t.audience || '';
+  });
+
+  /* ---------------- auth ---------------- */
+  function signedIn() { return !!SHK.token; }
+  function showStudio() {
+    $('#loginCard').classList.add('hide');
+    $('#studio').classList.remove('hide');
+    loadMine();
+  }
+  $('#loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    status('#loginStatus', 'Signing in…');
+    try {
+      const r = await fetch(SHK.url + '/auth/v1/token?grant_type=password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: SHK.key },
+        body: JSON.stringify({ email: $('#email').value, password: $('#password').value })
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.msg || d.message || 'Sign-in failed');
+      SHK.token = d.access_token;
+      SHK.lsSet('shk_exp_token', d.access_token);
+      status('#loginStatus', '');
+      showStudio();
+    } catch (err) { status('#loginStatus', err.message, true); }
+  });
+
+  /* ---------------- create ---------------- */
+  async function createExperience() {
+    const title = $('#title').value.trim();
+    if (title.length < 3) return status('#createStatus', 'Give the experience a title people will recognise.', true);
+    if (!PICKED) return status('#createStatus', 'Pick a culture theme first.', true);
+    status('#createStatus', 'Creating…');
+    try {
+      const body = {
+        p_title: title, p_theme: PICKED, p_business: $('#business').value.trim(),
+        p_brief: $('#brief').value.trim(), p_audience: $('#audience').value.trim(),
+        p_venue: $('#venue').value, p_sponsor: $('#sponsor').value.trim() || '',
+        p_budget: Number($('#budget').value) || 0,
+        p_starts: $('#starts').value ? new Date($('#starts').value).toISOString() : null,
+        p_ends: $('#ends').value ? new Date($('#ends').value).toISOString() : null,
+        p_status: $('#status').value
+      };
+      const r = await rpc('shk_experience_create', body);
+      if (!r || r.ok === false) throw new Error((r && r.why) || 'Could not create it');
+      status('#createStatus', 'Created. Join code ' + r.code + ' — put it on a screen or a flyer.');
+      ['#title', '#brief', '#audience', '#budget'].forEach(s => { $(s).value = ''; });
+      await loadMine(); await loadLive();
+    } catch (err) { status('#createStatus', err.message, true); }
+  }
+  $('#createExp').addEventListener('click', createExperience);
+
+  async function loadMine() {
+    if (!signedIn()) return;
+    try {
+      const list = await rpc('shk_experiences_list');
+      MINE = Array.isArray(list) ? list : [];
+    } catch (e) { MINE = []; }
+    $('#mine').innerHTML = MINE.length ? MINE.map(e =>
+      '<div class="row"><div class="mid"><b>' + esc(e.title) + '</b>'
+      + '<small>' + esc(e.theme) + ' · ' + esc(e.venue) + ' · code <b>' + esc(e.code) + '</b> · '
+      + Number(e.people || 0) + ' joined · ' + Number(e.signals || 0) + ' signals</small></div>'
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap">'
+      + '<button class="sm" data-open="' + esc(e.id) + '">Numbers</button>'
+      + '<button class="sm ghost" data-toggle="' + esc(e.id) + '" data-to="' + (e.status === 'live' ? 'closed' : 'live') + '">'
+      + (e.status === 'live' ? 'Close' : 'Go live') + '</button></div></div>').join('')
+      : '<p class="mute" style="margin:0">Nothing created yet.</p>';
+    const opts = MINE.map(e => '<option value="' + esc(e.id) + '">' + esc(e.title) + ' · ' + esc(e.code) + '</option>').join('');
+    $('#cExp').innerHTML = opts || '<option value="">Create an experience first</option>';
+    $('#statsExp').innerHTML = opts || '<option value="">Create an experience first</option>';
+    if (MINE[0]) loadStats(MINE[0].id);
+  }
+
+  $('#mine').addEventListener('click', async e => {
+    const o = e.target.closest('[data-open]'); if (o) { $('#statsExp').value = o.dataset.open; loadStats(o.dataset.open); $('#stats').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    const t = e.target.closest('[data-toggle]'); if (!t) return;
+    try { await rpc('shk_experience_status', { p_id: t.dataset.toggle, p_status: t.dataset.to }); await loadMine(); await loadLive(); }
+    catch (err) { alert(err.message); }
+  });
+
+  $('#createCampaign').addEventListener('click', async () => {
+    const id = $('#cExp').value;
+    if (!id) return status('#campaignStatus', 'Create an experience first.', true);
+    if ($('#cName').value.trim().length < 2) return status('#campaignStatus', 'Name the campaign.', true);
+    status('#campaignStatus', 'Saving…');
+    try {
+      const r = await rpc('shk_campaign_create', {
+        p_experience: id, p_name: $('#cName').value.trim(),
+        p_objective: $('#cObj').value, p_kpi: $('#cKpi').value,
+        p_target: Number($('#cTarget').value) || 0, p_budget: Number($('#cBudget').value) || 0
+      });
+      if (!r || r.ok === false) throw new Error((r && r.why) || 'Could not save it');
+      status('#campaignStatus', 'Campaign attached.');
+      $('#cName').value = '';
+      loadStats(id);
+    } catch (err) { status('#campaignStatus', err.message, true); }
+  });
+
+  $('#statsExp').addEventListener('change', () => loadStats($('#statsExp').value));
+
+  /* ---------------- intelligence ---------------- */
+  async function loadStats(id) {
+    if (!id) return;
+    $('#stats').innerHTML = '<p class="mute" style="margin:0;grid-column:1/-1">Reading the room…</p>';
+    try {
+      const d = await rpc('shk_experience_stats', { p_id: id });
+      if (!d || d.ok === false) throw new Error((d && d.why) || 'No data yet');
+      const room = d.by_signal || {};
+      const keys = Object.keys(room);
+      $('#stats').innerHTML = metric(d.people || 0, 'people joined')
+        + metric(d.signals || 0, 'things they did')
+        + metric((d.energy || 0) + '%', 'energy index')
+        + metric((d.participation_rate || 0) + '%', 'took part')
+        + metric(d.peak_hour ? d.peak_hour + ':00' : '—', 'peak hour')
+        + metric(keys.length, 'kinds of action');
+      $('#statsBars').innerHTML = hourBars(d.by_hour || {}, 'When the room moved')
+        + (keys.length ? '<div style="margin-top:10px">' + keys.sort((a, b) => (room[b] || 0) - (room[a] || 0))
+          .map(k => '<span class="chip">' + esc(k) + ' · ' + Number(room[k] || 0) + '</span>').join('') + '</div>' : '');
+      const cs = d.campaigns || [];
+      $('#statsCampaigns').innerHTML = cs.length
+        ? '<h3>Campaigns</h3>' + cs.map(c => '<div class="row"><div class="mid"><b>' + esc(c.name) + '</b><small>'
+          + esc(c.objective) + ' · measured by ' + esc(c.kpi) + ' · target ' + Number(c.target || 0) + '</small></div>'
+          + '<span class="chip ' + (c.status === 'live' ? 'g' : '') + '">' + esc(c.status) + '</span></div>').join('')
+        : '';
+    } catch (err) {
+      $('#stats').innerHTML = '<p class="mute" style="margin:0;grid-column:1/-1">' + esc(err.message) + '</p>';
+      $('#statsBars').innerHTML = ''; $('#statsCampaigns').innerHTML = '';
+    }
+  }
+
+  function metric(v, l) { return '<div class="metric"><b>' + esc(v) + '</b><small>' + esc(l) + '</small></div>'; }
+
+  function hourBars(byHour, title) {
+    const keys = Object.keys(byHour || {}).sort();
+    if (!keys.length) return '';
+    const max = Math.max.apply(null, keys.map(k => Number(byHour[k]) || 0)) || 1;
+    const shown = keys.slice(-14);
+    return '<h3 style="margin:16px 0 0">' + esc(title) + '</h3><div class="bars">'
+      + shown.map(k => '<i style="height:' + Math.max(3, Math.round(100 * (Number(byHour[k]) || 0) / max)) + '%" title="' + esc(k) + ':00"></i>').join('')
+      + '</div><div class="barsx">' + shown.map(k => '<span>' + esc(k) + '</span>').join('') + '</div>';
+  }
+
+  async function loadNetwork() {
+    try {
+      const d = await rpc('shk_experience_network');
+      $('#network').innerHTML = metric(d.experiences || 0, 'experiences run')
+        + metric(d.live_now || 0, 'live right now')
+        + metric(d.people || 0, 'people in the network')
+        + metric(d.signals || 0, 'actions recorded')
+        + metric(d.repeat_people || 0, 'came back to another room');
+      const themes = d.by_theme || {}, tk = Object.keys(themes);
+      $('#networkBars').innerHTML = hourBars(d.by_hour || {}, 'The whole network, by hour')
+        + (tk.length ? '<div style="margin-top:10px">' + tk.map(k => '<span class="chip">' + esc(k) + ' · ' + Number(themes[k] || 0) + '</span>').join('') + '</div>' : '');
+    } catch (e) {
+      $('#network').innerHTML = '<p class="mute" style="margin:0;grid-column:1/-1">The network view needs a signed-in venue account.</p>';
+    }
+  }
+
+  /* ---------------- joining from the browser ---------------- */
+  document.addEventListener('click', async e => {
+    const j = e.target.closest('[data-join]'); if (!j) return;
+    try {
+      const r = await rpc('shk_experience_join', { p_code: j.dataset.join, p_device: SHK.DEV, p_channel: 'link' });
+      if (!r || r.ok === false) throw new Error((r && r.why) || 'Could not join');
+      j.textContent = 'You are in · ' + r.title;
+      j.disabled = true;
+    } catch (err) { alert(err.message === 'no_experience' ? 'That code is not recognised.' : err.message); }
+  });
+
+  $('#reloadLive').addEventListener('click', loadLive);
+
+  /* ---------------- boot ---------------- */
+  (async () => {
+    const t = SHK.lsGet('shk_exp_token');
+    if (t) { SHK.token = t; showStudio(); }
+    await Promise.all([loadThemes(), loadLive()]);
+    loadNetwork();
+  })();
+})();
+</script></body></html>
