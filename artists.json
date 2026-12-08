@@ -1,5 +1,5 @@
 {
-  "_note": "Artists on The Trap House roster who agreed to a Shikishaa profile. Bios, genres and photos are only filled from the artist's own words — nothing here is invented. Media items are real uploads from the artist's own channel (title exactly as published, video id from the channel feed). A missing bio shows as 'profile being written'. Photos live in /artists/<slug>.jpg and are supplied by the artist; if the file is missing the profile falls back to the first video thumbnail, then the artist's initial.",
+  "_note": "Artists on The Trap House roster who agreed to a Shikishaa profile. Bios, genres and photos are only filled from the artist's own words — nothing here is invented. Media items are real uploads from the artist's own channel (title exactly as published, video id from the channel feed). A missing bio shows as 'profile being written'. Photos live in /artists/<slug>.webp and are supplied by the artist; if the file is missing the profile falls back to the first video thumbnail, then the artist's initial.",
   "_venue": "The Trap House",
   "_updated": "2026-12-08",
   "artists": [
@@ -30,7 +30,7 @@
       "role": "Artist",
       "genres": [],
       "bio": "",
-      "photo": "",
+      "photo": "/artists/mwao.webp",
       "links": {
         "YouTube": "https://www.youtube.com/@5ifty_6ix"
       },
@@ -60,7 +60,7 @@
       "name": "Mlami Official",
       "role": "Artist",
       "genres": [],
-      "bio": "",
+      "bio": "Mi nuh come fi play. Mi come fi set di place ablaze.",
       "photo": "/artists/mlami.webp",
       "links": {
         "YouTube": "https://www.youtube.com/@mlami.official"
