@@ -1,10 +1,85 @@
 {
-  "_note": "Artists on The Trap House roster who agreed to a Shikishaa profile. Fill bio, genres, photo and links only with the artist's own words — nothing here is invented. A missing bio shows as 'profile being written'.",
+  "_note": "Artists on The Trap House roster who agreed to a Shikishaa profile. Bios, genres and photos are only filled from the artist's own words — nothing here is invented. Media items are real uploads from the artist's own channel (title exactly as published, video id from the channel feed). A missing bio shows as 'profile being written'.",
   "_venue": "The Trap House",
+  "_updated": "2026-12-08",
   "artists": [
-    { "slug": "mc-gigo", "name": "MC Gigo", "role": "MC", "genres": [], "bio": "", "photo": "", "links": {} },
-    { "slug": "mlami-official", "name": "Mlami Official", "role": "Artist", "genres": [], "bio": "", "photo": "", "links": {} },
-    { "slug": "bien-khalif", "name": "Bien Khalif", "role": "Artist", "genres": [], "bio": "", "photo": "", "links": {} },
-    { "slug": "mauru-gwash", "name": "Mauru Gwash", "role": "Artist", "genres": [], "bio": "", "photo": "", "links": {} }
+    {
+      "slug": "badcult",
+      "name": "Badcult",
+      "aka": "Dann 56",
+      "role": "Artist",
+      "genres": [],
+      "bio": "",
+      "photo": "",
+      "links": {
+        "YouTube": "https://www.youtube.com/@Baldcult1"
+      },
+      "media": [
+        { "id": "fQ_BVSMzD_A", "title": "KENYAN LYRICAL GRENADE TRAP DANCEHALL MIX- LIGHTS OFF BARZZ ONN 15 (KAPITANI)", "date": "2026-12-02" },
+        { "id": "cZ4OXUN6wBQ", "title": "KENYAN LYRICAL GRENADE TRAP DANCEHALL MIX- LIGHTS OFF BARZZ ONN 14 (MAFIA BOSS)", "date": "2026-11-06" },
+        { "id": "E5huo-6zNzs", "title": "KENYAN LYRICAL GRENADE TRAP DANCEHALL MIX- LIGHTS OFF BARZZ ONN 13 (MOST WANTED)", "date": "2026-10-30" },
+        { "id": "r5J5YEY0nHA", "title": "KENYAN LYRICAL GRENADE RAP MIX- LIGHTS OFF BARZZ ONN 12(ABUDANCE)", "date": "2026-10-23" },
+        { "id": "RK5ZHp-0cRk", "title": "KENYAN LYRICAL GRENADE RAP MIX- LIGHTS OFF BARZZ ONN 11(SHING)", "date": "2026-10-16" },
+        { "id": "m2lmmw2k2d8", "title": "KENYAN LYRICAL GRENADE RAP MIX- LIGHTS OFF BARZZ ONN 9 (SAFE MY G)", "date": "2026-10-02" }
+      ]
+    },
+    {
+      "slug": "mwao",
+      "name": "Mwao",
+      "aka": "5ifty 6ix",
+      "role": "Artist",
+      "genres": [],
+      "bio": "",
+      "photo": "",
+      "links": {
+        "YouTube": "https://www.youtube.com/@5ifty_6ix"
+      },
+      "media": [
+        { "id": "8N91RWH0GcE", "title": "5ive 6ix - Space Pimping (OFFICIAL LYRICS VIDEO)", "date": "2026-11-13" },
+        { "id": "BGO_r17IPJI", "title": "5IFTY 6IX GEEZ - SYSTEM (OFFICIAL AUDIO)", "date": "2026-11-04" },
+        { "id": "RKux6ruQg9U", "title": "CHEAP DOPE( OFFICIAL MUSIC VIDEO) - 5IVE 6IX", "date": "2026-08-10" },
+        { "id": "NcNBazgCPD0", "title": "5ive 6ix - Otero(Official music video)", "date": "2026-06-05" },
+        { "id": "ywwAHCE3438", "title": "5ive 6ix - Mnisa(intro)", "date": "2026-04-28" },
+        { "id": "fT0cy_fI9KA", "title": "5ive 6ix - Unang'aa( TRACK 2)", "date": "2026-04-28" },
+        { "id": "TndM-xfj8wI", "title": "5ive 6ix - Blanda", "date": "2026-04-28" },
+        { "id": "lD5V95XVfBc", "title": "5ive 6ix - Life of an NPC [ Lyrics]", "date": "2026-04-28" }
+      ]
+    },
+    {
+      "slug": "khalif",
+      "name": "Khalif",
+      "role": "Artist",
+      "genres": [],
+      "bio": "",
+      "photo": "",
+      "links": {},
+      "media": []
+    },
+    {
+      "slug": "mlami-official",
+      "name": "Mlami Official",
+      "role": "Artist",
+      "genres": [],
+      "bio": "",
+      "photo": "",
+      "links": {
+        "YouTube": "https://www.youtube.com/@mlami.official"
+      },
+      "media": [
+        { "id": "orHiAleZ4rM", "title": "MLAMI.OFFICIAL FT DANN.5IFTY6ML - DID YOU KNOW", "date": "2026-10-06" },
+        { "id": "OWPUx6FNGF8", "title": "DID YOU KNOW  - MLAMI.OFFICIAL FT DANN.5IFTY6ML", "date": "2026-10-06" },
+        { "id": "sWzL4E4EbAo", "title": "MLAMI.OFFICIAL ft.  DANN.5IFTY6ML - DID YOU KNOW ⁉️ Official Preview #Shorts", "date": "2026-09-10" }
+      ]
+    },
+    {
+      "slug": "gatchy",
+      "name": "Gatchy",
+      "role": "Artist",
+      "genres": [],
+      "bio": "",
+      "photo": "",
+      "links": {},
+      "media": []
+    }
   ]
 }

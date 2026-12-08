@@ -4,7 +4,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), usb=(), payment=()
   X-Robots-Tag: noindex, nofollow
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://api.deezer.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.dzcdn.net; connect-src 'self' https://*.supabase.co; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://api.deezer.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.dzcdn.net https://i.ytimg.com https://img.youtube.com; connect-src 'self' https://*.supabase.co; frame-src 'self' https://www.youtube-nocookie.com; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; object-src 'none'
 
 /sw.js
   Cache-Control: no-cache
@@ -22,6 +22,8 @@
 /artist.html
   Cache-Control: no-cache
 /artist
+  Cache-Control: no-cache
+/artists.json
   Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: no-cache

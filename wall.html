@@ -2512,8 +2512,20 @@ const V={
  pick:p=>`<div class="lab">🎧 DJ’S PICK · THE CROWD IS FEELING THIS</div><div class="huge" style="font-size:10vmin">${esc(p.title)}</div>${p.artist?`<div class="bigt" style="margin-top:2vmin">${esc(p.artist)}</div>`:''}<span class="pill" style="font-size:3vmin">${p.v?p.v+' crowd vote'+(p.v==1?'':'s'):'Requested by the crowd'}${p.bpm?' · '+Math.round(p.bpm)+' BPM':''}</span>`,
  now:n=>`<div class="lab">▶ NOW PLAYING</div><div class="huge" style="font-size:10vmin">${esc(n.title)}</div><div class="bigt" style="margin-top:2vmin">${esc(n.artist)}</div>${n.ded?`<div class="subt">💌 ${esc(n.ded)}</div>`:''}`,
  battle:b=>{const w=b.av>b.bv?b.a:b.bv>b.av?b.b:null;return `<div class="lab">⚔️ DJ BATTLE RESULT</div><div class="huge">${w?esc(w):'TIE'}</div><div class="bigt" style="margin-top:2vmin">${b.av} – ${b.bv}</div>`},
- poll:p=>{const o=p.opts.slice().sort((x,y)=>y.n-x.n)[0];return `<div class="lab">🗳 THE CROWD HAS SPOKEN</div><div class="bigt">${esc(p.q)}</div><div class="huge" style="font-size:10vmin;margin-top:2vmin">${esc(o?o.l:'')}</div>`}
+ poll:p=>{const o=p.opts.slice().sort((x,y)=>y.n-x.n)[0];return `<div class="lab">🗳 THE CROWD HAS SPOKEN</div><div class="bigt">${esc(p.q)}</div><div class="huge" style="font-size:10vmin;margin-top:2vmin">${esc(o?o.l:'')}</div>`},
+ wall:w=>{const b=w.body||{};return `<div class="lab">📣 ${esc(String(w.label||'SHOUT-OUT').toUpperCase())}</div>`+(b.to?`<div class="subt" style="margin-bottom:1vmin">TO ${esc(String(b.to).toUpperCase())}</div>`:'')+`<div class="bigt">“${esc(b.msg||'')}”</div><div class="subt">— ${esc(b.from||'Anonymous')}</div>`}
 };
+/* paid wall milestones: approved by the club, shown once, then marked seen */
+let WPOSTS=[],wseen=new Set();
+async function wallPosts(){
+ try{
+  const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/shk_wall_posts_public',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY},body:'{}'});
+  const d=await r.json();if(Array.isArray(d))WPOSTS=d;
+ }catch(e){}
+}
+function wallSeen(id){
+ try{return fetch(SUPABASE_URL+'/rest/v1/rpc/shk_wall_post_seen',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY},body:JSON.stringify({p_post:id})})}catch(e){}
+}
 function reactions(){
  const rx=(D&&D.rx)||{},E={fire:'🔥',heart:'❤️',hands:'🙌',dance:'💃',party:'🎉'};
  if(seenRx===null){seenRx={...rx};return}
@@ -2528,12 +2540,14 @@ function events(){
  if(D.now&&D.now.t!==lastNow){lastNow=D.now.t;takeover(V.now(D.now),9000);return}
  const f=shouts().find(s=>!shown.has(s.id));if(f){shown.add(f.id);takeover(V.shout(f),10000);return}
  const c=celebs().find(x=>!lastCeleb.has(x.id));if(c){lastCeleb.add(c.id);takeover(V.celeb(c),10000);return}
+ const w=WPOSTS.find(x=>x&&!wseen.has(x.id));if(w){wseen.add(w.id);takeover(V.wall(w),Math.max(10,(w.seconds||10))*1000);wallSeen(w.id);return}
  if(D.battle&&D.battle.status==='closed'&&D.battle.id!==lastBattle){lastBattle=D.battle.id;takeover(V.battle(D.battle),12000);return}
  if(D.poll&&D.poll.status==='closed'&&D.poll.id!==lastPoll){lastPoll=D.poll.id;takeover(V.poll(D.poll),10000)}
 }
 async function refresh(){
  const was=brandOnly();
  try{D=await wallData();lastOk=Date.now()}catch(e){}
+ await wallPosts();
  apply(was);
 }
 function apply(was){

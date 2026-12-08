@@ -14,6 +14,15 @@
 <section class="panel"><h2>Top requested tracks</h2><div id="songs" class="muted">No data yet.</div></section>
 <section class="panel"><h2>Artist, Q&amp;A &amp; community moderation</h2><p class="muted">Review artist applications and submissions before they become public. Keep moderation decisions human-led.</p><div id="reviewQueue" class="muted">Loading moderation queue…</div><div class="two" style="margin-top:14px"><input id="qnaTitle" placeholder="New artist Q&A title"><select id="qnaArtist"><option value="">General Shikishaa Q&amp;A</option></select></div><button id="createQna" class="primary">Open Q&amp;A session</button><div class="status" id="qnaCreateStatus"></div></section>
 <section class="panel"><h2>Submit a creator product</h2><p class="muted">Products enter review before appearing in the public store.</p><div class="two"><input id="productSeller" placeholder="Artist / seller name"><input id="productTitle" placeholder="Product title"></div><textarea id="productDescription" rows="2" placeholder="Description"></textarea><div class="two"><select id="productCategory"><option value="merch">Merchandise</option><option value="artwork">Artwork</option><option value="dj_mix">DJ mix</option><option value="music">Music</option><option value="craft">Handmade craft</option><option value="digital_art">Digital art</option><option value="other">Other</option></select><input id="productPrice" type="number" min="1" placeholder="Price KSh"></div><select id="productFulfilment"><option value="manual">Manual fulfilment</option><option value="digital">Digital delivery</option><option value="pickup">Venue pickup</option><option value="delivery">Delivery</option></select><button id="submitProduct" class="primary">Submit for review</button><div class="status" id="productStatus"></div></section>
+<section class="panel"><h2>Money tonight</h2>
+<p class="muted">Only what M-Pesa actually confirmed. Held money is paid for but not yet earned; it becomes earnings when the song plays, the tip is read or the wall post is approved.</p>
+<div class="grid" id="money"></div>
+<div class="row" style="margin-top:10px"><span>End the night: recognise everything still held, so nothing is lost.</span><button id="closeNight" class="primary">Close the night</button></div>
+<div class="status" id="moneyStatus"></div></section>
+<section class="panel"><h2>Needs your attention</h2><p class="muted">Failed prompts, callbacks that never arrived, receipts to match against the statement. Admin alerts land here.</p><div id="alerts" class="muted">Sign in to load alerts.</div></section>
+<section class="panel"><h2>Refunds</h2><p class="muted">A wall post the club turns down is queued for refund. Anything that fails three times is listed for a manual refund with phone, amount and receipt.</p><div id="refunds" class="muted">Sign in to load refunds.</div></section>
+<section class="panel"><h2>Wall posts waiting</h2><p class="muted">Paid milestones appear here for review. Approve to show it and pay the share; reject to refund the patron.</p><div id="wallQueue" class="muted">Sign in to load wall posts.</div><div class="status" id="wallStatus"></div></section>
+<section class="panel"><h2>Balances &amp; payouts</h2><p class="muted">Earned minus already paid out. Record a payout with its M-Pesa reference to clear it.</p><div id="balances" class="muted">Sign in to load balances.</div><div class="status" id="payoutStatus"></div></section>
 <section class="panel"><h2>Merch orders</h2>
 <p class="muted">Orders from the app shop and the wall QR code. Mark collected when the buyer picks up.</p>
 <div id="merchOrders" class="muted">Sign in to load orders.</div>
@@ -47,7 +56,56 @@ async function loadMerch(){
  }catch(e){box.textContent='Could not load orders: '+e.message}
 }
 function metric(label,value){return `<div class="metric"><b>${value??'—'}</b><small>${label}</small></div>`}
-async function loadDashboard(){loadMerch();
+async function loadMoney(){
+ const m=$('#money');if(!m)return;
+ if(!accessToken){m.textContent='Sign in to see the night\u2019s money.';return}
+ try{
+  const d=await rpc('shk_night_summary');
+  m.innerHTML=metric('Gross in (KSh)',Number(d.gross_kes||0).toLocaleString())
+   +metric('Held (not yet earned)',Number(d.held_kes||0).toLocaleString())
+   +metric('Earned tonight',Number(d.recognised_kes||0).toLocaleString())
+   +metric('Refunded',Number(d.refunded_kes||0).toLocaleString())
+   +metric('Failed prompts',d.failed_count||0)
+   +metric('Still pending',d.pending_count||0)
+   +metric('Refunds waiting',d.refunds_waiting||0)
+   +metric('Open alerts',d.alerts_open||0);
+  const parts=Object.entries(d.by_party||{}).map(([k,v])=>`${esc(k)} KSh ${Number(v).toLocaleString()}`).join(' · ');
+  $('#moneyStatus').textContent=(parts?'Shares tonight: '+parts+'. ':'')+`Window starts ${new Date(d.since).toLocaleString()}.`;
+ }catch(e){m.textContent='Could not load the money summary: '+e.message}
+}
+async function loadAlerts(){
+ const b=$('#alerts');if(!b||!accessToken)return;
+ try{
+  const list=await rpc('shk_alerts_list');
+  if(!Array.isArray(list)||!list.length){b.textContent='Nothing needs attention.';return}
+  b.innerHTML=list.map(a=>`<div class="row"><div><b>${esc(String(a.kind).replace(/_/g,' '))}</b><div class="muted">${esc(JSON.stringify(a.detail||{}).slice(0,180))}</div><small>${new Date(a.at).toLocaleString()}</small></div><button data-alert="${a.id}">Clear</button></div>`).join('');
+ }catch(e){b.textContent='Could not load alerts: '+e.message}
+}
+async function loadRefunds(){
+ const b=$('#refunds');if(!b||!accessToken)return;
+ try{
+  const list=await rpc('shk_refund_queue');
+  if(!Array.isArray(list)||!list.length){b.textContent='No refunds waiting.';return}
+  b.innerHTML=list.map(r=>`<div class="row"><div><b>KSh ${Number(r.amount).toLocaleString()} \u00b7 ${esc(r.status)}</b><div class="muted">${esc(r.reason||'no reason given')} \u00b7 receipt ${esc(r.receipt)}</div><small>${r.attempts} attempt(s) ${r.error?'\u00b7 '+esc(r.error):''}</small></div><button data-refund="${r.id}" data-status="done">Mark refunded</button></div>`).join('');
+ }catch(e){b.textContent='Could not load refunds: '+e.message}
+}
+async function loadWallQueue(){
+ const b=$('#wallQueue');if(!b||!accessToken)return;
+ try{
+  const list=await rpc('shk_wall_posts_queue');
+  if(!Array.isArray(list)||!list.length){b.textContent='No wall posts waiting.';return}
+  b.innerHTML=list.map(w=>{const y=w.body||{};return `<div class="row"><div><b>${esc(w.milestone)} \u00b7 KSh ${Number(w.amount).toLocaleString()}</b><div class="muted">${esc(y.to||'')}${y.from?' from '+esc(y.from):''}</div><p>${esc(y.msg||'')}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-wall="${w.id}" data-action="approve">Approve</button><button class="danger" data-wall="${w.id}" data-action="reject">Reject &amp; refund</button></div></div>`}).join('');
+ }catch(e){b.textContent='Could not load wall posts: '+e.message}
+}
+async function loadBalances(){
+ const b=$('#balances');if(!b||!accessToken)return;
+ try{
+  const list=await rpc('shk_balances_list');
+  if(!Array.isArray(list)||!list.length){b.textContent='Nothing earned yet.';return}
+  b.innerHTML=list.map(x=>`<div class="row"><div><b>${esc(x.party)}${x.subject?' \u00b7 '+esc(x.subject):''}</b><div class="muted">earned KSh ${Number(x.earned).toLocaleString()} \u00b7 paid KSh ${Number(x.paid_out).toLocaleString()}</div></div><div style="display:flex;gap:8px;align-items:center"><b>KSh ${Number(x.available).toLocaleString()}</b>${x.available>0?`<button data-pay-party="${esc(x.party)}" data-pay-subject="${esc(x.subject)}" data-pay-amount="${x.available}">Record payout</button>`:''}</div></div>`).join('');
+ }catch(e){b.textContent='Could not load balances: '+e.message}
+}
+async function loadDashboard(){loadMerch();loadMoney();loadAlerts();loadRefunds();loadWallQueue();loadBalances();
 try{const d=await rpc('shk_venue_director_board');if(!['venue','owner'].includes(d.role))throw new Error('This account is not authorised for venue management.');$('#login').classList.add('hide');$('#dashboard').classList.remove('hide');$('#logout').classList.remove('hide');$('#venueTitle').textContent=d.venue||'Venue overview';$('#venueSub').textContent=`${d.area||''} · ${d.live?'Event live':'No live event'} · Night ${d.night}`;
 $('#metrics').innerHTML=metric('Known devices',d.attendance.known_devices)+metric('Currently online',d.attendance.online)+metric('Door check-ins',d.attendance.checked_in)+metric('Song requests',d.engagement.requests);
 $('#finance').innerHTML=metric('Venue share',`KSh ${Number(d.finance.club_share_kes||0).toLocaleString()}`)+metric('DJ & artist pool',`KSh ${Number(d.finance.talent_pool_kes||0).toLocaleString()}`)+(d.finance.gross_kes==null?'':metric('Gross receipts',`KSh ${Number(d.finance.gross_kes).toLocaleString()}`))+(d.finance.platform_share_kes==null?'':metric('Platform share',`KSh ${Number(d.finance.platform_share_kes).toLocaleString()}`));$('#financeNote').textContent=d.role==='owner'?'Owner view includes gross and platform share.':'Venue view excludes platform-level financial information.';
@@ -69,6 +127,13 @@ $('#merchOrders').addEventListener('click',async e=>{
  const b=e.target.closest('[data-collect]');if(!b)return;
  try{await rpc('shk_merch_order_fulfil',{p_order:b.dataset.collect,p_status:'collected'});$('#merchStatus').textContent='Marked collected.';loadMerch()}
  catch(err){$('#merchStatus').textContent=err.message}});
+document.addEventListener('click',async e=>{
+ const a=e.target.closest('[data-alert]');if(a){try{await rpc('shk_alert_clear',{p_id:Number(a.dataset.alert)});loadAlerts();loadMoney()}catch(err){$('#moneyStatus').textContent=err.message}return}
+ const r=e.target.closest('[data-refund]');if(r){try{const ref=prompt('M-Pesa transaction code for this refund (optional):')||'';await rpc('shk_refund_update',{p_refund:r.dataset.refund,p_status:r.dataset.status,p_error:'',p_ref:ref});loadRefunds();loadMoney()}catch(err){$('#moneyStatus').textContent=err.message}return}
+ const w=e.target.closest('[data-wall]');if(w){try{const reason=w.dataset.action==='reject'?(prompt('Why is it being turned down? The patron is refunded.')||'rejected by the club'):'';await rpc('shk_wall_post_moderate',{p_post:w.dataset.wall,p_action:w.dataset.action,p_reason:reason});$('#wallStatus').textContent=w.dataset.action==='approve'?'Approved. It shows on the wall next.' : 'Rejected. The refund is queued.';loadWallQueue();loadMoney();loadRefunds()}catch(err){$('#wallStatus').textContent=err.message}return}
+ const p=e.target.closest('[data-pay-party]');if(p){try{const subject=p.dataset.paySubject||'',amount=Number(p.dataset.payAmount)||0;const ref=prompt('Payout of KSh '+amount.toLocaleString()+' to '+(subject||p.dataset.payParty)+'.\n\nM-Pesa code (leave blank to keep it pending):')||'';await rpc('shk_payout_record',{p_party:p.dataset.payParty,p_subject:subject,p_amount:amount,p_ref:ref,p_note:''});$('#payoutStatus').textContent=ref?'Payout recorded.':'Payout saved as pending until you send it.';loadBalances();loadMoney()}catch(err){$('#payoutStatus').textContent=err.message}}
+});
+$('#closeNight').onclick=async()=>{try{$('#moneyStatus').textContent='Closing the night\u2026';const r=await rpc('shk_service_close_night');$('#moneyStatus').textContent='Closed. '+((r&&r.recognised)||0)+' held payment(s) recognised.';loadMoney();loadBalances()}catch(e){$('#moneyStatus').textContent=e.message}};
 $('#logout').onclick=()=>{sessionStorage.removeItem('shk_pro_access');accessToken='';$('#dashboard').classList.add('hide');$('#login').classList.remove('hide');$('#logout').classList.add('hide')};$('#refresh').onclick=()=>{loadDashboard();loadMerch()};
 $('#createChallenge').onclick=async()=>{try{if(!$('#challengeTitle').value.trim())throw new Error('Enter a challenge title.');const starts=$('#challengeStart').value?new Date($('#challengeStart').value).toISOString():new Date().toISOString();const ends=$('#challengeEnd').value?new Date($('#challengeEnd').value).toISOString():new Date(Date.now()+86400000).toISOString();await rpc('shk_challenge_create',{p_venue:$('#challengeVenue').value||null,p_title:$('#challengeTitle').value,p_description:$('#challengeDescription').value,p_theme:'nairobi-future',p_type:$('#challengeType').value,p_starts:starts,p_ends:ends});$('#challengeStatus').textContent='Challenge published.';$('#challengeTitle').value='';await loadDashboard()}catch(e){$('#challengeStatus').textContent=e.message}};
 if(accessToken)loadDashboard();

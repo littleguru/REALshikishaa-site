@@ -311,8 +311,11 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <select id="to"></select>
 <textarea id="msg" rows="3" maxlength="100" placeholder="Your message (100 characters)"></textarea>
 <input id="from" placeholder="Your name (optional)" maxlength="30">
+<label class="priv" for="msel" style="display:block;margin-top:8px">Put it on the club wall?</label>
+<select id="msel"><option value="">No — booth only (free)</option></select>
 <input id="st" type="number" inputmode="numeric" min="0" placeholder="Tip with it, KSh (optional)">
 <button class="pri wide" data-a="shout">Send to the booth</button>
+<p class="priv" id="mselhint" style="margin:6px 0 0">Wall posts are reviewed before they show. If the club turns one down, the money is refunded.</p>
 </section>
 <section class="card"><h2>Talk to artists</h2><p class="priv">Artist messages are off until you opt in under Me → Privacy. They never auto-publish.</p>
 <textarea id="amsg" rows="3" maxlength="200" placeholder="Message an artist in this room"></textarea>
@@ -455,7 +458,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 const SUPABASE_URL='https://eygqsukulturxmbjhaxq.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_B6kaVm52eA4F7p8Nsu-tmw_K9cXrZVP';
 const SANDBOX=false;   /* real build: never runs in sandbox mode */
-const WHO=['DJ','MC Gigo','Mlami Official','Bien Khalif','Mauru Gwash'],ART=WHO.slice(1);
+const WHO=['DJ','Badcult','Mwao','Khalif','Mlami Official','Gatchy'],ART=WHO.slice(1);
 const slug=n=>String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const $=s=>document.querySelector(s);
 const KIND='Keep it friendly, please. Try different words.';
@@ -581,10 +584,13 @@ function buyTicket(){
 function redeemTicket(id){const n=ledger();const t=n.tickets.find(x=>x.id===id);if(!t||t.redeemed)return;t.redeemed=true;saveNet(n);renderWallet();toast('Redeemed at '+t.venue+'.')}
 function giftShot(){
  const to=$('#gfriend').value.trim(),vid=$('#gvenue').value,amt=Math.round(+$('#gamt').value)||0;
- if(!to||amt<50){toast('Add a friend and amount.');return}
- if(!consent().wall){/* gifts do not require wall */}
- const row=postTx({kind:'gift',amount:amt,note:'Shot for '+to,venue:vid});if(!row)return;
- const n=ledger();n.gifts.push({id:row.id,to,venue:vid,amount:amt,redeemed:false,code:'SHOT-'+row.id.slice(-5).toUpperCase()});saveNet(n);paintConnect();toast('Gift held for '+((VENUES.find(v=>v.id===vid)||{}).name||vid)+'. Venue must confirm redemption.')}
+ if(!to){toast('Add your friend’s name.');return}
+ if(amt<50){toast('Gifts start at KSh 50.');return}
+ const vname=(VENUES.find(v=>v.id===vid)||{}).name||vid;
+ if(pm==='off'){toast('Gifts open with real M-Pesa. Choose a shout-out or tip for now.');return}
+ pay('Gift for '+to+' · '+vname,amt,{kind:'gift',ref:vid,payload:{to,artist:'',venue:vid},after:()=>{
+  const row=postTx({kind:'gift',amount:amt,note:'Shot for '+to,venue:vid});if(!row)return;
+  const n=ledger();n.gifts.push({id:row.id,to,venue:vid,amount:amt,redeemed:false,code:'SHOT-'+row.id.slice(-5).toUpperCase()});saveNet(n);paintConnect();toast('Gift held for '+vname+'. The venue must confirm redemption.')}})}
 function redeemGift(id){const n=ledger();const g=n.gifts.find(x=>x.id===id);if(!g||g.redeemed)return;g.redeemed=true;saveNet(n);paintConnect();toast('Gift redeemed. It cannot be used again.')}
 function crossDedicate(){
  const song=$('#xsong').value.trim(),to=$('#xfriend').value.trim(),vid=$('#xvenue').value;
@@ -830,7 +836,20 @@ function payHint(){
   :k==='tip'?'Tip goes to the artist · 90% artist, 10% Shikishaa'
   :k==='shout'?'Paid shout-outs are read first on the wall · 90% to the recipient'
   :k==='merch'?'90% to the artist · collect at the door'
+  :k==='gift'?(v<50?'Gifts start at KSh 50':'Gift for your friend · 90% to the venue, 10% to Shikishaa')
+  :k==='wall'?(pspec&&pspec.wallLabel?pspec.wallLabel+' · reviewed before it shows · refunded if the club turns it down':'')
   :'';
+}
+let MILESTONES=[];
+async function loadMilestones(){
+ try{const d=await rpc('wall_milestones');MILESTONES=Array.isArray(d)?d:[]}catch(e){MILESTONES=[]}
+ const el=$('#msel');if(!el)return;
+ el.innerHTML='<option value="">No — booth only (free)</option>'+MILESTONES.map(m=>`<option value="${esc(m.milestone)}">${esc(m.label)} · ${KES(m.price)}</option>`).join('');
+}
+function milestoneHint(){
+ const el=$('#mselhint'),sel=$('#msel');if(!el||!sel)return;
+ const m=MILESTONES.find(x=>x.milestone===sel.value);
+ el.textContent=m?`${m.label}: ${KES(m.price)} for ${m.seconds}s on the wall. Reviewed first; refunded if turned down.`:'Wall posts are reviewed before they show. If the club turns one down, the money is refunded.';
 }
 function pay(title,def,spec){
  if(pm==='off'){toast('Payments are not open yet. Votes are free!');return}
@@ -841,6 +860,7 @@ function payclose(){if($('#pm').dataset.s==='wait')toast('Cancelled. If you alre
 async function paygo(){
  const amt=Math.round(+$('#pa').value),ph=$('#pph').value.replace(/[\s+-]/g,''),ps=$('#ps');
  if(!(amt>=1)){ps.textContent='Enter an amount.';return}
+ if(pspec&&pspec.kind==='gift'&&amt<50){ps.textContent='Gifts start at KSh 50.';return}
  if(!/^(0[17]\d{8}|254[17]\d{8})$/.test(ph)){ps.textContent='Enter a valid Safaricom number.';return}
  sig={stop:false};const sg=sig;$('#pwa').textContent=KES(amt);pst('wait');
  let sec=0;$('#pwt').textContent='Waiting…';clearInterval(ptimer);ptimer=setInterval(()=>{sec++;$('#pwt').textContent='Waiting… '+sec+'s'},1000);
@@ -850,7 +870,20 @@ async function paygo(){
   else if(pm==='live'){ls.set('tt_ph',ph);code=await stkLive(ph,amt,pspec,sg)}
   else throw new Error('payments_off');
  }catch(e){clearInterval(ptimer);if(sg.stop)return;
-  const m=e.message;$('#pem').textContent=m==='cancelled'?'You cancelled the M-Pesa prompt.':m==='timeout'?'No response from M-Pesa. If money left your account you’ll get an SMS.':m==='expired'?'The M-Pesa prompt timed out. Try again.':m==='test_mode'?'Test mode: no M-Pesa prompt was sent and nothing was charged.':(m==='money_not_configured'||m==='daraja_auth'||m==='stk_failed'||m==='payment_service')?'M-Pesa is not switched on yet tonight.':FRIENDLY[m]?FRIENDLY[m]:'Payment failed. You were not charged.';pst('err');return}
+  const m=e.message;$('#pem').textContent=
+   m==='cancelled'?'You cancelled the M-Pesa prompt. Nothing was charged.'
+   :m==='timeout'?'No answer from M-Pesa. If money left your account you’ll get an SMS — don’t pay twice.'
+   :m==='expired'?'The M-Pesa prompt timed out. Nothing was charged.'
+   :m==='failed'?'The prompt did not go through. Nothing was charged.'
+   :m==='insufficient_funds'?'Not enough money in M-Pesa. Top up and try again.'
+   :m==='wrong_pin'?'Wrong M-Pesa PIN. Nothing was charged.'
+   :m==='too_many_prompts'?'You already have a prompt open. Enter your PIN on it, or wait 10 minutes.'
+   :m==='gift_min_50'?'Gifts start at KSh 50.'
+   :m==='wall_price_mismatch'?'That wall price changed. Close and start again.'
+   :m==='bad_wall_post'?'That wall post expired. Start it again.'
+   :m==='test_mode'?'Test mode: no M-Pesa prompt was sent and nothing was charged.'
+   :(m==='money_not_configured'||m==='daraja_auth'||m==='stk_failed'||m==='payment_service')?'M-Pesa is not switched on yet tonight. Nothing was charged.'
+   :FRIENDLY[m]?FRIENDLY[m]:'Payment failed. You were not charged.';pst('err');return}
  clearInterval(ptimer);
  try{pspec.after&&pspec.after()}catch(e){}
  $('#rca').textContent=KES(amt);$('#rcp').textContent=ptitle;$('#rcc').textContent=code;$('#rcn').textContent=pm==='sim'?'Demo (no number sent)':ph.slice(0,4)+' *** '+ph.slice(-3);$('#rct').textContent=new Date().toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'});
@@ -1164,6 +1197,16 @@ document.addEventListener('click',async e=>{
    if(!msg){toast('Type a message first.');return}
    if(rude(msg+' '+$('#from').value)){toast(KIND);return}
    const from=$('#from').value.trim(),tip=Math.round(+$('#st').value)||0,to=$('#to').value;ls.set('tt_name',from);
+   const ms=($('#msel')||{}).value||'';
+   if(ms){
+    const m=MILESTONES.find(x=>x.milestone===ms);
+    try{
+     const b=await rpc('wall_post_begin',{p_device:DEV,p_milestone:ms,p_body:{to,msg,from}});
+     if(!b||!b.ok){toast('That wall option is not open yet.');return}
+     pay(b.label+' on the wall · '+KES(b.amount),b.amount,{kind:'wall',ref:b.post,wallLabel:b.label,payload:{to,msg,from,milestone:ms},after:()=>{$('#msg').value=$('#st').value='';if($('#msel'))$('#msel').value='';milestoneHint();toast('Wall post sent for review. It shows once the club approves it.')}});
+    }catch(err){toast(friendly(err))}
+    return;
+   }
    if(tip>0)pay('Tip with your shout-out',tip,{kind:'shout',payload:{to,msg,from},after:()=>{$('#msg').value=$('#st').value=''}});
    else{try{const r=await rpcQ('submit_shout',{p_device:DEV,p_to:to,p_msg:msg,p_from:from,p_idem:newIdem()});$('#msg').value=$('#st').value='';toast(r.queued?'Saved. Sending when your signal returns.':'Shout-out sent to the booth.');burst(e.clientX,e.clientY);cheer()}catch(err){toast(friendly(err))}}
   }
@@ -1241,6 +1284,8 @@ pingDb().then(()=>paintTonight()).catch(()=>{});
  if(tipq){history.replaceState(null,'',location.pathname);setTimeout(()=>pay('Tip '+tipq,100,{kind:'tip',payload:{artist:tipq,to:tipq},after:()=>toast('Tip sent to '+tipq+'. 90% goes to the artist.')}),800)}
  if(tk){history.replaceState(null,'',location.pathname);if(!SANDBOX)doCheckin(tk)}}
 restoreDj();
+loadMilestones();
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='msel')milestoneHint()});
 
 </script></body></html>
 

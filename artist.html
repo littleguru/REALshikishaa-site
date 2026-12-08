@@ -33,11 +33,23 @@ button.k{background:var(--k);border-color:var(--k);color:#18000b}
 .chips a{text-decoration:none;color:var(--tx);border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:12px;font-weight:700}
 .chips a.on{border-color:var(--g);color:var(--g)}
 .price{color:var(--g);font-weight:900}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vgrid .vid{display:block;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card2);text-align:left;cursor:pointer;width:100%}
+.vgrid .vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
+.vgrid .vid span{display:block;padding:8px 10px;font-size:12px;font-weight:600;line-height:1.35;color:var(--tx)}
+.vgrid .wide{grid-column:1/-1}
+.frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.av img{width:100%;height:100%;object-fit:cover;border-radius:24px}
+.back{background:none;border:1px solid var(--line);color:var(--mute);font-size:12px;padding:7px 11px;border-radius:10px;margin:8px 0 0}
+@media(max-width:420px){.vgrid{grid-template-columns:1fr}}
 </style></head><body>
 <header class="top"><b>SHIKI<span>SHAA</span></b><a href="/">← Back to the room</a></header>
 <main>
 <div id="who"></div>
 <div class="chips" id="roster"></div>
+<section class="card"><h2>Watch &amp; listen</h2><div class="vgrid" id="media"><p class="mute">Loading…</p></div>
+<p class="priv" style="margin:10px 0 0">Straight from the artist's own channel. Playback is by YouTube.</p></section>
 <section class="card"><h2>Merch &amp; art</h2><div id="shop"><p class="mute">Loading…</p></div>
 <p class="priv" style="margin:10px 0 0">90% to the artist, 10% to Shikishaa. Buy from the app's Shop tab and collect at the door.</p></section>
 <section class="card"><h2>In the crate</h2><div id="tracks"><p class="mute">Loading…</p></div>
@@ -63,13 +75,31 @@ let ROSTER=[],me=null;
 function paint(want){
  me=ROSTER.find(a=>a.slug===want)||ROSTER[0];if(!me)return;
  const initial=(me.name||'?').trim()[0].toUpperCase();
+ const pic=me.photo||((me.media&&me.media[0])?('https://i.ytimg.com/vi/'+me.media[0].id+'/hqdefault.jpg'):'');
  $('#roster').innerHTML=ROSTER.map(a=>`<a class="${a.slug===me.slug?'on':''}" href="?a=${encodeURIComponent(a.slug)}">${esc(a.name)}</a>`).join('');
- $('#who').innerHTML=`<div class="hero"><span class="av" style="background:linear-gradient(135deg,hsl(${hue(me.name)} 85% 48%),hsl(${(hue(me.name)+70)%360} 85% 40%))">${esc(initial)}</span>
-  <div><span class="badge">THE TRAP HOUSE ROSTER</span><h1>${esc(me.name)}</h1><div class="role">${esc(me.role||'Artist')}${me.genres&&me.genres.length?' · '+esc(me.genres.join(', ')):''}</div>
+ $('#who').innerHTML=`<div class="hero"><span class="av" style="background:linear-gradient(135deg,hsl(${hue(me.name)} 85% 48%),hsl(${(hue(me.name)+70)%360} 85% 40%))">${pic?`<img src="${esc(pic)}" alt="${esc(me.name)}" loading="lazy">`:esc(initial)}</span>
+  <div><span class="badge">THE TRAP HOUSE ROSTER</span><h1>${esc(me.name)}</h1><div class="role">${esc(me.role||'Artist')}${me.aka?' · also known as '+esc(me.aka):''}${me.genres&&me.genres.length?' · '+esc(me.genres.join(', ')):''}</div>
   <div class="btns"><button class="pri" data-tip>Tip</button><button data-vote>Vote</button></div></div></div>
   <section class="card"><h2>About</h2><p class="${me.bio?'':'mute'}" style="margin:0">${me.bio?esc(me.bio):'The artist is writing this. Until they do, here is what is true: they are on The Trap House roster and they agreed to a profile on Shikishaa.'}</p>
   ${me.links&&Object.keys(me.links).length?'<div class="btns">'+Object.entries(me.links).map(([k,v])=>`<a href="${esc(v)}" target="_blank" rel="noopener"><button>${esc(k)}</button></a>`).join('')+'</div>':''}</section>`;
  document.title=me.name+' · Shikishaa';
+ paintMedia();
+}
+function paintMedia(){
+ const el=$('#media');if(!el)return;
+ const list=(me&&me.media)||[];
+ if(!list.length){
+  el.innerHTML='<p class="mute wide" style="margin:0;grid-column:1/-1">No uploads from this artist yet. They are on the roster and agreed to a profile; their media goes up when they send it.</p>';
+  return;
+ }
+ el.innerHTML=list.map(m=>`<button class="vid" data-vid="${esc(m.id)}" data-title="${esc(m.title)}"><img loading="lazy" alt="${esc(m.title)}" src="https://i.ytimg.com/vi/${esc(m.id)}/hqdefault.jpg"><span>${esc(m.title)}</span></button>`).join('')
+  +(me.links&&me.links.YouTube?`<a class="wide" href="${esc(me.links.YouTube)}" target="_blank" rel="noopener" style="text-decoration:none"><button style="width:100%">Open the channel on YouTube</button></a>`:'');
+ el.onclick=e=>{
+  const b=e.target.closest('[data-vid]');if(!b)return;
+  const id=b.dataset.vid,title=b.dataset.title||'';
+  el.innerHTML=`<div class="frame wide"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0" title="${esc(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><button class="back" id="mback">← All videos</button>`;
+  $('#mback').onclick=paintMedia;
+ };
 }
 async function loadShop(){
  try{

@@ -14,7 +14,7 @@ Shikishaa is a mobile web app for clubs and events in Kenya. Party-goers scan a 
 | `/wall` | `wall.html` | The club big-screen display |
 | `/community` | `community.html` | Artists, Q&A, Jaba rooms, creative store, challenges |
 | `/venue-dashboard` | `venue-dashboard.html` | Venue management, finance, merch fulfilment |
-| `/artist.html?a=<slug>` | `artist.html` + `artists.json` | Artist profiles for The Trap House roster |
+| `/artist.html?a=<slug>` | `artist.html` + `artists.json` | Artist profiles for The Trap House roster, with each artist's own YouTube media |
 
 Extensionless routes work on Cloudflare (static asset hosting serves `wall.html` for `/wall`). Keep the files at the repo root and keep `_headers`.
 
@@ -29,7 +29,8 @@ Extensionless routes work on Cloudflare (static asset hosting serves `wall.html`
 - Tip the DJ directly
 - **Shop**: artist art and merch, paid with M-Pesa. One order record per purchase; the door marks it collected
 - **Tip an artist** from their card or profile, with M-Pesa, showing exactly what the money buys
-- **Artist profiles** for the artists on The Trap House roster who agreed to one
+- **Artist profiles** for the artists on The Trap House roster who agreed to one. The current roster is Badcult (Dann 56), Mwao, Khalif, Mlami Official and Gatchy, each with the uploads from their own channel: playable on the profile, thumbnails straight from the video
+- **Wall milestones** priced by the club: a shout-out, a birthday or graduation spotlight, an anniversary, or a proposal / big moment with a photo, DJ announcement and a dedicated song
 - **Who's here**: switch the patron radar on and tell the room your vibe and where you are (90 minutes, opt-in)
 - **BPM** beside Deezer results: every track is looked up for its tempo. Deezer publishes no tempo for many tracks, so the DJ taps the beat four times in the booth and it is saved
 - Installable as a home-screen app (PWA), works on weak signal and syncs when back online
@@ -80,31 +81,64 @@ Run `sql/shikishaa_network.sql` to enable multi-venue persistence, and `sql/2026
 
 ## Money flow
 
-- Track boosts and stage votes: **60% club, 30% DJ/artists, 10% Shikishaa**
-- Tips, shout-outs and gifts: **90% to the recipient, 10% Shikishaa**
+Percentages live in one table, `shk_share_rules`, so a change is one row, not a code edit.
+
+- Track boosts: **60% DJ, 30% club, 10% Shikishaa**
+- Stage votes: **60% artist, 30% DJ, 10% Shikishaa**
+- Tips: **90% artist, 10% Shikishaa**
+- Shout-outs: **90% DJ, 10% Shikishaa**
+- Gifts and wall milestones: **90% club, 10% Shikishaa**
 - Artist merch: **90% artist, 10% Shikishaa**
 
-The DJ screen shows only the DJ's and artists' net earnings. Gross takings and Shikishaa's share are intentionally not displayed there.
+Money is **held** the moment M-Pesa confirms it, and only becomes **earned** when the thing is delivered — the song plays, the tip is read, the wall post is approved. Until then it sits in `shk_payments` and can still be refunded.
+
+The DJ screen shows only the DJ's and artists' net earnings. Gross takings and Shikishaa's share are intentionally not displayed there. The director dashboard shows gross, held, earned, failed, refunded and the party split.
+
+## Wall milestone prices
+
+Priced on the server, in `shk_wall_prices`, so the phone can never name its own price. Every post is reviewed before it shows, and a rejected post is queued for refund automatically.
+
+| Milestone | Price | On the wall |
+|---|---|---|
+| Shout-out | KSh 100 | 10 seconds |
+| Birthday, promotion or graduation | KSh 300 | 20 seconds |
+| Anniversary | KSh 500 | 30 seconds |
+| Proposal or big moment (photo, DJ announcement, a dedicated song) | KSh 2,000 | 60 seconds |
+| Gift | sender chooses, KSh 50 minimum | gift code, redeemed at the venue |
 
 ## Payments (one route: Supabase edge functions)
 
 The app posts to `SUPABASE_URL + /functions/v1/stk-push` and then polls `shk_payment_status`, falling back to `shk_pay_status`.
 
-1. `stk-push` — validates the phone, starts a Safaricom Daraja STK push, records the prompt as pending, returns `checkout_id`
-2. `mpesa-callback` — Safaricom calls it; the raw callback is stored and the prompt is settled `paid`/`cancelled`/`expired`/`failed`. The `kind`/`ref` on that row say what was bought
-3. `expire-pending` — marks prompts nobody answered as expired (schedule every 5 minutes)
-4. `health` — public uptime check for monitors
+1. `stk-push` — rate-limits by phone (3 prompts per 10 minutes, hashed number only), checks wall prices server-side, starts a Safaricom Daraja STK push, records the prompt as pending, returns `checkout_id`. It never retries a prompt: a second PIN request is a second bad experience
+2. `mpesa-callback` — Safaricom calls it; answers 200 immediately, stores the raw callback, then records the money as **held**. The M-Pesa receipt is unique in `shk_payments`, so a repeated callback cannot pay twice
+3. `stk-query` — recovery for a callback that never arrived. Every prompt still pending after 90 seconds is checked with Safaricom's STK Push Query and settled from that answer. Nothing is re-prompted (schedule every 2 minutes)
+4. `expire-pending` — marks prompts nobody answered as expired (schedule every 5 minutes)
+5. `health` — public uptime check for monitors
+
+Failures are routed by who can act on them:
+
+| Failure | Who hears about it | What happens |
+|---|---|---|
+| Cancelled, timed out, wrong PIN, low balance | Patron | Plain message and a **Try again** button |
+| Bad credentials, missing callback, API error | Director (admin alert) | Fix and re-query; the alert stays open until cleared |
+| Refund fails three times | Director + refund list | Manual refund by hand with phone, amount and receipt |
+
+The director dashboard has `Close the night`, which recognises every payment still held, then balances can be paid out with an M-Pesa reference. `shk_reconcile()` takes the evening's statement and flags any receipt the database does not know, or any amount that does not match.
 
 Deploy:
 
 ```bash
 supabase functions deploy stk-push
 supabase functions deploy mpesa-callback --no-verify-jwt
+supabase functions deploy stk-query --no-verify-jwt
 supabase functions deploy expire-pending --no-verify-jwt
 supabase functions deploy health --no-verify-jwt
-supabase secrets set MPESA_ENV=sandbox MPESA_KEY=... MPESA_SECRET=... \
-  MPESA_SHORTCODE=... MPESA_PASSKEY=... MPESA_CALLBACK_SECRET=... \
-  EXPIRE_SECRET=... APP_ORIGINS=https://shikishaa.trapshikishaa.workers.dev
+supabase secrets set MPESA_ENV=production MPESA_KEY=... MPESA_SECRET=... \
+  MPESA_SHORTCODE=... MPESA_PASSKEY=... MPESA_TYPE=paybill \
+  MPESA_CALLBACK_SECRET=... MPESA_PHONE_PEPPER=... \
+  QUERY_SECRET=... EXPIRE_SECRET=... \
+  APP_ORIGINS=https://shikishaa.trapshikishaa.workers.dev
 ```
 
 `MPESA_TEST_MODE=true` makes `stk-push` record a prompt and return `test: true` without contacting Safaricom — the app says plainly that nothing was charged and credits nothing. Never enable a fake "paid" path: a payment is only ever credited by a real callback with a receipt.
@@ -126,9 +160,20 @@ Static hosting on **Cloudflare**, serving the repo root. No build step, no frame
 | Supabase secrets | `MPESA_SHORTCODE`, `MPESA_PASSKEY` | Paybill/till number and Lipa na M-Pesa passkey |
 | Supabase secrets | `MPESA_TYPE`, `MPESA_TILL` | `till` for Buy Goods, otherwise Paybill |
 | Supabase secrets | `MPESA_CALLBACK_SECRET` | Secret in the callback URL |
+| Supabase secrets | `MPESA_PHONE_PEPPER` | Salt for the one-way phone hash used by the prompt limit. Any long random string; changing it only resets today's counters |
+| Supabase secrets | `QUERY_SECRET` | Secret for the stk-query recovery job |
 | Supabase secrets | `EXPIRE_SECRET` | Secret for the expire-pending job |
 | Supabase secrets | `APP_ORIGINS` | Comma-separated origins allowed to call the functions |
 | Supabase (automatic) | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY` | Provided to edge functions by Supabase |
+
+## Going live today (the only four things left)
+
+1. **Run the SQL.** In the Supabase SQL editor, run `sql/2026-12-07_pay_and_merch.sql`, then `sql/2026-12-08_money_ledger.sql`. The second one ends with probes; all of them should answer without an error.
+2. **Put your Paybill into Supabase secrets** (`MPESA_SHORTCODE`, `MPESA_PASSKEY`, `MPESA_KEY`, `MPESA_SECRET`) with `MPESA_ENV=production`, and set `MPESA_CALLBACK_SECRET` and `QUERY_SECRET` to long random strings. Deploy the five functions above.
+3. **Set the callback URL in Daraja** to `https://<project>.supabase.co/functions/v1/mpesa-callback?k=<MPESA_CALLBACK_SECRET>` — the same secret as the Supabase one, or callbacks are refused.
+4. **Schedule `stk-query` every 2 minutes** and `expire-pending` every 5 minutes (Supabase Cron or a free uptime pinger). Then sign in on `/venue-dashboard`, make one KSh 10 test payment to yourself, and confirm it appears under **Money tonight** as held.
+
+Payments stay `off` in the app until `payments_mode` is set to `live` in the database. Nothing in this repo can move money on its own.
 
 ## Tech
 
