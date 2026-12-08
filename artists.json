@@ -46,16 +46,6 @@
       ]
     },
     {
-      "slug": "khalif",
-      "name": "Khalif",
-      "role": "Artist",
-      "genres": [],
-      "bio": "",
-      "photo": "",
-      "links": {},
-      "media": []
-    },
-    {
       "slug": "mlami-official",
       "name": "Mlami Official",
       "role": "Artist",
@@ -70,16 +60,6 @@
         { "id": "OWPUx6FNGF8", "title": "DID YOU KNOW  - MLAMI.OFFICIAL FT DANN.5IFTY6ML", "date": "2026-10-06" },
         { "id": "sWzL4E4EbAo", "title": "MLAMI.OFFICIAL ft.  DANN.5IFTY6ML - DID YOU KNOW ⁉️ Official Preview #Shorts", "date": "2026-09-10" }
       ]
-    },
-    {
-      "slug": "gatchy",
-      "name": "Gatchy",
-      "role": "Artist",
-      "genres": [],
-      "bio": "",
-      "photo": "",
-      "links": {},
-      "media": []
     }
   ]
 }

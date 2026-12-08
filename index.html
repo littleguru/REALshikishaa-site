@@ -467,7 +467,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 const SUPABASE_URL='https://eygqsukulturxmbjhaxq.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_B6kaVm52eA4F7p8Nsu-tmw_K9cXrZVP';
 const SANDBOX=false;   /* real build: never runs in sandbox mode */
-const WHO=['DJ','Badcult','MWAOO AHUH','Khalif','Mlami Official','Gatchy'],ART=WHO.slice(1);
+const WHO=['DJ','Badcult','MWAOO AHUH','Mlami Official'],ART=WHO.slice(1);
 const slug=n=>String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const $=s=>document.querySelector(s);
 const KIND='Keep it friendly, please. Try different words.';
@@ -1338,7 +1338,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='msel')milesto
    room, the queue and payments keep working. */
 (() => {
  const $=s=>document.querySelector(s),esc=SHK.esc,KES=SHK.kes,DEV=SHK.DEV;
- const ART=(typeof WHO!=='undefined'?WHO:['DJ','Badcult','MWAOO AHUH','Khalif','Mlami Official','Gatchy']).filter(x=>x!=='DJ');
+ const ART=(typeof WHO!=='undefined'?WHO:['DJ','Badcult','MWAOO AHUH','Mlami Official']).filter(x=>x!=='DJ');
  let st={golden:null,freestyle:null,sets:[],awards:[]},gEnd=0,fEnd=0,picked=ART[0],busy=false;
  const votedKey=id=>'tn_fs_'+id;
  const myScore=a=>SHK.lsGet('tn_score_'+a);
