@@ -1,0 +1,251 @@
+`<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070a12"><title>Shikishaa Pro · Venue Dashboard</title>
+<style>
+:root{--bg:#070a12;--panel:#10192b;--line:#263451;--text:#f4f6fb;--muted:#9aa6bd;--green:#39ff14;--purple:#b026ff;--pink:#ff2e93}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0,#241039,transparent 30%),var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}.wrap{max-width:1180px;margin:auto;padding:22px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}header b{font-size:24px}header span{color:var(--green)}h1,h2,h3{margin:0 0 8px}h1{font-size:clamp(25px,4vw,38px)}h2{font-size:19px}.muted,small{color:var(--muted)}.panel{background:linear-gradient(180deg,#111b2f,#0b1220);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:15px}.login{max-width:430px;margin:8vh auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.metric{background:#0b1425;border:1px solid var(--line);border-radius:14px;padding:15px}.metric b{font-size:26px;display:block;color:var(--green)}.metric small{display:block}.row{padding:10px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}.row:first-child{border-top:0}input,select,textarea{width:100%;background:#080f1d;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:11px;margin:5px 0;font:inherit}button{border:1px solid var(--line);background:#1a2943;color:var(--text);padding:10px 13px;border-radius:11px;font:inherit;font-weight:700;cursor:pointer}button.primary{background:var(--green);color:#061000;border-color:var(--green)}button.danger{background:#4a1628;border-color:#8c294b}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.status{min-height:22px;color:var(--muted);font-size:13px}.hide{display:none!important}.chart{height:110px;display:flex;align-items:flex-end;gap:5px;padding-top:12px}.chart i{flex:1;min-width:5px;background:linear-gradient(0deg,var(--purple),var(--green));border-radius:5px 5px 0 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:600px){.wrap{padding:13px}.two{grid-template-columns:1fr}header{align-items:flex-start}}
+</style></head><body><div class="wrap">
+<header><div><b>SHIKI<span>SHAA</span> PRO</b><div class="muted">Venue director workspace · Separate from DJ booth</div></div><button id="logout" class="hide">Sign out</button></header>
+<section id="login" class="panel login"><h1>Venue management</h1><p class="muted">Sign in with a Supabase Auth account assigned the venue or owner role. DJ accounts cannot access this dashboard.</p><form id="loginForm"><input id="email" type="email" autocomplete="username" placeholder="Management email" required><input id="password" type="password" autocomplete="current-password" placeholder="Password" required><button class="primary" style="width:100%">Sign in</button></form><div class="status" id="loginStatus"></div></section>
+<div id="dashboard" class="hide">
+<section class="panel"><div class="topline"><div><h1 id="venueTitle">Venue overview</h1><div class="muted" id="venueSub">Loading venue data…</div></div><button id="refresh">Refresh data</button></div><div class="grid" id="metrics"></div></section>
+<div class="grid">
+<section class="panel"><h2>Financial overview</h2><p class="muted">Venue director reporting. The DJ console remains focused on booth operations and DJ earnings.</p><div class="grid" id="finance"></div><p class="muted" id="financeNote"></p></section>
+<section class="panel"><h2>Audience & engagement</h2><div class="grid" id="engagement"></div><div class="chart" id="activityChart" aria-label="Current activity overview"></div><small class="muted">Activity chart placeholder; detailed time-series reporting can be added once event-scoped analytics are migrated.</small></section>
+</div>
+<section class="panel"><h2>Top requested tracks</h2><div id="songs" class="muted">No data yet.</div></section>
+<section class="panel"><h2>Artist, Q&amp;A &amp; community moderation</h2><p class="muted">Review artist applications and submissions before they become public. Keep moderation decisions human-led.</p><div id="reviewQueue" class="muted">Loading moderation queue…</div><div class="two" style="margin-top:14px"><input id="qnaTitle" placeholder="New artist Q&A title"><select id="qnaArtist"><option value="">General Shikishaa Q&amp;A</option></select></div><button id="createQna" class="primary">Open Q&amp;A session</button><div class="status" id="qnaCreateStatus"></div></section>
+<section class="panel"><h2>Submit a creator product</h2><p class="muted">Products enter review before appearing in the public store.</p><div class="two"><input id="productSeller" placeholder="Artist / seller name"><input id="productTitle" placeholder="Product title"></div><textarea id="productDescription" rows="2" placeholder="Description"></textarea><div class="two"><select id="productCategory"><option value="merch">Merchandise</option><option value="artwork">Artwork</option><option value="dj_mix">DJ mix</option><option value="music">Music</option><option value="craft">Handmade craft</option><option value="digital_art">Digital art</option><option value="other">Other</option></select><input id="productPrice" type="number" min="1" placeholder="Price KSh"></div><select id="productFulfilment"><option value="manual">Manual fulfilment</option><option value="digital">Digital delivery</option><option value="pickup">Venue pickup</option><option value="delivery">Delivery</option></select><button id="submitProduct" class="primary">Submit for review</button><div class="status" id="productStatus"></div></section>
+<section class="panel"><h2>Money tonight</h2>
+<p class="muted">Only what M-Pesa actually confirmed. Held money is paid for but not yet earned; it becomes earnings when the song plays, the tip is read or the wall post is approved.</p>
+<div class="grid" id="money"></div>
+<div class="row" style="margin-top:10px"><span>End the night: recognise everything still held, so nothing is lost.</span><button id="closeNight" class="primary">Close the night</button></div>
+<div class="status" id="moneyStatus"></div></section>
+<section class="panel"><h2>Needs your attention</h2><p class="muted">Failed prompts, callbacks that never arrived, receipts to match against the statement. Admin alerts land here.</p><div id="alerts" class="muted">Sign in to load alerts.</div></section>
+<section class="panel"><h2>Refunds</h2><p class="muted">A wall post the club turns down is queued for refund. Anything that fails three times is listed for a manual refund with phone, amount and receipt.</p><div id="refunds" class="muted">Sign in to load refunds.</div></section>
+<section class="panel"><h2>Wall posts waiting</h2><p class="muted">Paid milestones appear here for review. Approve to show it and pay the share; reject to refund the patron.</p><div id="wallQueue" class="muted">Sign in to load wall posts.</div><div class="status" id="wallStatus"></div></section>
+<section class="panel"><h2>Balances &amp; payouts</h2><p class="muted">Earned minus already paid out. Record a payout with its M-Pesa reference to clear it.</p><div id="balances" class="muted">Sign in to load balances.</div><div class="status" id="payoutStatus"></div></section>
+<section class="panel"><h2>Tonight's show <small>golden request · freestyle · champion</small></h2>
+<p class="muted">Stage the room. The club wall and every phone follow within seconds. The DJ keeps the final say on what plays.</p>
+<div class="grid">
+<input id="gTitle" placeholder="Golden request: track title" maxlength="80">
+<input id="gArtist" placeholder="Artist (optional)" maxlength="40">
+<input id="gMins" type="number" min="3" max="120" value="20" aria-label="Golden request minutes">
+</div>
+<button id="openGolden" class="primary">Open the golden request</button>
+<button id="closeGolden">Close it</button>
+<div class="grid" style="margin-top:14px">
+<input id="f1" maxlength="24" placeholder="Freestyle word 1">
+<input id="f2" maxlength="24" placeholder="Freestyle word 2">
+<input id="f3" maxlength="24" placeholder="Freestyle word 3">
+<input id="fMins" type="number" min="3" max="60" value="15" aria-label="Freestyle minutes">
+</div>
+<button id="openFree" class="primary">Open the 3-word round</button>
+<button id="closeFree">Close &amp; announce the best round</button>
+<div class="grid" style="margin-top:14px">
+<input id="aWinner" placeholder="Crowd champion (artist name)" maxlength="40">
+<input id="aNote" placeholder="Note for the screen (optional)" maxlength="60">
+</div>
+<button id="giveAward" class="primary">Announce the Trap House slot</button>
+<div class="status" id="showStatus"></div>
+</section>
+<section class="panel"><h2>Test run <small>no money</small></h2>
+<p class="muted">Prove the ledger before the doors open, without charging anyone. A test payment goes through the same <code>stk-push</code> function and the same ledger code as real money, lands as <b>held</b>, and you recognise it here to see the split land. Test rows are tagged, never count as earnings, and never appear in the night's totals. Clear them when you are done.</p>
+<div class="grid">
+<select id="testKind" aria-label="Test kind"><option value="boost">Boost</option><option value="stage">Stage vote</option><option value="golden">Golden request</option><option value="tip">Tip</option><option value="shout">Shout-out</option><option value="gift">Gift</option></select>
+<input id="testAmount" type="number" min="1" value="100" aria-label="Test amount">
+<input id="testSubject" placeholder="Artist / DJ name (optional)" aria-label="Test subject">
+<input id="testKey" type="password" placeholder="Test key (MPESA_TEST_SECRET)" autocomplete="off" aria-label="Test key">
+</div>
+<button id="testStart" class="primary">Record a held test payment</button>
+<div class="status" id="testStatus"></div>
+<div id="testList" class="muted" style="margin-top:10px">Sign in to run the rehearsal.</div>
+<button id="testClear" class="danger" style="margin-top:10px">Clear test data</button>
+</section>
+<section class="panel"><h2>Merch orders</h2>
+<p class="muted">Orders from the app shop and the wall QR code. Mark collected when the buyer picks up.</p>
+<div id="merchOrders" class="muted">Sign in to load orders.</div>
+<div class="status" id="merchStatus"></div></section>
+<section class="panel"><h2>Event operations</h2><div id="events" class="muted">No upcoming events.</div></section>
+<div class="grid">
+<section class="panel"><h2>Launch a venue challenge</h2><p class="muted">Create a cross-venue or themed participation challenge.</p><input id="challengeTitle" placeholder="Challenge title" maxlength="100"><textarea id="challengeDescription" rows="2" placeholder="What should patrons do?" maxlength="500"></textarea><div class="two"><select id="challengeVenue"><option value="trap-house">The Trap House</option><option value="bg10">BG10</option><option value="">All participating venues</option></select><select id="challengeType"><option value="cross_venue">Cross-venue</option><option value="participation">Participation</option><option value="creative_submission">Creative submission</option><option value="reaction">Reaction</option><option value="song_vote">Song vote</option></select></div><div class="two"><input id="challengeStart" type="datetime-local"><input id="challengeEnd" type="datetime-local"></div><button id="createChallenge" class="primary">Publish challenge</button><div class="status" id="challengeStatus"></div></section>
+<section class="panel"><h2>Management notes</h2><div class="row"><span>DJ console</span><a href="/index.html" style="color:var(--green)">Open DJ / audience app</a></div><div class="row"><span>Artist & community tools</span><a href="/community.html" style="color:var(--green)">Open community hub</a></div>
+<div class="row"><span>Experiences, campaigns &amp; audience intelligence</span><a href="/experience.html" style="color:var(--green)">Open the Experiences console</a></div>
+<div class="row"><span>Artist profiles &amp; media</span><a href="/artist.html" style="color:var(--green)">Open the roster</a></div><p class="muted">Use this dashboard for venue-level decisions, event performance, revenue and challenges. Use the DJ console for track queue, BPM, shout-outs and booth controls.</p></section>
+</div>
+<div class="status" id="dashboardStatus" aria-live="polite"></div>
+</div></div>
+<script>
+const SUPABASE_URL='https://eygqsukulturxmbjhaxq.supabase.co';const SUPABASE_KEY='sb_publishable_B6kaVm52eA4F7p8Nsu-tmw_K9cXrZVP';
+const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let accessToken=sessionStorage.getItem('shk_pro_access')||'';
+async function authLogin(email,password){const r=await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},body:JSON.stringify({email,password})});const d=await r.json();if(!r.ok)throw new Error(d.msg||d.message||'Sign-in failed');return d}
+async function rpc(name,args={}){const r=await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${accessToken}`},body:JSON.stringify(args)});const d=await r.json().catch(()=>null);if(!r.ok)throw new Error(d?.message||d?.hint||`HTTP ${r.status}`);return d}
+async function loadMerch(){
+ const box=$('#merchOrders');if(!box)return;
+ if(!accessToken){box.textContent='Sign in to load orders.';return}
+ try{
+  const list=await rpc('shk_merch_orders_list');
+  if(!Array.isArray(list)||!list.length){box.textContent='No merch orders tonight.';return}
+  box.innerHTML=list.map(o=>{
+   const order=String(o.order||o.id||o.order_id||''),title=o.title||o.product_id||'Shop order',
+    seller=o.seller||o.artist||'',buyer=o.buyer||o.buyer_name||o.name||'Guest',
+    total=o.total||o.total_kes||0,taken=!!o.collected_at;
+   return `<div class="row" style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)">
+   <div><b>${esc(title)}</b><div class="muted">${esc(seller)}${seller?' · ':''}${esc(buyer)} · KSh ${Number(total).toLocaleString()}</div>
+   <small>${taken?'collected':'awaiting handover'} · ${esc(order.slice(-6).toUpperCase())}</small></div>
+   ${taken?'<span class="muted">collected</span>':`<button data-collect="${esc(order)}">Mark collected</button>`}</div>`}).join('');
+ }catch(e){box.textContent='Could not load orders: '+e.message}
+}
+function metric(label,value){return `<div class="metric"><b>${value??'—'}</b><small>${label}</small></div>`}
+async function loadMoney(){
+ const m=$('#money');if(!m)return;
+ if(!accessToken){m.textContent='Sign in to see the night\u2019s money.';return}
+ try{
+  const d=await rpc('shk_night_summary');
+  m.innerHTML=metric('Gross in (KSh)',Number(d.gross_kes||0).toLocaleString())
+   +metric('Held (not yet earned)',Number(d.held_kes||0).toLocaleString())
+   +metric('Earned tonight',Number(d.recognised_kes||0).toLocaleString())
+   +metric('Refunded',Number(d.refunded_kes||0).toLocaleString())
+   +metric('Failed prompts',d.failed_count||0)
+   +metric('Still pending',d.pending_count||0)
+   +metric('Refunds waiting',d.refunds_waiting||0)
+   +metric('Open alerts',d.alerts_open||0);
+  const parts=Object.entries(d.by_party||{}).map(([k,v])=>`${esc(k)} KSh ${Number(v).toLocaleString()}`).join(' · ');
+  $('#moneyStatus').textContent=(parts?'Shares tonight: '+parts+'. ':'')+`Window starts ${new Date(d.since).toLocaleString()}.`;
+ }catch(e){m.textContent='Could not load the money summary: '+e.message}
+}
+async function loadAlerts(){
+ const b=$('#alerts');if(!b||!accessToken)return;
+ try{
+  const list=await rpc('shk_alerts_list');
+  if(!Array.isArray(list)||!list.length){b.textContent='Nothing needs attention.';return}
+  b.innerHTML=list.map(a=>`<div class="row"><div><b>${esc(String(a.kind).replace(/_/g,' '))}</b><div class="muted">${esc(JSON.stringify(a.detail||{}).slice(0,180))}</div><small>${new Date(a.at).toLocaleString()}</small></div><button data-alert="${a.id}">Clear</button></div>`).join('');
+ }catch(e){b.textContent='Could not load alerts: '+e.message}
+}
+async function loadRefunds(){
+ const b=$('#refunds');if(!b||!accessToken)return;
+ try{
+  const list=await rpc('shk_refund_queue');
+  if(!Array.isArray(list)||!list.length){b.textContent='No refunds waiting.';return}
+  b.innerHTML=list.map(r=>`<div class="row"><div><b>KSh ${Number(r.amount).toLocaleString()} \u00b7 ${esc(r.status)}</b><div class="muted">${esc(r.reason||'no reason given')} \u00b7 receipt ${esc(r.receipt)}</div><small>${r.attempts} attempt(s) ${r.error?'\u00b7 '+esc(r.error):''}</small></div><button data-refund="${r.id}" data-status="done">Mark refunded</button></div>`).join('');
+ }catch(e){b.textContent='Could not load refunds: '+e.message}
+}
+async function loadWallQueue(){
+ const b=$('#wallQueue');if(!b||!accessToken)return;
+ try{
+  const list=await rpc('shk_wall_posts_queue');
+  if(!Array.isArray(list)||!list.length){b.textContent='No wall posts waiting.';return}
+  b.innerHTML=list.map(w=>{const y=w.body||{};return `<div class="row"><div><b>${esc(w.milestone)} \u00b7 KSh ${Number(w.amount).toLocaleString()}</b><div class="muted">${esc(y.to||'')}${y.from?' from '+esc(y.from):''}</div><p>${esc(y.msg||'')}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-wall="${w.id}" data-action="approve">Approve</button><button class="danger" data-wall="${w.id}" data-action="reject">Reject &amp; refund</button></div></div>`}).join('');
+ }catch(e){b.textContent='Could not load wall posts: '+e.message}
+}
+async function loadBalances(){
+ const b=$('#balances');if(!b||!accessToken)return;
+ try{
+  const list=await rpc('shk_balances_list');
+  if(!Array.isArray(list)||!list.length){b.textContent='Nothing earned yet.';return}
+  b.innerHTML=list.map(x=>`<div class="row"><div><b>${esc(x.party)}${x.subject?' \u00b7 '+esc(x.subject):''}</b><div class="muted">earned KSh ${Number(x.earned).toLocaleString()} \u00b7 paid KSh ${Number(x.paid_out).toLocaleString()}</div></div><div style="display:flex;gap:8px;align-items:center"><b>KSh ${Number(x.available).toLocaleString()}</b>${x.available>0?`<button data-pay-party="${esc(x.party)}" data-pay-subject="${esc(x.subject)}" data-pay-amount="${x.available}">Record payout</button>`:''}</div></div>`).join('');
+ }catch(e){b.textContent='Could not load balances: '+e.message}
+}
+async function loadDashboard(){loadMerch();loadMoney();loadAlerts();loadRefunds();loadWallQueue();loadBalances();loadTest();
+try{const d=await rpc('shk_venue_director_board');if(!['venue','owner'].includes(d.role))throw new Error('This account is not authorised for venue management.');$('#login').classList.add('hide');$('#dashboard').classList.remove('hide');$('#logout').classList.remove('hide');$('#venueTitle').textContent=d.venue||'Venue overview';$('#venueSub').textContent=`${d.area||''} · ${d.live?'Event live':'No live event'} · Night ${d.night}`;
+$('#metrics').innerHTML=metric('Known devices',d.attendance.known_devices)+metric('Currently online',d.attendance.online)+metric('Door check-ins',d.attendance.checked_in)+metric('Song requests',d.engagement.requests);
+$('#finance').innerHTML=metric('Venue share',`KSh ${Number(d.finance.club_share_kes||0).toLocaleString()}`)+metric('DJ & artist pool',`KSh ${Number(d.finance.talent_pool_kes||0).toLocaleString()}`)+(d.finance.gross_kes==null?'':metric('Gross receipts',`KSh ${Number(d.finance.gross_kes).toLocaleString()}`))+(d.finance.platform_share_kes==null?'':metric('Platform share',`KSh ${Number(d.finance.platform_share_kes).toLocaleString()}`));$('#financeNote').textContent=d.role==='owner'?'Owner view includes gross and platform share.':'Venue view excludes platform-level financial information.';
+$('#engagement').innerHTML=metric('Votes',d.engagement.votes)+metric('Shout-outs',d.engagement.shouts)+metric('Celebrations',d.engagement.celebrations)+metric('Reactions',d.engagement.reactions)+metric('Polls',d.engagement.polls)+metric('Battles',d.engagement.battles)+metric('Pending requests',d.moderation.pending_requests)+metric('Pending shout-outs',d.moderation.pending_shouts);
+$('#activityChart').innerHTML=Array.from({length:12},(_,i)=>`<i style="height:${12+((d.engagement.requests+d.engagement.votes+i*7)%80)}%"></i>`).join('');
+$('#songs').innerHTML=d.top_songs.length?d.top_songs.map((s,i)=>`<div class="row"><span>${i+1}. ${esc(s.title)} <small>${esc(s.artist)}</small></span><b>${s.votes} votes · ${esc(s.status)}</b></div>`).join(''):'No requests recorded for this night.';
+$('#events').innerHTML=d.events.length?d.events.map(e=>`<div class="row"><div><b>${esc(e.name)}</b><div class="muted">${esc(e.venue)} · ${esc(e.dj)} · ${new Date(e.starts_at).toLocaleString()}</div></div><span>${esc(e.status)}</span></div>`).join(''):'No upcoming events.';$('#dashboardStatus').textContent='Dashboard refreshed.';await loadReviewQueue();
+}catch(e){$('#dashboardStatus').textContent=e.message;if(/JWT|token|auth/i.test(e.message)){sessionStorage.removeItem('shk_pro_access');accessToken='';$('#dashboard').classList.add('hide');$('#login').classList.remove('hide')}}}
+async function loadReviewQueue(){try{const q=await rpc('shk_pro_review_queue');const sections=[];
+const renderItems=(title,items,kind)=>{sections.push(`<h3>${title} (${items.length})</h3>`+(items.length?items.map(x=>{const id=x.id;const body=kind==='artist'?`<b>${esc(x.name)}</b><div class="muted">${esc(x.genres?.join(', ')||'')} · ${esc(x.location)}</div><p>${esc(x.bio)}</p>`:kind==='product'?`<b>${esc(x.title)}</b><div class="muted">${esc(x.seller)} · ${esc(x.category)} · KSh ${x.price_kes}</div>`:kind==='question'?`<b>${esc(x.session)} · ${esc(x.sender)}</b><p>${esc(x.question)}</p>`:kind==='message'?`<b>${esc(x.artist)} · ${esc(x.sender)}</b><p>${esc(x.message)}</p>`:kind==='collab'?`<b>${esc(x.artist)} · ${esc(x.sender)}</b><p>${esc(x.idea)}</p>`:`<b>${esc(x.room)}</b><p>${esc(x.message)}</p><small>${esc(x.reason)}</small>`;const buttons=kind==='artist'?`<button data-review="artist" data-id="${id}" data-status="approved">Approve</button> <button class="danger" data-review="artist" data-id="${id}" data-status="rejected">Reject</button>`:kind==='product'?`<button data-review="product" data-id="${id}" data-status="active">Approve</button> <button class="danger" data-review="product" data-id="${id}" data-status="rejected">Reject</button>`:kind==='question'?`<button data-review="question" data-id="${id}" data-status="approved">Approve</button> <button data-review="question" data-id="${id}" data-status="hidden">Hide</button>`:kind==='message'?`<button data-review="message" data-id="${id}" data-status="read">Mark read</button> <button class="danger" data-review="message" data-id="${id}" data-status="hidden">Hide</button>`:kind==='collab'?`<button data-review="collab" data-id="${id}" data-status="considering">Consider</button> <button data-review="collab" data-id="${id}" data-status="accepted">Accept</button> <button class="danger" data-review="collab" data-id="${id}" data-status="declined">Decline</button>`:`<button class="danger" data-review="jaba" data-id="${x.message_id}" data-status="hidden">Hide reported message</button>`;return `<div class="row"><div style="flex:1;min-width:0">${body}</div><div>${buttons}</div></div>`}).join(''):'<p class="muted">Nothing waiting.</p>'))};
+renderItems('Artist applications',q.artist_applications||[],'artist');renderItems('Artist inbox',q.artist_messages||[],'message');renderItems('Collaboration requests',q.collaborations||[],'collab');renderItems('Q&A questions',q.qna_questions||[],'question');renderItems('Reported Jaba posts',q.jaba_reports||[],'report');renderItems('Store products awaiting review',q.store_products||[],'product');$('#reviewQueue').innerHTML=sections.join('');
+const artists=await rpc('shk_artist_directory');$('#qnaArtist').innerHTML='<option value="">General Shikishaa Q&A</option>'+artists.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
+}catch(e){$('#reviewQueue').textContent=e.message}}
+$('#reviewQueue').addEventListener('click',async e=>{const b=e.target.closest('[data-review]');if(!b)return;const type=b.dataset.review,id=b.dataset.id,status=b.dataset.status;const map={artist:['shk_artist_moderate',{p_artist:id,p_status:status}],product:['shk_store_product_moderate',{p_product:id,p_status:status}],question:['shk_qna_moderate',{p_question:id,p_status:status}],message:['shk_artist_message_moderate',{p_message:id,p_status:status}],collab:['shk_collaboration_moderate',{p_request:id,p_status:status}],jaba:['shk_jaba_moderate',{p_message:id,p_status:status}]};try{await rpc(map[type][0],map[type][1]);$('#dashboardStatus').textContent='Moderation action saved.';await loadReviewQueue()}catch(err){$('#dashboardStatus').textContent=err.message}});
+$('#createQna').onclick=async()=>{try{const title=$('#qnaTitle').value.trim();if(!title)throw new Error('Enter a Q&A title.');await rpc('shk_qna_create',{p_title:title,p_artist:$('#qnaArtist').value||null});$('#qnaTitle').value='';$('#qnaCreateStatus').textContent='Q&A session opened.'}catch(e){$('#qnaCreateStatus').textContent=e.message}};
+$('#submitProduct').onclick=async()=>{try{const id=await rpc('shk_store_product_submit',{p_seller:$('#productSeller').value,p_title:$('#productTitle').value,p_description:$('#productDescription').value,p_category:$('#productCategory').value,p_price:Number($('#productPrice').value),p_image:null,p_fulfilment:$('#productFulfilment').value});$('#productStatus').textContent='Submitted for review. Reference: '+id}catch(e){$('#productStatus').textContent=e.message}};
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#loginStatus').textContent='Signing in…';try{const d=await authLogin($('#email').value,$('#password').value);accessToken=d.access_token;sessionStorage.setItem('shk_pro_access',accessToken);await loadDashboard()}catch(err){$('#loginStatus').textContent=err.message}});
+$('#merchOrders').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-collect]');if(!b)return;
+ try{await rpc('shk_merch_order_fulfil',{p_order:b.dataset.collect,p_status:'collected'});$('#merchStatus').textContent='Marked collected.';loadMerch()}
+ catch(err){$('#merchStatus').textContent=err.message}});
+document.addEventListener('click',async e=>{
+ const a=e.target.closest('[data-alert]');if(a){try{await rpc('shk_alert_clear',{p_id:Number(a.dataset.alert)});loadAlerts();loadMoney()}catch(err){$('#moneyStatus').textContent=err.message}return}
+ const r=e.target.closest('[data-refund]');if(r){try{const ref=prompt('M-Pesa transaction code for this refund (optional):')||'';await rpc('shk_refund_update',{p_refund:r.dataset.refund,p_status:r.dataset.status,p_error:'',p_ref:ref});loadRefunds();loadMoney()}catch(err){$('#moneyStatus').textContent=err.message}return}
+ const w=e.target.closest('[data-wall]');if(w){try{const reason=w.dataset.action==='reject'?(prompt('Why is it being turned down? The patron is refunded.')||'rejected by the club'):'';await rpc('shk_wall_post_moderate',{p_post:w.dataset.wall,p_action:w.dataset.action,p_reason:reason});$('#wallStatus').textContent=w.dataset.action==='approve'?'Approved. It shows on the wall next.' : 'Rejected. The refund is queued.';loadWallQueue();loadMoney();loadRefunds()}catch(err){$('#wallStatus').textContent=err.message}return}
+ const p=e.target.closest('[data-pay-party]');if(p){try{const subject=p.dataset.paySubject||'',amount=Number(p.dataset.payAmount)||0;const ref=prompt('Payout of KSh '+amount.toLocaleString()+' to '+(subject||p.dataset.payParty)+'.\n\nM-Pesa code (leave blank to keep it pending):')||'';await rpc('shk_payout_record',{p_party:p.dataset.payParty,p_subject:subject,p_amount:amount,p_ref:ref,p_note:''});$('#payoutStatus').textContent=ref?'Payout recorded.':'Payout saved as pending until you send it.';loadBalances();loadMoney()}catch(err){$('#payoutStatus').textContent=err.message}}
+});
+$('#closeNight').onclick=async()=>{try{$('#moneyStatus').textContent='Closing the night\u2026';const r=await rpc('shk_service_close_night');$('#moneyStatus').textContent='Closed. '+((r&&r.recognised)||0)+' held payment(s) recognised.';loadMoney();loadBalances()}catch(e){$('#moneyStatus').textContent=e.message}};
+$('#logout').onclick=()=>{sessionStorage.removeItem('shk_pro_access');accessToken='';$('#dashboard').classList.add('hide');$('#login').classList.remove('hide');$('#logout').classList.add('hide')};$('#refresh').onclick=()=>{loadDashboard();loadMerch()};
+$('#createChallenge').onclick=async()=>{try{if(!$('#challengeTitle').value.trim())throw new Error('Enter a challenge title.');const starts=$('#challengeStart').value?new Date($('#challengeStart').value).toISOString():new Date().toISOString();const ends=$('#challengeEnd').value?new Date($('#challengeEnd').value).toISOString():new Date(Date.now()+86400000).toISOString();await rpc('shk_challenge_create',{p_venue:$('#challengeVenue').value||null,p_title:$('#challengeTitle').value,p_description:$('#challengeDescription').value,p_theme:'nairobi-future',p_type:$('#challengeType').value,p_starts:starts,p_ends:ends});$('#challengeStatus').textContent='Challenge published.';$('#challengeTitle').value='';await loadDashboard()}catch(e){$('#challengeStatus').textContent=e.message}};
+async function loadTest(){
+ const b=$('#testList');if(!b)return;
+ if(!accessToken){b.textContent='Sign in to run the rehearsal.';return}
+ try{
+  const list=await rpc('shk_test_list');
+  if(!Array.isArray(list)||!list.length){b.textContent='No test payments yet. Nothing here ever counts as earnings.';return}
+  b.innerHTML=list.map(t=>{
+   const parts=t.split&&Object.keys(t.split).length?Object.entries(t.split).map(([k,v])=>esc(k)+' KSh '+Number(v).toLocaleString()).join(' · '):'not recognised yet';
+   return `<div class="row"><div><b>${esc(t.kind)} · KSh ${Number(t.amount).toLocaleString()} · ${esc(t.status)}</b><div class="muted">${esc(t.subject||'no subject')} · ${esc(t.checkout)}</div><small>${parts}</small></div>${t.status==='held'?`<button data-test-rec="${esc(t.checkout)}">Recognise</button>`:'<span class="muted">recognised ✓</span>'}</div>`
+  }).join('');
+ }catch(e){b.textContent='Could not load test payments: '+e.message}
+}
+$('#testStart').onclick=async()=>{
+ const key=$('#testKey').value.trim();
+ if(!key){$('#testStatus').textContent='Paste the test key first (the MPESA_TEST_SECRET you set in Supabase).';return}
+ const kind=$('#testKind').value,amount=Math.round(Number($('#testAmount').value)||0),subject=$('#testSubject').value.trim();
+ if(amount<1){$('#testStatus').textContent='Enter an amount.';return}
+ $('#testStatus').textContent='Recording a held test payment…';
+ try{
+  const r=await fetch(`${SUPABASE_URL}/functions/v1/stk-push`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:`Bearer ${accessToken||SUPABASE_KEY}`,'x-test-key':key},body:JSON.stringify({test:true,device:'dash-rehearsal',kind,amount,subject,ref:''})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.checkout_id)throw new Error(d.error||`HTTP ${r.status}`);
+  $('#testStatus').textContent='Held: '+d.checkout_id+'. Now recognise it.';
+  await loadTest();
+ }catch(e){
+  $('#testStatus').textContent=e.message==='test_mode_off'?'Test mode is off. Set MPESA_TEST_MODE=true on the function, then try again.':e.message==='test_key'?'That test key does not match MPESA_TEST_SECRET.':e.message;
+ }
+};
+$('#testClear').onclick=async()=>{
+ if(!confirm('Delete every test payment? Real payments are not touched.'))return;
+ try{await rpc('shk_test_clear');$('#testStatus').textContent='Test data cleared.';await loadTest();loadMoney()}catch(e){$('#testStatus').textContent=e.message}
+};
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-test-rec]');if(!b)return;
+ try{
+  const r=await rpc('shk_test_recognise',{p_checkout:b.dataset.testRec});
+  $('#testStatus').textContent='Recognised. Split: artist '+(r&&r.artist||0)+' · DJ '+(r&&r.dj||0)+' · venue '+(r&&r.venue||0)+' · platform '+(r&&r.platform||0)+'. It is a test: no balances were moved.';
+  await loadTest();
+ }catch(err){$('#testStatus').textContent=err.message}
+});
+$('#openGolden').onclick=async()=>{
+ const title=$('#gTitle').value.trim();
+ if(!title){$('#showStatus').textContent='Type the track the room is asking for.';return}
+ try{const r=await rpc('shk_golden_open',{p_title:title,p_artist:$('#gArtist').value.trim(),p_minutes:Number($('#gMins').value)||20,p_ref:''});
+  if(!r||r.ok===false)throw new Error((r&&r.why)||'Could not open it');
+  $('#showStatus').textContent='Golden request open for '+r.minutes+' minutes. The wall is counting down.';
+  $('#gTitle').value='';$('#gArtist').value='';
+ }catch(e){$('#showStatus').textContent=e.message}
+};
+$('#closeGolden').onclick=async()=>{try{await rpc('shk_golden_close',{p_id:null});$('#showStatus').textContent='Golden request closed.'}catch(e){$('#showStatus').textContent=e.message}};
+$('#openFree').onclick=async()=>{
+ const words=[$('#f1').value.trim(),$('#f2').value.trim(),$('#f3').value.trim()].filter(Boolean);
+ if(words.length!==3){$('#showStatus').textContent='Exactly three words, one per box.';return}
+ try{const r=await rpc('shk_freestyle_open',{p_words:words,p_minutes:Number($('#fMins').value)||15});
+  if(!r||r.ok===false)throw new Error((r&&r.why)||'Could not open it');
+  $('#showStatus').textContent='Freestyle round open on '+words.join(' · ')+'. The wall shows the words.';
+  ['#f1','#f2','#f3'].forEach(s=>{$(s).value=''});
+ }catch(e){$('#showStatus').textContent=e.message}
+};
+$('#closeFree').onclick=async()=>{try{const r=await rpc('shk_freestyle_close');
+  $('#showStatus').textContent=r&&r.winner?'Round closed. '+r.winner+' won the room with '+r.votes+' vote(s).':r&&r.ok===false?'No round is open.':'Round closed. No votes, so no winner.';
+ }catch(e){$('#showStatus').textContent=e.message}};
+$('#giveAward').onclick=async()=>{
+ const artist=$('#aWinner').value.trim();
+ if(!artist){$('#showStatus').textContent='Type the artist the room chose.';return}
+ try{const r=await rpc('shk_stage_award',{p_artist:artist,p_award:'traphouse_slot',p_note:$('#aNote').value.trim(),p_votes:0});
+  if(!r||r.ok===false)throw new Error((r&&r.why)||'Could not record it');
+  $('#showStatus').textContent=artist+' announced: Trap House slot and a path to signing. The wall has it.';
+  $('#aWinner').value='';$('#aNote').value='';
+ }catch(e){$('#showStatus').textContent=e.message}
+};
+$('#refresh').addEventListener('click',loadTest);
+if(accessToken){loadDashboard();loadTest()}else{loadTest()}
+</script></body></html>

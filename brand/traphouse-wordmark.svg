@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" role="img" aria-label="The Trap House">
+  <title>The Trap House</title>
+  <defs>
+    <linearGradient id="roofw" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffd400"/><stop offset="1" stop-color="#ff7a00"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(14 30)">
+    <path d="M64 0 128 58h-24L64 26 24 58H0z" fill="url(#roofw)"/>
+    <rect x="16" y="62" width="96" height="66" rx="8" fill="none" stroke="#ffd400" stroke-opacity=".6" stroke-width="6"/>
+    <g stroke="#0a0705" stroke-width="5"><path d="M16 86h96M16 110h96M48 62v66M80 62v66"/></g>
+  </g>
+  <text x="170" y="72" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="800"
+        letter-spacing="10" fill="#ffd400" opacity=".9">THE</text>
+  <text x="168" y="140" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="66" font-weight="900"
+        letter-spacing="-1" fill="#fff8e6">TRAP HOUSE</text>
+</svg>
