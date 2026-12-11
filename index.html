@@ -739,7 +739,7 @@ function render(){
  const L=ranked();
  $('#np').innerHTML=`<div class="np" style="display:contents">${npHtml(now)}</div>`;
  $('#pulse').textContent=(pulse||0).toLocaleString();
- $('#qlist').innerHTML=L.length?L.map((r,i)=>`<div class="row${fresh(r.id)}"><div class="rk">${i+1}</div>${coverImg(r.cover,r.title)}<div class="mid"><b>${esc(r.title)}</b><small>${esc(r.artist)}</small>${r.ded?`<small class="ded">💌 ${esc(r.ded)}</small>`:''}</div>${bpmChip(r)}<button class="vote sm${voted.has(r.id)?' on':''}" data-a="vote" data-id="${esc(r.id)}" aria-label="Upvote this song">▲ ${r.v||0}</button><button class="pri sm" data-a="boost" data-id="${esc(r.id)}" aria-label="Boost this song for KSh 50 a vote">Boost</button></div>`).join(''):'<p class="mute">No requests yet. Be the first. Weka wimbo!</p>';
+ $('#qlist').innerHTML=L.length?L.map((r,i)=>`<div class="row${fresh(r.id)}"><div class="rk">${i+1}</div>${coverImg(r.cover,r.title)}<div class="mid"><b>${esc(r.title)}</b><small>${esc(r.artist)}</small>${r.ded?`<small class="ded">💌 ${esc(r.ded)}</small>`:''}</div>${bpmChip(r)}<button class="vote sm${voted.has(r.id)?' on':''}" data-a="vote" data-id="${esc(r.id)}" aria-label="Upvote this song">▲ ${r.v||0}</button>${(()=>{const n=simCount('boost',r.id);return n?`<span class="chip" title="Demo votes from this phone. No money moved.">+${n} DEMO</span>`:''})()}<button class="pri sm" data-a="boost" data-id="${esc(r.id)}" aria-label="Boost this song for KSh 50 a vote">Boost</button></div>`).join(''):'<p class="mute">No requests yet. Be the first. Weka wimbo!</p>';
  const sn=i=>(stage['a'+i]||{}).n||0,ord=ART.map((_,i)=>i).sort((x,y)=>sn(y)-sn(x)),mxs=Math.max(1,sn(ord[0]));
  $('#stg').innerHTML=ord.map((i,r)=>{const n=sn(i),f=voted.has('S'+i);return `<div class="ac${r===0&&n>0?' lead':''}">${avatar(ART[i],'')}<b>${esc(ART[i])}</b><small>${n} vote${n==1?'':'s'}${r===0&&n>0?' · 🔥 leading':''}</small><div class="bt"><button class="vote sm${f?' on':''}" data-a="svote" data-i="${i}">${f?'✓':'VOTE'}</button><button class="pri sm" data-a="stage" data-i="${i}" aria-label="Boost this artist for KSh 50 a vote">Boost</button><button class="sm k" data-a="atip" data-i="${i}" aria-label="Tip this artist with M-Pesa">❤</button></div>
 <div class="bt" style="margin-top:6px"><button class="sm" data-a="prof" data-i="${i}" style="flex:1">Profile →</button></div></div>`}).join('');
@@ -848,7 +848,7 @@ async function stkLive(phone,amount,spec,sg){
 function payHint(){
  const v=Math.round(+$('#pa').value)||0,k=pspec&&pspec.kind,el=$('#pv');if(!el)return;
  const votes=Math.max(1,Math.floor(v/50));
- el.textContent=k==='boost'||k==='stage'?(v>=50?`KSh 50 = 1 vote · this adds +${votes} vote${votes===1?'':'s'}`:'Minimum KSh 50 adds +1 vote')
+ el.textContent=k==='boost'||k==='stage'||k==='golden'?(v>=50?`KSh 50 = 1 vote · this adds +${votes} vote${votes===1?'':'s'}`:'Minimum KSh 50 adds +1 vote')
   :k==='tip'?'Tip goes to the artist · 90% artist, 10% Shikishaa'
   :k==='shout'?'Paid shout-outs are read first on the wall · 90% to the recipient'
   :k==='merch'?'90% to the artist · collect at the door'
@@ -880,8 +880,14 @@ function applySimVotes(){
      whoever now sits at the old index; older entries without a name fall back to the index. */
   else if(x.k==='stage'){const byName=x.n?ST.indexOf(x.n):-1,key='a'+(byName>=0?byName:x.r),s=stage[key]||(stage[key]={});s.n=(s.n||0)+(x.v||0)}});
 }
+/* how many demo votes this phone has put behind one item, for the DEMO chip */
+function simCount(k,ref){
+ if(pm!=='off')return 0;
+ const cut=Date.now()-12*36e5,key=String(ref==null?'':ref);
+ return simVotes().filter(x=>x.k===k&&x.r===key&&x.t>cut).reduce((s,x)=>s+(x.v||0),0);
+}
 function demoCredit(spec,amt){
- if(!spec||(spec.kind!=='boost'&&spec.kind!=='stage'))return;
+ if(!spec||(spec.kind!=='boost'&&spec.kind!=='stage'&&spec.kind!=='golden'))return;
  const votes=Math.max(1,Math.floor(amt/50)),a=simVotes(),ST=typeof ART!=='undefined'?ART:[];
  const e={k:spec.kind,r:String(spec.ref==null?'':spec.ref),v:votes,t:Date.now()};
  if(spec.kind==='stage')e.n=ST[+spec.ref]||'';
@@ -927,7 +933,9 @@ async function paygo(){
    :(m==='money_not_configured'||m==='daraja_auth'||m==='stk_failed'||m==='payment_service')?'M-Pesa is not switched on yet tonight. Nothing was charged.'
    :FRIENDLY[m]?FRIENDLY[m]:'Payment failed. You were not charged.';pst('err');return}
  clearInterval(ptimer);
- if(pm!=='off'){try{pspec.after&&pspec.after()}catch(e){}}
+ /* after() runs in every mode: a rehearsal must still close the form and say what happened,
+    otherwise a demo looks broken. Handlers that would record money check the mode themselves. */
+ try{pspec.after&&pspec.after()}catch(e){}
  $('#pctitle').textContent=pm==='live'?'Payment received':'Demo complete — nothing charged';
  $('#rclab').textContent=pm==='live'?'M-Pesa code':'Reference';
  $('#rca').textContent=KES(amt);$('#rcp').textContent=ptitle;$('#rcc').textContent=code;$('#rcn').textContent=pm==='live'?ph.slice(0,4)+' *** '+ph.slice(-3):'Simulated (no number sent)';$('#rct').textContent=new Date().toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'});
@@ -970,7 +978,7 @@ async function shopBuy(id){
   const order={id:o.order_id,title:p.title,seller:p.seller,total:o.total_kes,status:'awaiting payment',t:Date.now()};
   saveOrder(order);
   if(pm==='off'){toast('Order held — payments open at the door. Show this order.');$('#shopmsg').textContent='Order '+String(o.order_id).slice(-6).toUpperCase()+' held for '+KES(o.total_kes)+'. Payments are off, so nothing was charged.';return}
-  pay('Merch · '+p.title,o.total_kes,{kind:'merch',ref:o.order_id,payload:{product:p.id,title:p.title,seller:p.seller||''},after:()=>{order.status='paid';saveOrder(order);toast('Paid. Show your order at the merch table.')}});
+  pay('Merch · '+p.title,o.total_kes,{kind:'merch',ref:o.order_id,payload:{product:p.id,title:p.title,seller:p.seller||''},after:()=>{if(pm==='live'||pm==='sim'){order.status='paid';saveOrder(order);toast('Paid. Show your order at the merch table.')}else{toast('Demo order. Nothing was charged, so it is not marked paid.')}}});
  }catch(e){$('#shopmsg').textContent=friendly(e)}
 }
 /* ---- guest actions ---- */
@@ -1348,6 +1356,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='msel')milesto
  const myScore=a=>SHK.lsGet('tn_score_'+a);
  function line(id,text){const el=$(id);if(el)el.innerHTML='<p class="mute" style="margin:0">'+esc(text)+'</p>'}
 
+ const demoList=id=>(typeof simCount==='function'&&simCount('golden',id))?'+'+simCount('golden',id)+' DEMO':'';
  function paintGolden(){
   const g=st.golden,el=$('#tngolden');if(!el)return;
   if(!g){el.innerHTML='<p class="mute" style="margin:0">No golden request open. When the DJ opens one, the most-requested track gets the countdown and the whole room can push it.</p>';return}
@@ -1355,7 +1364,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='msel')milesto
   el.innerHTML='<div class="lbl" style="font:800 10px system-ui;letter-spacing:1.6px;color:var(--y)">🔥 GOLDEN REQUEST · COUNTDOWN ON THE WALL</div>'
    +'<h3 style="margin:4px 0 2px;font-size:18px">'+esc(g.title)+'</h3>'
    +'<p class="mute" style="margin:0">'+esc(g.artist||'')+(g.artist?' · ':'')+'<b style="color:var(--y)" id="tngcd">'+SHK.left(g.seconds_left)+'</b> left</p>'
-   +'<p class="mute" style="margin:6px 0 0">'+Number(g.boosts||0)+' boost'+(g.boosts==1?'':'s')+' · '+KES(g.raised_kes)+' raised. Every KSh 50 is one more push.</p>'
+   +'<p class="mute" style="margin:6px 0 0">'+Number(g.boosts||0)+' boost'+(g.boosts==1?'':'s')+' · '+KES(g.raised_kes)+' raised. Every KSh 50 is one more push.'+(demoList(g.id)?' <span class="chip" title="Demo pushes from this phone. No money moved.">'+demoList(g.id)+'</span>':'')+'</p>'
    +'<button class="pri wide" data-tn="gboost" style="margin-top:10px">Push it · KSh 50</button>';
  }
  function paintFreestyle(){
