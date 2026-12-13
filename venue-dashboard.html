@@ -112,13 +112,26 @@ async function loadMoney(){
   $('#moneyStatus').textContent=(parts?'Shares tonight: '+parts+'. ':'')+`Window starts ${new Date(d.since).toLocaleString()}.`;
  }catch(e){m.textContent='Could not load the money summary: '+e.message}
 }
+/* What lands here, shown as samples when the live list cannot load, so the box is never blank. */
+const ALERT_SAMPLES=[
+ ['callback_missing','A prompt was paid but the M-Pesa callback never arrived. Check it against the statement before you refund.'],
+ ['receipt_unmatched','A receipt is in the statement but not in the ledger. Match it by phone number.'],
+ ['refund_pending','A wall post was turned down. The patron is owed a refund.'],
+ ['payments_off','Payments are still off in the database. Everything runs as a demo.'],
+ ['sql_not_run','The money tables are missing. Run the SQL files in Supabase first.']];
+function alertSamples(msg){
+ const b=$('#alerts');if(!b)return;
+ b.innerHTML=(msg?'<p class="muted">'+esc(msg)+'</p>':'')+'<p class="muted">Sample list. Live alerts replace it when the database is connected.</p>'
+  +ALERT_SAMPLES.map(([k,d])=>`<div class="row"><div><b>${esc(k.replace(/_/g,' '))}</b><div class="muted">${esc(d)}</div><small>sample</small></div></div>`).join('');
+}
 async function loadAlerts(){
- const b=$('#alerts');if(!b||!accessToken)return;
+ const b=$('#alerts');if(!b)return;
+ if(!accessToken){alertSamples('Sign in to load the real alerts.');return}
  try{
   const list=await rpc('shk_alerts_list');
-  if(!Array.isArray(list)||!list.length){b.textContent='Nothing needs attention.';return}
+  if(!Array.isArray(list)||!list.length){b.innerHTML='<p class="muted">Nothing needs attention.</p>';return}
   b.innerHTML=list.map(a=>`<div class="row"><div><b>${esc(String(a.kind).replace(/_/g,' '))}</b><div class="muted">${esc(JSON.stringify(a.detail||{}).slice(0,180))}</div><small>${new Date(a.at).toLocaleString()}</small></div><button data-alert="${a.id}">Clear</button></div>`).join('');
- }catch(e){b.textContent='Could not load alerts: '+e.message}
+ }catch(e){alertSamples('Could not load alerts: '+e.message+'. This is the database connection, not the dashboard.')}
 }
 async function loadRefunds(){
  const b=$('#refunds');if(!b||!accessToken)return;

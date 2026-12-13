@@ -43,6 +43,7 @@ button.k{background:var(--k);border-color:var(--k);color:#18000b}
 .av img{width:100%;height:100%;object-fit:cover;border-radius:24px}
 .portrait{width:100%;max-height:420px;border-radius:16px;overflow:hidden;margin:0 0 12px;background:#000}
 .portrait img{display:block;width:100%;height:100%;max-height:420px;object-fit:cover;object-position:center 20%}
+.merchpic{margin:0 0 10px}.merchpic img{display:block;width:100%;border-radius:14px;border:1px solid var(--line);background:#000}
 .back{background:none;border:1px solid var(--line);color:var(--mute);font-size:12px;padding:7px 11px;border-radius:10px;margin:8px 0 0}
 @media(max-width:420px){.vgrid{grid-template-columns:1fr}}
 </style></head><body>
@@ -67,6 +68,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hue=s=>{let h=0;for(const c of String(s||'?'))h=(h*31+c.charCodeAt(0))%360;return h};
 const slug=n=>String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const ART_MEDIA_MAX=4;   /* four clips per profile: enough to show the work, short enough to hold the room */
+const MERCH_PIC={baldcult:'/artists/merch-trap.webp',mwao:'/artists/merch-trap.webp'};   /* shared merch shot, per artist */
 const KES=n=>'KSh '+Math.round(n||0).toLocaleString();
 async function rpc(name,args){
  const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/shk_'+name,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY},body:JSON.stringify(args||{})});
@@ -97,7 +100,7 @@ function paintMedia(){
   el.innerHTML='<p class="mute wide" style="margin:0;grid-column:1/-1">No uploads from this artist yet. They are on the roster and agreed to a profile; their media goes up when they send it.</p>';
   return;
  }
- el.innerHTML=list.map(m=>`<button class="vid" data-vid="${esc(m.id)}" data-title="${esc(m.title)}"><img loading="lazy" alt="${esc(m.title)}" src="https://i.ytimg.com/vi/${esc(m.id)}/hqdefault.jpg"><span>${esc(m.title)}</span></button>`).join('')
+ el.innerHTML=list.slice(0,ART_MEDIA_MAX).map(m=>`<button class="vid" data-vid="${esc(m.id)}" data-title="${esc(m.title)}"><img loading="lazy" alt="${esc(m.title)}" src="https://i.ytimg.com/vi/${esc(m.id)}/hqdefault.jpg"><span>${esc(m.title)}</span></button>`).join('')
   +(me.links&&me.links.YouTube?`<a class="wide" href="${esc(me.links.YouTube)}" target="_blank" rel="noopener" style="text-decoration:none"><button style="width:100%">Open the channel on YouTube</button></a>`:'');
  el.onclick=e=>{
   const b=e.target.closest('[data-vid]');if(!b)return;
@@ -109,8 +112,16 @@ function paintMedia(){
 async function loadShop(){
  try{
   const list=await rpc('store_list'),mine=(Array.isArray(list)?list:[]).filter(x=>String(x.seller||'').toLowerCase().includes(me.name.toLowerCase()));
-  $('#shop').innerHTML=mine.length?mine.map(p=>`<div class="row"><div class="mid"><b>${esc(p.title)}</b><small>${esc(p.category||'Merch')}</small></div><span class="price">${KES(p.price_kes)}</span></div>`).join('')+'<p class="priv">Buy from the Shop tab in the room, then collect at the door.</p>':'<p class="mute" style="margin:0">Nothing in the shop yet. It fills up as artists put work up.</p>';
- }catch(e){$('#shop').innerHTML='<p class="mute" style="margin:0">The shop could not load right now.</p>'}
+  $('#shop').innerHTML=merchBlock(mine);
+ }catch(e){$('#shop').innerHTML=merchBlock(((me&&me.merch)||[]).map(p=>({...p,category:p.note||'Merch'})))}
+}
+/* the merch shot sits under Merch & art: the picture first, then the piece and the price */
+function merchBlock(list){
+ const pic=MERCH_PIC[me&&me.slug]||'';
+ const rows=(list||[]).map(p=>`<div class="row"><div class="mid"><b>${esc(p.title)}</b><small>${esc(p.category||'Merch')}</small></div><span class="price">${KES(p.price_kes)}</span></div>`).join('');
+ const shot=pic?`<figure class="merchpic"><img src="${esc(pic)}" alt="${esc(me.name)} merch" loading="lazy" onerror="this.parentNode.style.display='none'"></figure>`:'';
+ if(!shot&&!rows)return '<p class="mute" style="margin:0">Nothing in the shop yet. It fills up as artists put work up.</p>';
+ return shot+rows+'<p class="priv">Buy from the Shop tab in the room, then collect at the door. 90% to the artist.</p>';
 }
 async function loadTracks(){
  try{

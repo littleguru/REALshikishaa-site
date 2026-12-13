@@ -78,6 +78,18 @@ button.sm{padding:7px 10px;font-size:12px;border-radius:9px}
   <div class="grid" id="liveList"><p class="mute" style="margin:0">Loading experiences…</p></div>
 </section>
 
+<section class="card" id="themesCard">
+  <div class="row" style="border:0;padding-top:0"><h2 style="margin:0">Culture themes</h2><span class="chip">What a night can feel like</span></div>
+  <p class="mute" style="margin:0 0 4px">Every experience starts from a culture theme. These are the themes the room knows.</p>
+  <div class="grid" id="themePublic" style="margin-top:10px"><p class="mute" style="margin:0">Loading themes…</p></div>
+</section>
+
+<section class="card" id="showsCard">
+  <div class="row" style="border:0;padding-top:0"><h2 style="margin:0">Shows</h2><span class="chip">Sample</span></div>
+  <p class="mute" style="margin:0 0 4px">This is where a night is listed as a show: the date, the room, the artists and the door. The first one is a sample, so you can see the shape before you add your own.</p>
+  <div id="showList"></div>
+</section>
+
 <section class="card" id="loginCard">
   <h2>Business sign-in</h2>
   <p class="mute" style="margin:0 0 6px">Creating and reading intelligence needs the venue account. The live list above is public.</p>
@@ -164,6 +176,30 @@ button.sm{padding:7px 10px;font-size:12px;border-radius:9px}
   const esc = SHK.esc, rpc = SHK.rpc;
   let THEMES = [], MINE = [], PICKED = '';
 
+  /* The culture themes live in the database. Until it is connected, the same list is built in
+     here, so the studio is never a blank page. Values match shk_experience_themes. */
+  const FALLBACK_THEMES = [
+    { theme: 'traphouse', label: 'Trap House Culture', blurb: 'The room Shikishaa was built in: drill, trap and dancehall, heavy low end, dark lights.', audience: '18–28 · Nairobi club crowd', energy: 92, palette: '#b026ff,#39ff14' },
+    { theme: 'gengetone', label: 'Gengetone Ground Zero', blurb: 'Fast, loud and local. New acts, new slang, the floor moving as one.', audience: '18–26 · campus and estate crowd', energy: 88, palette: '#ff2e93,#ffd400' },
+    { theme: 'drill', label: 'Drill & Dark', blurb: 'Slow menace, sparse beats, a room that listens before it moves.', audience: '18–27 · late-night crowd', energy: 74, palette: '#00e5ff,#1c2742' },
+    { theme: 'afrohouse', label: 'Afro House Sunrise', blurb: 'Long builds and vocal drops for a room that came to dance until morning.', audience: '23–35 · after-hours crowd', energy: 71, palette: '#39ff14,#00e5ff' },
+    { theme: 'bongo', label: 'Bongo Flava Room', blurb: 'Melody first. Tanzanian and Kenyan crossover, singalongs and dedications.', audience: '20–32 · mixed crowd', energy: 66, palette: '#ffd400,#ff2e93' },
+    { theme: 'rnb', label: 'Slow Jams & R&B', blurb: 'Low lights, full tables, dedications doing the work.', audience: '24–38 · date-night and tables', energy: 48, palette: '#b026ff,#ff2e93' },
+    { theme: 'diaspora', label: 'Diaspora Link-Up', blurb: 'The same night in two cities, streamed and tipped from abroad.', audience: 'All ages · diaspora rooms', energy: 61, palette: '#00e5ff,#b026ff' }
+  ];
+
+  /* Placeholder shows and experiences. They carry a SAMPLE chip and never touch the database. */
+  const SAMPLE_EXPS = [{
+    id: 'sample-exp', title: 'Gengetone Ground Zero · Vol. 1', theme: 'gengetone', theme_label: 'Gengetone Ground Zero',
+    venue: 'The Trap House', business: 'The Trap House', brief: 'New acts on the same floor as the roster. The crowd picks who comes back.',
+    people: 128, code: 'TRAP-1', palette: '#ff2e93,#ffd400', status: 'live', sample: true
+  }];
+  const SHOWS = [{
+    id: 'sample-show', name: 'The Trap House · Launch Night', day: 'Tue 15 Dec', time: '7PM until late',
+    venue: 'Alfakher, Nairobi', artists: ['Baldcult', 'MWAOO AHUH', 'Mlami Official'],
+    door: 'KSh 500 at the door', theme: 'Trap House Culture', sample: true
+  }];
+
   function status(el, msg, bad) {
     const n = $(el); if (!n) return;
     n.textContent = msg || '';
@@ -173,7 +209,8 @@ button.sm{padding:7px 10px;font-size:12px;border-radius:9px}
   /* ---------------- public: live experiences ---------------- */
   function expCard(e, authed) {
     const mine = MINE.some(m => m.id === e.id);
-    const st = e.status === 'live' ? '<span class="live">LIVE</span>' : '<span class="chip">' + esc(e.status || 'draft') + '</span>';
+    const st = e.sample ? '<span class="chip y">SAMPLE</span>'
+      : e.status === 'live' ? '<span class="live">LIVE</span>' : '<span class="chip">' + esc(e.status || 'draft') + '</span>';
     return '<article class="tcard" style="--edge:' + esc((e.palette || '#b026ff').split(',')[0]) + '">'
       + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">'
       + '<b>' + esc(e.title) + '</b>' + st + '</div>'
@@ -192,24 +229,46 @@ button.sm{padding:7px 10px;font-size:12px;border-radius:9px}
     try {
       const list = await rpc('shk_experiences_live');
       const arr = Array.isArray(list) ? list : [];
-      $('#liveList').innerHTML = arr.length
-        ? arr.map(e => expCard(e, true)).join('')
-        : '<p class="mute" style="margin:0">No experience is live yet. The first one is yours to create.</p>';
+      const show = arr.length ? arr : SAMPLE_EXPS;
+      $('#liveList').innerHTML = show.map(e => expCard(e, true)).join('')
+        + (arr.length ? '' : '<p class="mute" style="grid-column:1/-1;margin:0">The sample above shows the shape of a live experience. When you create your own, it replaces the sample.</p>');
     } catch (e) {
-      $('#liveList').innerHTML = '<p class="mute" style="margin:0">The live list could not load. Check the connection and refresh.</p>';
+      $('#liveList').innerHTML = SAMPLE_EXPS.map(x => expCard(x, false)).join('')
+        + '<p class="mute" style="grid-column:1/-1;margin:0">Sample only. The live list loads when the database is connected.</p>';
     }
+  }
+
+  function showCard(s) {
+    return '<article class="tcard" style="--edge:' + (s.sample ? '#ffd400' : '#39ff14') + '">'
+      + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>' + esc(s.name) + '</b>'
+      + (s.sample ? '<span class="chip y">SAMPLE</span>' : '') + '</div>'
+      + '<small>' + esc(s.day) + ' · ' + esc(s.time) + ' · ' + esc(s.venue) + '</small>'
+      + '<p style="margin:8px 0 6px;font-size:13px">' + esc(s.artists.join(' · ')) + '</p>'
+      + '<div><span class="chip g">' + esc(s.door) + '</span><span class="chip">' + esc(s.theme) + '</span></div></article>';
+  }
+  function paintShows() {
+    const el = $('#showList'); if (!el) return;
+    el.className = 'grid';
+    el.innerHTML = SHOWS.map(showCard).join('');
   }
 
   /* ---------------- themes ---------------- */
   async function loadThemes() {
     try {
       const list = await rpc('shk_experience_themes_list');
-      THEMES = Array.isArray(list) ? list : [];
-    } catch (e) { THEMES = []; }
+      THEMES = Array.isArray(list) && list.length ? list : FALLBACK_THEMES;
+    } catch (e) { THEMES = FALLBACK_THEMES; }
     if (!THEMES.length) {
-      $('#themes').innerHTML = '<p class="mute" style="margin:0">Themes are loading when the connection allows.</p>';
+      $('#themes').innerHTML = '<p class="mute" style="margin:0">No themes yet.</p>';
       return;
     }
+    /* the same list, public, so a visitor sees the culture themes without an account */
+    const pub = $('#themePublic');
+    if (pub) pub.innerHTML = THEMES.map(t =>
+      '<article class="tcard" style="--edge:' + esc((t.palette || '#b026ff').split(',')[0]) + '">'
+      + '<b>' + esc(t.label) + '</b><small>' + esc(t.audience || '') + '</small>'
+      + '<p style="margin:6px 0 0;font-size:12px;color:#c7d0e2">' + esc(t.blurb || '') + '</p>'
+      + '<div style="margin-top:8px"><span class="chip g">energy ' + Number(t.energy || 0) + '</span></div></article>').join('');
     $('#themes').innerHTML = THEMES.map(t =>
       '<article class="tcard' + (t.theme === PICKED ? ' on' : '') + '" data-theme="' + esc(t.theme) + '" style="--edge:' + esc((t.palette || '#b026ff').split(',')[0]) + ';cursor:pointer">'
       + '<b>' + esc(t.label) + '</b><small>' + esc(t.audience || '') + '</small>'
@@ -398,6 +457,7 @@ button.sm{padding:7px 10px;font-size:12px;border-radius:9px}
   (async () => {
     const t = SHK.lsGet('shk_exp_token');
     if (t) { SHK.token = t; showStudio(); }
+    paintShows();
     await Promise.all([loadThemes(), loadLive()]);
     loadNetwork();
   })();
