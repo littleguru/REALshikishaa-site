@@ -112,7 +112,7 @@ function paintMedia(){
 async function loadShop(){
  try{
   const list=await rpc('store_list'),mine=(Array.isArray(list)?list:[]).filter(x=>String(x.seller||'').toLowerCase().includes(me.name.toLowerCase()));
-  $('#shop').innerHTML=merchBlock(mine);
+  $('#shop').innerHTML=merchBlock(mine.length?mine:((me&&me.merch)||[]).map(p=>({...p,category:p.note||'Merch'})));
  }catch(e){$('#shop').innerHTML=merchBlock(((me&&me.merch)||[]).map(p=>({...p,category:p.note||'Merch'})))}
 }
 /* the merch shot sits under Merch & art: the picture first, then the piece and the price */
