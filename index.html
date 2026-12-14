@@ -344,8 +344,8 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <button data-a="shoutmode" data-v="wall">📺 On the wall<small>Paid · the room sees it</small></button>
 </div>
 <div id="wallopts" hidden>
-<label class="priv" for="msel" style="display:block;margin-top:8px">Wall package</label>
-<select id="msel"></select>
+<div id="mwrap" hidden><label class="priv" for="msel" style="display:block;margin-top:8px">Wall package</label>
+<select id="msel"></select></div>
 <p class="priv" id="mselhint" style="margin:6px 0 0">Wall posts are reviewed before they show. If the club turns one down, the money is refunded.</p>
 </div>
 <input id="st" type="number" inputmode="numeric" min="0" placeholder="Tip with it, KSh (optional)">
@@ -1001,12 +1001,18 @@ let MILESTONES=[];
 async function loadMilestones(){
  try{const d=await rpc('wall_milestones');MILESTONES=Array.isArray(d)?d:[]}catch(e){MILESTONES=[]}
  const el=$('#msel');if(!el)return;
- el.innerHTML='<option value="">No — booth only (free)</option>'+MILESTONES.map(m=>`<option value="${esc(m.milestone)}">${esc(m.label)} · ${KES(m.price)}</option>`).join('');
+ /* No free option here: the wall is always paid. If no package is open the list says so
+    and the send button refuses, so a wall post can never go out for nothing. */
+ el.innerHTML=MILESTONES.map(m=>`<option value="${esc(m.milestone)}">${esc(m.label)} · ${KES(m.price)}</option>`).join('');
+ if(MILESTONES[0])el.value=MILESTONES[0].milestone;
+ /* No packages on the server yet: hide the picker instead of showing a free filler line. */
+ const wr=$('#mwrap');if(wr)wr.hidden=!MILESTONES.length;
+ milestoneHint();
 }
 function milestoneHint(){
  const el=$('#mselhint'),sel=$('#msel');if(!el||!sel)return;
  const m=MILESTONES.find(x=>x.milestone===sel.value);
- el.textContent=m?`${m.label}: ${KES(m.price)} for ${m.seconds}s on the wall. Reviewed first; refunded if turned down.`:'Wall posts are reviewed before they show. If the club turns one down, the money is refunded.';
+ el.textContent=m?`${m.label}: ${KES(m.price)} for ${m.seconds}s on the wall. Reviewed first; refunded if turned down.`:(MILESTONES.length?'Wall posts are reviewed before they show. If the club turns one down, the money is refunded.':'Wall posts open soon. Send it to the booth for now.');
 }
 /* Rehearsal boosts: a demo payment lifts the tally on this phone only. Nothing is sent to the
    ledger and no earnings move, so a rehearsal can never be mistaken for real takings. */
@@ -1472,13 +1478,13 @@ document.addEventListener('click',async e=>{
    if(rude(msg+' '+$('#from').value)){toast(KIND);return}
    const from=$('#from').value.trim(),tip=Math.round(+$('#st').value)||0,to=$('#to').value;ls.set('tt_name',from);
    let ms=shoutMode==='wall'?(($('#msel')||{}).value||(MILESTONES[0]||{}).milestone||''):'';
-   if(ms&&!MILESTONES.length){toast('Wall packages are not open yet. Send it to the booth for now.');return}
+   if(shoutMode==='wall'&&!ms){toast('Wall packages are not open yet. Send it to the booth for now.');return}
    if(ms){
     const m=MILESTONES.find(x=>x.milestone===ms);
     try{
      const b=await rpc('wall_post_begin',{p_device:DEV,p_milestone:ms,p_body:{to,msg,from}});
      if(!b||!b.ok){toast('That wall option is not open yet.');return}
-     pay(b.label+' on the wall · '+KES(b.amount),b.amount,{kind:'wall',ref:b.post,wallLabel:b.label,payload:{to,msg,from,milestone:ms},after:()=>{$('#msg').value=$('#st').value='';if($('#msel'))$('#msel').value='';milestoneHint();toast('Wall post sent for review. It shows once the club approves it.')}});
+     pay(b.label+' on the wall · '+KES(b.amount),b.amount,{kind:'wall',ref:b.post,wallLabel:b.label,payload:{to,msg,from,milestone:ms},after:()=>{$('#msg').value=$('#st').value='';if($('#msel'))$('#msel').value=(MILESTONES[0]||{}).milestone||'';milestoneHint();toast('Wall post sent for review. It shows once the club approves it.')}});
     }catch(err){toast(friendly(err))}
     return;
    }
