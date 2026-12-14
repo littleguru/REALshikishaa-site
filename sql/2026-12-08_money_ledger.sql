@@ -28,7 +28,29 @@
 -- ============================================================================
 
 -- ---------------------------------------------------------------------------
--- 0. Prompt ledger additions
+-- 0. Preflight: the prompt table must exist before it can be altered.
+--    sql/2026-12-07_pay_and_merch.sql creates it. If that file was never applied to
+--    THIS project, statement 0.1 used to fail with
+--      ERROR: relation "public.shk_pay_intents" does not exist
+--    The create below is the same definition, so this file can now run on its own.
+--    Safe to run again: every statement is "if not exists" / "if exists".
+-- ---------------------------------------------------------------------------
+create table if not exists public.shk_pay_intents (
+  checkout_id  text primary key,
+  device_id    text not null default '',
+  kind         text not null default '',
+  ref          text not null default '',
+  amount_kes   int  not null default 0,
+  status       text not null default 'pending',
+  receipt      text,
+  payload      jsonb not null default '{}'::jsonb,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+create index if not exists shk_pay_intents_pending
+  on public.shk_pay_intents (created_at) where status = 'pending';
+
+-- 0.1 Prompt ledger additions
 -- ---------------------------------------------------------------------------
 alter table public.shk_pay_intents add column if not exists phone_hash text not null default '';
 alter table public.shk_pay_intents add column if not exists queried_at timestamptz;

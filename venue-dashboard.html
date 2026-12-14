@@ -64,7 +64,15 @@
 <p class="muted">Orders from the app shop and the wall QR code. Mark collected when the buyer picks up.</p>
 <div id="merchOrders" class="muted">Sign in to load orders.</div>
 <div class="status" id="merchStatus"></div></section>
-<section class="panel"><h2>Event operations</h2><div id="events" class="muted">No upcoming events.</div></section>
+<section class="panel"><h2>Event operations <small>start and end the night as the venue</small></h2>
+<div class="grid">
+<input id="evName" placeholder="Event name, e.g. Trap House Takeover" maxlength="60">
+<input id="evDJ" placeholder="DJ name" maxlength="40">
+<input id="evWhen" type="datetime-local" aria-label="When">
+</div>
+<button id="evCreate" class="primary">Create event</button>
+<div class="status" id="evStatus"></div>
+<div id="events" class="muted">No upcoming events.</div></section>
 <div class="grid">
 <section class="panel"><h2>Launch a venue challenge</h2><p class="muted">Create a cross-venue or themed participation challenge.</p><input id="challengeTitle" placeholder="Challenge title" maxlength="100"><textarea id="challengeDescription" rows="2" placeholder="What should patrons do?" maxlength="500"></textarea><div class="two"><select id="challengeVenue"><option value="trap-house">The Trap House</option><option value="bg10">BG10</option><option value="">All participating venues</option></select><select id="challengeType"><option value="cross_venue">Cross-venue</option><option value="participation">Participation</option><option value="creative_submission">Creative submission</option><option value="reaction">Reaction</option><option value="song_vote">Song vote</option></select></div><div class="two"><input id="challengeStart" type="datetime-local"><input id="challengeEnd" type="datetime-local"></div><button id="createChallenge" class="primary">Publish challenge</button><div class="status" id="challengeStatus"></div></section>
 <section class="panel"><h2>Management notes</h2><div class="row"><span>DJ console</span><a href="/index.html" style="color:var(--green)">Open DJ / audience app</a></div><div class="row"><span>Artist & community tools</span><a href="/community.html" style="color:var(--green)">Open community hub</a></div>
@@ -164,7 +172,7 @@ $('#finance').innerHTML=metric('Venue share',`KSh ${Number(d.finance.club_share_
 $('#engagement').innerHTML=metric('Votes',d.engagement.votes)+metric('Shout-outs',d.engagement.shouts)+metric('Celebrations',d.engagement.celebrations)+metric('Reactions',d.engagement.reactions)+metric('Polls',d.engagement.polls)+metric('Battles',d.engagement.battles)+metric('Pending requests',d.moderation.pending_requests)+metric('Pending shout-outs',d.moderation.pending_shouts);
 $('#activityChart').innerHTML=Array.from({length:12},(_,i)=>`<i style="height:${12+((d.engagement.requests+d.engagement.votes+i*7)%80)}%"></i>`).join('');
 $('#songs').innerHTML=d.top_songs.length?d.top_songs.map((s,i)=>`<div class="row"><span>${i+1}. ${esc(s.title)} <small>${esc(s.artist)}</small></span><b>${s.votes} votes · ${esc(s.status)}</b></div>`).join(''):'No requests recorded for this night.';
-$('#events').innerHTML=d.events.length?d.events.map(e=>`<div class="row"><div><b>${esc(e.name)}</b><div class="muted">${esc(e.venue)} · ${esc(e.dj)} · ${new Date(e.starts_at).toLocaleString()}</div></div><span>${esc(e.status)}</span></div>`).join(''):'No upcoming events.';$('#dashboardStatus').textContent='Dashboard refreshed.';await loadReviewQueue();
+$('#events').innerHTML=d.events.length?d.events.map(e=>`<div class="row"><div><b>${esc(e.name)}</b><div class="muted">${esc(e.venue)} · ${esc(e.dj)} · ${new Date(e.starts_at).toLocaleString()}</div></div><div style="display:flex;gap:8px;align-items:center"><span>${esc(e.status)}</span>${e.status==='upcoming'?`<button class="primary" data-evstart="${esc(e.id)}">Start now</button>`:''}${e.status==='live'?`<button class="danger" data-evend="1">End night</button>`:''}</div></div>`).join(''):'No upcoming events.';$('#dashboardStatus').textContent='Dashboard refreshed.';await loadReviewQueue();
 }catch(e){$('#dashboardStatus').textContent=e.message;if(/JWT|token|auth/i.test(e.message)){sessionStorage.removeItem('shk_pro_access');accessToken='';$('#dashboard').classList.add('hide');$('#login').classList.remove('hide')}}}
 async function loadReviewQueue(){try{const q=await rpc('shk_pro_review_queue');const sections=[];
 const renderItems=(title,items,kind)=>{sections.push(`<h3>${title} (${items.length})</h3>`+(items.length?items.map(x=>{const id=x.id;const body=kind==='artist'?`<b>${esc(x.name)}</b><div class="muted">${esc(x.genres?.join(', ')||'')} · ${esc(x.location)}</div><p>${esc(x.bio)}</p>`:kind==='product'?`<b>${esc(x.title)}</b><div class="muted">${esc(x.seller)} · ${esc(x.category)} · KSh ${x.price_kes}</div>`:kind==='question'?`<b>${esc(x.session)} · ${esc(x.sender)}</b><p>${esc(x.question)}</p>`:kind==='message'?`<b>${esc(x.artist)} · ${esc(x.sender)}</b><p>${esc(x.message)}</p>`:kind==='collab'?`<b>${esc(x.artist)} · ${esc(x.sender)}</b><p>${esc(x.idea)}</p>`:`<b>${esc(x.room)}</b><p>${esc(x.message)}</p><small>${esc(x.reason)}</small>`;const buttons=kind==='artist'?`<button data-review="artist" data-id="${id}" data-status="approved">Approve</button> <button class="danger" data-review="artist" data-id="${id}" data-status="rejected">Reject</button>`:kind==='product'?`<button data-review="product" data-id="${id}" data-status="active">Approve</button> <button class="danger" data-review="product" data-id="${id}" data-status="rejected">Reject</button>`:kind==='question'?`<button data-review="question" data-id="${id}" data-status="approved">Approve</button> <button data-review="question" data-id="${id}" data-status="hidden">Hide</button>`:kind==='message'?`<button data-review="message" data-id="${id}" data-status="read">Mark read</button> <button class="danger" data-review="message" data-id="${id}" data-status="hidden">Hide</button>`:kind==='collab'?`<button data-review="collab" data-id="${id}" data-status="considering">Consider</button> <button data-review="collab" data-id="${id}" data-status="accepted">Accept</button> <button class="danger" data-review="collab" data-id="${id}" data-status="declined">Decline</button>`:`<button class="danger" data-review="jaba" data-id="${x.message_id}" data-status="hidden">Hide reported message</button>`;return `<div class="row"><div style="flex:1;min-width:0">${body}</div><div>${buttons}</div></div>`}).join(''):'<p class="muted">Nothing waiting.</p>'))};
@@ -175,6 +183,31 @@ $('#reviewQueue').addEventListener('click',async e=>{const b=e.target.closest('[
 $('#createQna').onclick=async()=>{try{const title=$('#qnaTitle').value.trim();if(!title)throw new Error('Enter a Q&A title.');await rpc('shk_qna_create',{p_title:title,p_artist:$('#qnaArtist').value||null});$('#qnaTitle').value='';$('#qnaCreateStatus').textContent='Q&A session opened.'}catch(e){$('#qnaCreateStatus').textContent=e.message}};
 $('#submitProduct').onclick=async()=>{try{const id=await rpc('shk_store_product_submit',{p_seller:$('#productSeller').value,p_title:$('#productTitle').value,p_description:$('#productDescription').value,p_category:$('#productCategory').value,p_price:Number($('#productPrice').value),p_image:null,p_fulfilment:$('#productFulfilment').value});$('#productStatus').textContent='Submitted for review. Reference: '+id}catch(e){$('#productStatus').textContent=e.message}};
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#loginStatus').textContent='Signing in…';try{const d=await authLogin($('#email').value,$('#password').value);accessToken=d.access_token;sessionStorage.setItem('shk_pro_access',accessToken);await loadDashboard()}catch(err){$('#loginStatus').textContent=err.message}});
+/* Event operations. The database decides who may start a night; the real error is shown. */
+$('#events').addEventListener('click',async e=>{
+ const s=e.target.closest('[data-evstart]'),x=e.target.closest('[data-evend]');
+ if(!s&&!x)return;
+ const box=$('#evStatus');
+ if(s){
+  if(!confirm('Start this event now? The queue and the scores reset and guests are let in.'))return;
+  box.textContent='Starting…';
+  try{await rpc('shk_event_start',{p_event:s.dataset.evstart});box.textContent='Event is live.';await loadDashboard()}
+  catch(err){box.textContent='Could not start: '+err.message}
+ }else{
+  if(!confirm('End the night and close it to guests?'))return;
+  box.textContent='Ending…';
+  try{await rpc('shk_event_end');box.textContent='Event ended.';await loadDashboard()}
+  catch(err){box.textContent='Could not end: '+err.message}
+ }
+});
+$('#evCreate').onclick=async()=>{
+ const box=$('#evStatus'),name=$('#evName').value.trim(),when=$('#evWhen').value;
+ if(!name){box.textContent='Give the event a name.';return}
+ try{
+  await rpc('shk_event_create',{p_name:name,p_venue:$('#venueTitle').textContent,p_area:'',p_dj:$('#evDJ').value.trim()||'DJ',p_starts:when?new Date(when).toISOString():new Date().toISOString()});
+  box.textContent='Event created.';$('#evName').value=$('#evDJ').value='';await loadDashboard()
+ }catch(err){box.textContent='Could not create: '+err.message}
+};
 $('#merchOrders').addEventListener('click',async e=>{
  const b=e.target.closest('[data-collect]');if(!b)return;
  try{await rpc('shk_merch_order_fulfil',{p_order:b.dataset.collect,p_status:'collected'});$('#merchStatus').textContent='Marked collected.';loadMerch()}

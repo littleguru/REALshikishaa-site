@@ -33,7 +33,7 @@ Extensionless routes work on Cloudflare (static asset hosting serves `wall.html`
 - **Artist profiles** for the artists on The Trap House roster who agreed to one. The current roster is Baldcult (Dann 56), MWAOO AHUH and Mlami Official, each with the uploads from their own channel: playable on the profile, thumbnails straight from the video
 - **Wall milestones** priced by the club: a shout-out, a birthday or graduation spotlight, an anniversary, or a proposal / big moment with a photo, DJ announcement and a dedicated song
 - **Who's here**: switch the patron radar on and tell the room your vibe and where you are (90 minutes, opt-in)
-- **BPM** beside Deezer results: every track is looked up for its tempo. Deezer publishes no tempo for many tracks, so the DJ taps the beat four times in the booth and it is saved
+- **BPM** beside Deezer results: every track is looked up for its tempo. Deezer sends a tempo for many tracks. When it sends 0, the app measures the 30-second preview once in the browser and keeps the answer, so the DJ does not tap the beat. The booth tap stays as the last resort, and a tapped tempo is kept too.
 - Installable as a home-screen app (PWA), works on weak signal and syncs when back online
 
 **For the DJ (PIN-protected booth screen)**

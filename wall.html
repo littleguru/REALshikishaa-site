@@ -138,8 +138,8 @@ body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;
 </style></head><body>
 <header><div class="logo"><img src="/brand/shikishaa-wordmark.svg" alt="Shikishaa" style="height:6.2vmin;width:auto;display:block"></div><div class="ven"><b id="wv">THE TRAP HOUSE</b><small id="wa"></small></div><span class="live" id="wl">LIVE</span><div class="clock"><b id="wc"></b><span id="wd"></span></div></header>
 <div id="grid"><section class="p g" id="wnp"></section><section class="p" id="wlb"></section><section class="p" id="wsh"></section><section class="p" id="wst"></section><section class="p k" id="wex"></section><section class="p pp" id="wmc"></section></div>
-<footer><div class="sp" id="sp"></div><div class="tag">GOOD MUSIC<span>•</span>GOOD PEOPLE<span>•</span>GOOD VIBES</div><div id="door"></div><span class="mp">M-PESA</span></footer>
-<div id="tr" aria-hidden="true"></div><div id="merch"></div><div id="tk"></div><div id="brand"></div><div id="fx"></div><div id="hint">Double-click for full screen</div>
+<footer><div class="sp" id="sp"></div><div class="tag">GOOD MUSIC<span>•</span>GOOD PEOPLE<span>•</span>GOOD VIBES</div></footer>
+<div id="tr" aria-hidden="true"></div><div id="tk"></div><div id="brand"></div><div id="fx"></div><div id="hint">Double-click for full screen</div>
 <script>
 /* qrcode-generator 1.4.4 (c) 2009 Kazuhiko Arase, MIT licence. Bundled so the door QR works with no third-party request. */
 //---------------------------------------------------------------------
@@ -2505,6 +2505,7 @@ function renderPanels(){
 }
 function renderDoor(){
  const d=D&&D.door,el=$('#door');
+ if(!el)return;   /* the door QR now comes back in the poster rotation, not in the corner */
  if(d&&d.token){const url=location.origin+'/?in='+d.token;
   if(doorTok!==url){doorTok=url;const q=qrcode(0,'M');q.addData(url);q.make();el.innerHTML=`<div class="door">${q.createSvgTag(4,0)}<div><b>SCAN TO JOIN</b><small>${esc(d.token)}</small></div></div>`}
  }else{
@@ -2627,7 +2628,7 @@ document.querySelectorAll('.p').forEach(el=>{
  if(!('MutationObserver' in window))return;
  new MutationObserver(()=>{el.classList.remove('in');void el.offsetWidth;el.classList.add('in')}).observe(el,{childList:true})
 });
-/* while artists are on stage, the room can buy their work from the wall */
+/* the wall keeps two QR codes off the screen and brings the door code back on a timer */
 function paintMerch(){
  const el=$('#merch');if(!el)return;
  const acts=((D&&D.stage)||[]).filter(a=>a&&a.n>0);
@@ -2646,12 +2647,17 @@ function paintMerch(){
 $('#sp').innerHTML=`${esc(SPONSOR.line)} <b>${esc(SPONSOR.name)}</b>`;
 addEventListener('dblclick',()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()});
 setTimeout(()=>{$('#hint').style.opacity=0},8000);
-/* On a live night the wall still breaks for the QR and the poster, but rarely: one short
-   poster every eight minutes, so the room keeps the leaderboard and the room keeps the code. */
+/* On a live night the wall still breaks for the poster, but rarely: one short poster every
+   eight minutes. The door QR has its own turn, every four minutes for twelve seconds. No QR
+   sits on the screen the rest of the night. */
 setInterval(()=>{
  if(brandOnly()||document.hidden)return;
  takeover('<div style="display:grid;place-items:center;width:100%">'+(Date.now()%2?posterJoin():posterShow())+'</div>',14000);
 },8*60*1000);
+setInterval(()=>{
+ if(brandOnly()||document.hidden)return;
+ takeover('<div class="poster"><div class="kick">Scan to request a song</div><h2>GET IN <em>THE ROOM</em></h2>'+posterQr()+'<div class="where">Free to join</div></div>',12000);
+},4*60*1000);
 setInterval(refresh,3000);setInterval(tickClock,1000);setInterval(()=>{if(D&&!first&&brandOnly()!==$('#brand').classList.contains('on'))apply(!brandOnly())},1500);
 tickClock();refresh();
 </script>

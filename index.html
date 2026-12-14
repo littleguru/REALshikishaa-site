@@ -345,7 +345,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 </div>
 <div id="wallopts" hidden>
 <label class="priv" for="msel" style="display:block;margin-top:8px">Wall package</label>
-<select id="msel"><option value="">No — booth only (free)</option></select>
+<select id="msel"></select>
 <p class="priv" id="mselhint" style="margin:6px 0 0">Wall posts are reviewed before they show. If the club turns one down, the money is refunded.</p>
 </div>
 <input id="st" type="number" inputmode="numeric" min="0" placeholder="Tip with it, KSh (optional)">
@@ -355,12 +355,14 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <textarea id="amsg" rows="3" maxlength="200" placeholder="Message an artist in this room"></textarea>
 <button class="wide" data-a="artmsg">Send artist message</button>
 <div id="amsgl"></div></section>
-<section class="card"><h2>Jaba conversations <small>Themed live rooms</small></h2>
+<section class="card g" id="t-jaba"><h2>Jaba conversations <small>One room · every theme</small></h2>
+<p class="priv">One Jaba for the whole app. Pick a theme below. Everyone sees the same conversation.</p>
+<div class="chips" id="jabachips"></div>
 <div id="jabal"></div>
 <input id="jaba-in" placeholder="Say something in this Jaba room" maxlength="140">
 <button class="pri wide" data-a="jabasend">Send</button>
 <p class="priv">Report abuse from Me. AI may flag likely abuse for a human moderator. It never transfers money or publishes for you.</p>
-<a class="wide" href="/artist.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:12px">Discover artists ↗</a>
+<a class="wide" href="/roster.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:12px">Discover artists ↗</a>
 <a class="wide" href="/community.html" style="display:block;text-align:center;text-decoration:none;color:var(--mute);font-weight:700;padding:10px;border:1px solid var(--line);border-radius:12px;margin-top:8px">Q&amp;As · Store · Challenges · Tell us about your art ↗</a>
 </section>
 </div>
@@ -373,6 +375,28 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 </section>
 <section class="card"><h2>Your orders</h2><div id="myorders"><p class="mute">No orders yet tonight.</p></div>
 <a class="wide" href="/community#store" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:10px">See every artist &amp; the full store ↗</a></section>
+</div>
+<div class="tab" id="p-create" hidden>
+<section class="card g"><h2>Create an experience <small>Promoters · artists · DJs · patrons</small></h2>
+<p class="priv">Any of us can build a night. Pick who you are, pick the culture you build for, and name it. Your experiences are saved here on this phone.</p>
+<input id="xp-n" placeholder="Name, e.g. Nganya Nights · Green Trap Friday" maxlength="60">
+<p class="priv" style="margin:10px 0 4px">I am a</p>
+<div class="opt2" id="xp-k">
+<button class="on" data-a="xpk" data-v="promoter">Promoter<small>I bring the crowd</small></button>
+<button data-a="xpk" data-v="artist">Artist<small>I bring the work</small></button>
+<button data-a="xpk" data-v="dj">DJ<small>I bring the sound</small></button>
+<button data-a="xpk" data-v="patron">Creative patron<small>I bring the idea</small></button>
+</div>
+<p class="priv" style="margin:10px 0 4px">Culture or scene</p>
+<div class="chips" id="xp-c"></div>
+<input id="xp-v" placeholder="Venue or area, e.g. Alfakher, Nairobi" maxlength="60">
+<input id="xp-d" type="datetime-local" aria-label="When">
+<textarea id="xp-about" rows="3" maxlength="240" placeholder="What happens there? (240 characters)"></textarea>
+<button class="pri wide" data-a="xpcreate">Create experience</button>
+<p class="priv" id="xpmsg" style="margin:8px 0 0"></p>
+<div id="xplist" style="margin-top:6px"></div>
+</section>
+<a class="wide" href="/roster.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px">Discover artists ↗</a>
 </div>
 <div class="tab" id="p-me" hidden>
 <section class="card"><h2>You</h2>
@@ -408,7 +432,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <button data-tab="pulse"><svg viewBox="0 0 24 24"><path d="M4 14h3v6H4zM10.5 8h3v12h-3zM17 4h3v16h-3z"/></svg>Pulse</button>
 <button data-tab="connect"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M4 19c.8-3 3-5 6-5s5.2 2 6 5M14 19c.3-1.4 1.2-2.6 2.4-3.4"/></svg>Connect</button>
 <button data-tab="talk"><svg viewBox="0 0 24 24"><path d="M4 6h16v10H8l-4 4V6z"/></svg>Chat</button>
-<button data-tab="shop"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1.4 12H5.4L4 8z"/><path d="M9 8a3 3 0 016 0"/></svg>Shop</button><button data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 19c1.2-3.2 3.4-5 7-5s5.8 1.8 7 5"/></svg>Me</button>
+<button data-tab="shop"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1.4 12H5.4L4 8z"/><path d="M9 8a3 3 0 016 0"/></svg>Shop</button><button data-tab="create"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Create</button><button data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 19c1.2-3.2 3.4-5 7-5s5.8 1.8 7 5"/></svg>Me</button>
 </nav>
 </div>
 
@@ -494,6 +518,8 @@ const SUPABASE_URL='https://eygqsukulturxmbjhaxq.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_B6kaVm52eA4F7p8Nsu-tmw_K9cXrZVP';
 const SANDBOX=false;   /* real build: never runs in sandbox mode */
 const WHO=['DJ','Baldcult','MWAOO AHUH','Mlami Official'],ART=WHO.slice(1);
+/* the roster file uses its own slugs; the stage cards must open the same person */
+const PROF_SLUG={'Baldcult':'baldcult','MWAOO AHUH':'mwao','Mlami Official':'mlami-official'};
 const slug=n=>String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const $=s=>document.querySelector(s);
 const KIND='Keep it friendly, please. Try different words.';
@@ -692,19 +718,90 @@ async function hangToggle(){
   toast('You are on the radar. Karibu!');hangLoad()}
  paintHang();
 }
+/* ---- one Jaba: the same themed conversation for the whole app ----
+   The rooms come from the database (shk_jaba_rooms_list). If the database cannot
+   answer, the themes themselves stand in, so the tab is never empty. */
+let JABA_ROOMS=null,JABA_CUR=ls.get('tt_jabaroom')||'';
+async function jabaLoad(){
+ try{const r=await rpc('jaba_rooms_list');
+  JABA_ROOMS=(Array.isArray(r)?r:[]).map(x=>({id:String(x.id),title:x.title||x.id,description:x.description||'',messages:(x.messages||[]).map(m=>({from:m.name||'Guest',msg:m.message||'',t:new Date(m.created_at||0).getTime()}))}))
+ }catch(e){JABA_ROOMS=null}
+ paintTalk();
+}
+function jabaRooms(){
+ /* Every theme is always there. A theme the database already has keeps the database id
+    and its messages; the rest stand in with their own description. */
+ const db=JABA_ROOMS||[],nm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+ const out=THEMES.map(t=>{
+  const hit=db.find(r=>nm(r.title)===nm(t.n)||nm(r.id)===nm(t.id)||nm(r.id).indexOf(nm(t.id))===0);
+  return{id:hit?hit.id:t.id,title:t.n,description:hit&&hit.description?hit.description:t.c,messages:hit?(hit.messages||[]):[]};
+ });
+ db.forEach(r=>{if(!out.some(o=>nm(o.title)===nm(r.title)))out.push(r)});
+ return out;
+}
+function jabaCur(){
+ const rooms=jabaRooms();
+ if(!JABA_CUR||!rooms.some(r=>r.id===JABA_CUR))JABA_CUR=(rooms[0]||{}).id||'';
+ return rooms.find(r=>r.id===JABA_CUR)||rooms[0]||{id:'',title:'',description:'',messages:[]};
+}
 function paintTalk(){
- const n=ledger();const rooms=[{id:'roots',n:'Roots × Future'},{id:'freq',n:'East African Frequencies'},{id:'afro',n:'Afro Futuristic Nights'}];
- const cur=n.jabaRoom||'roots';
- $('#jabal').innerHTML=rooms.map(r=>`<button class="sm${r.id===cur?' pri':''}" data-a="jaba" data-id="${r.id}">${esc(r.n)}</button>`).join('')+(n.jaba[cur]||[]).slice(-12).map(m=>`<div class="mom">${avatar(m.from)}<div><p><b>${esc(m.from)}</b></p><small>${esc(m.msg)}</small></div></div>`).join('');
+ const n=ledger(),rooms=jabaRooms(),cur=jabaCur();
+ const chips=$('#jabachips');
+ if(chips)chips.innerHTML=rooms.map(r=>`<button class="theme${r.id===cur.id?' pri':''}" data-a="jaba" data-id="${esc(r.id)}">${esc(r.title)}</button>`).join('');
+ const mine=(n.jaba[cur.id]||[]).map(m=>({from:m.from,msg:m.msg,t:m.t}));
+ const msgs=(cur.messages||[]).concat(mine).sort((a,b)=>(a.t||0)-(b.t||0)).slice(-30);
+ $('#jabal').innerHTML=(cur.description?`<p class="priv" style="margin:0 0 8px">${esc(cur.description)}</p>`:'')
+  +(msgs.length?msgs.map(m=>`<div class="mom">${avatar(m.from)}<div><p><b>${esc(m.from)}</b></p><small>${esc(m.msg)}</small></div></div>`).join(''):'<p class="mute">Nothing in this theme yet. Be the first to say something.</p>');
  $('#amsgl').innerHTML=n.msgs.slice(0,8).map(m=>`<div class="kv"><span>${esc(m.msg)}</span><b>${esc(m.to)}</b></div>`).join('');
 }
 function artistMsg(){
  if(!consent().art){toast('Opt in to artist messages in Me → Privacy.');tab('me');return}
  const msg=$('#amsg').value.trim();if(!msg){toast('Type a message.');return}if(rude(msg)){toast(KIND);return}
  const n=ledger();n.msgs.unshift({t:Date.now(),msg,to:ven.d||'Artist',from:ls.get('tt_name')||'Patron'});saveNet(n);$('#amsg').value='';paintTalk();toast('Sent to the artist inbox. Not published.')}
-function jabaSend(){
+async function jabaSend(){
  const msg=$('#jaba-in').value.trim();if(!msg)return;if(rude(msg)){toast(KIND);return}
- const n=ledger();const room=n.jabaRoom||'roots';n.jaba[room]=n.jaba[room]||[];n.jaba[room].push({t:Date.now(),from:ls.get('tt_name')||'Guest',msg});saveNet(n);$('#jaba-in').value='';paintTalk()}
+ const room=jabaCur().id,name=ls.get('tt_name')||'Guest';
+ const n=ledger();n.jaba[room]=n.jaba[room]||[];n.jaba[room].push({t:Date.now(),from:name,msg});saveNet(n);$('#jaba-in').value='';paintTalk();
+ try{await rpc('jaba_send',{p_room:room,p_device:DEV,p_name:name,p_message:msg});toast('Sent to the Jaba room.');jabaLoad()}
+ catch(e){toast('Saved on this phone. The Jaba room is offline right now.')}
+}
+/* ---- create an experience: promoters, artists, DJs and creative patrons ---- */
+const CULTURES=[
+ {id:'green-trap',n:'Green Trap',c:'The Trap House movement: green light, trap and new Nairobi.'},
+ {id:'nganya',n:'Nganya culture',c:'Matatu sound, chrome, graffiti and the conductor’s call.'},
+ {id:'maasai',n:'Maasai culture',c:'Beadwork, shuka colour and the adumu jump on a club floor.'},
+ {id:'nduthi',n:'Nduthi / Senke',c:'Boda riders, street lights and the ride-out after-party.'},
+ {id:'gengetone',n:'Gengetone',c:'Estate slang, fast bars and a room that answers every line.'},
+ {id:'benga',n:'Benga',c:'Lake-side guitars and a dance floor that knows the steps.'},
+ {id:'mugithi',n:'Mugithi',c:'Central Kenya guitar and the Embu night out.'},
+ {id:'kapuka',n:'Kapuka',c:'2000s Nairobi pop and the songs everyone still knows.'},
+ {id:'taarab',n:'Taarab',c:'Coast strings and Swahili poetry, slow and heavy.'},
+ {id:'bongo',n:'Bongo Flava',c:'Dar es Salaam melody, one of the biggest sounds in the region.'},
+ {id:'amapiano',n:'Amapiano',c:'Log drums from South Africa, now a Nairobi staple.'},
+ {id:'afrobeats',n:'Afrobeats',c:'Lagos to Nairobi and the diaspora in between.'},
+ {id:'drill',n:'Drill',c:'Cold beats, young voices, the new street sound.'},
+ {id:'gospel',n:'Gospel',c:'Sunday sound in a Saturday room.'},
+ {id:'mbalax',n:'Mbalax / Congolese',c:'Sabar drums and Lingala guitars for the grown crowd.'},
+ {id:'coastal',n:'Coastal Swahili',c:'Chakacha, bongo and beach nights from Mombasa to Malindi.'}];
+let xpKind='promoter',xpCul=new Set();
+const getXp=()=>{try{const a=JSON.parse(ls.get('tt_exps')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+function paintXp(){
+ const box=$('#xp-c');if(!box)return;
+ box.innerHTML=CULTURES.map(c=>`<button class="theme${xpCul.has(c.id)?' on':''}" data-a="xpc" data-id="${c.id}" title="${esc(c.c)}">${esc(c.n)}</button>`).join('');
+ const list=getXp();
+ $('#xplist').innerHTML=list.length?list.map(x=>`<div class="row"><div class="mid"><b>${esc(x.name)}</b><small>${esc((CULTURES.find(c=>c.id===x.cultures[0])||{}).n||'Culture')}${x.venue?' · '+esc(x.venue):''}${x.when?' · '+esc(fmtWhen(x.when)):''}</small></div><span class="chip">${esc(x.kind)}</span></div>`).join(''):'<p class="mute" style="margin:8px 0 0">Nothing yet. Your first experience shows here.</p>';
+}
+function xpCreate(){
+ const name=$('#xp-n').value.trim(),where=$('#xp-v').value.trim(),when=$('#xp-d').value,about=$('#xp-about').value.trim();
+ if(!name){toast('Give your experience a name.');return}
+ if(!xpCul.size){toast('Pick at least one culture.');return}
+ const list=getXp();list.unshift({id:'xp'+Date.now().toString(36),name,kind:xpKind,cultures:[...xpCul],venue:where,when:when?new Date(when).toISOString():'',about,t:Date.now()});
+ ls.set('tt_exps',JSON.stringify(list.slice(0,40)));
+ $('#xp-n').value=$('#xp-v').value=$('#xp-about').value='';$('#xp-d').value='';xpCul.clear();
+ if($('#xpmsg'))$('#xpmsg').textContent='Saved on this phone. It shows in your list below and in the roster call. The database takes experiences when the experiences table is live.';
+ paintXp();toast('Experience created.');
+ rpc('experience_create',{p_title:name,p_kind:xpKind,p_theme:[...xpCul][0]||'green-trap',p_venue:where,p_starts:when?new Date(when).toISOString():null,p_about:about}).catch(()=>{});
+}
 function togglePreview(){
  previewOn=!previewOn;setHead();
  toast(previewOn?'Audio preview is simulated with a delay. Video stays DJ-authorised and aimed at the booth.':'Preview off.')}
@@ -783,7 +880,7 @@ function render(){
  const L=ranked();
  $('#np').innerHTML=`<div class="np" style="display:contents">${npHtml(now)}</div>`;
  $('#pulse').textContent=(pulse||0).toLocaleString();
- $('#qlist').innerHTML=L.length?L.map((r,i)=>`<div class="row${fresh(r.id)}"><div class="rk">${i+1}</div>${coverImg(r.cover,r.title)}<div class="mid"><b>${esc(r.title)}</b><small>${esc(r.artist)}</small>${r.ded?`<small class="ded">💌 ${esc(r.ded)}</small>`:''}</div>${bpmChip(r)}<button class="vote sm${voted.has(r.id)?' on':''}" data-a="vote" data-id="${esc(r.id)}" aria-label="Upvote this song">▲ ${r.v||0}</button>${(()=>{const n=simCount('boost',r.id);return n?`<span class="chip" title="Demo votes from this phone. No money moved.">+${n} DEMO</span>`:''})()}<button class="pri sm" data-a="boost" data-id="${esc(r.id)}" aria-label="Boost this song for KSh 50 a vote">Boost</button></div>`).join(''):'<p class="mute">No requests yet. Be the first. Weka wimbo!</p>';
+ $('#qlist').innerHTML=L.length?L.map((r,i)=>`<div class="row${fresh(r.id)}"><div class="rk">${i+1}</div>${coverImg(r.cover,r.title)}<div class="mid"><b>${esc(r.title)}</b><small>${esc(r.artist)}</small>${r.ded?`<small class="ded">💌 ${esc(r.ded)}</small>`:''}</div>${bpmChip(r)}<button class="vote sm${voted.has(r.id)?' on':''}" data-a="vote" data-id="${esc(r.id)}" aria-label="Upvote this song">▲ ${r.v||0}</button><button class="pri sm" data-a="boost" data-id="${esc(r.id)}" aria-label="Boost this song for KSh 50 a vote">Boost</button></div>`).join(''):'<p class="mute">No requests yet. Be the first. Weka wimbo!</p>';
  const sn=i=>(stage['a'+i]||{}).n||0,ord=ART.map((_,i)=>i).sort((x,y)=>sn(y)-sn(x)),mxs=Math.max(1,sn(ord[0]));
    $('#stg').innerHTML=ord.map((i,r)=>{const n=sn(i),f=voted.has('S'+i);return `<div class="ac${r===0&&n>0?' lead':''}" data-a="prof" data-i="${i}" role="link" tabindex="0" aria-label="Open the ${esc(ART[i])} profile">${avatar(ART[i],'')}<b>${esc(ART[i])}</b><small>${n} vote${n==1?'':'s'}${r===0&&n>0?' · 🔥 leading':''}</small><div class="bt"><button class="vote sm${f?' on':''}" data-a="svote" data-i="${i}">${f?'✓':'VOTE'}</button><button class="pri sm" data-a="stage" data-i="${i}" aria-label="Boost this artist for KSh 50 a vote">Boost</button><button class="sm k" data-a="atip" data-i="${i}" aria-label="Tip this artist with M-Pesa">❤</button></div>
 <div class="bt" style="margin-top:6px"><button class="sm" data-a="prof" data-i="${i}" style="flex:1">Profile →</button></div></div>`}).join('');
@@ -828,10 +925,10 @@ function show(t){if(t==='dj'){const f=$('#wallf');if(!f.getAttribute('src'))f.se
 $('#patron').hidden=t==='dj';$('#t-dj').hidden=t!=='dj';document.body.classList.toggle('dj',t==='dj');scrollTo({top:0})}
 function tab(n){
  n=({stage:'connect',cel:'pulse',tip:'talk'}[n]||n);
- if(!['songs','pulse','connect','talk','shop','me'].includes(n))n='songs';
- ['songs','pulse','connect','talk','shop','me'].forEach(x=>{const el=$('#p-'+x);if(el)el.hidden=x!==n});
+ if(!['songs','pulse','connect','talk','shop','create','me'].includes(n))n='songs';
+ ['songs','pulse','connect','talk','shop','create','me'].forEach(x=>{const el=$('#p-'+x);if(el)el.hidden=x!==n});
  document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));
- ls.set('tt_tab',n);if(n==='me')openMe();if(n==='connect')paintConnect();if(n==='talk')paintTalk();if(n==='shop')paintShop();if(n==='pulse')paintHang();scrollTo({top:0})}
+ ls.set('tt_tab',n);if(n==='me')openMe();if(n==='connect')paintConnect();if(n==='talk'){paintTalk();jabaLoad()}if(n==='shop')paintShop();if(n==='create')paintXp();if(n==='pulse')paintHang();scrollTo({top:0})}
 async function poll(){
  clearTimeout(pt);
  if(!dj&&!venueId)venueId='trap-house';
@@ -1043,9 +1140,67 @@ async function vote(id){
  voted.add(id);saveVoted();if(reqs[id])reqs[id].v=(reqs[id].v||0)+1;render();
  try{await rpcQ('vote_request',{p_device:DEV,p_id:id})}catch(e){voted.delete(id);saveVoted();toast(friendly(e))}
 }
+/* ---- BPM without tapping the beat ----
+   Deezer sends a tempo for many tracks (track.bpm). Where it is 0 or missing, we measure
+   the 30-second preview once in the browser and keep the answer on this phone. The DJ
+   taps the beat only if both fail, and that tap is kept too. */
+const BPM_CACHE=(()=>{try{const o=JSON.parse(ls.get('tt_bpm')||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}})();
+const bpmKey=(t,a)=>String(t||'').trim().toLowerCase()+'|'+String(a||'').trim().toLowerCase();
+function bpmGet(t,a){const v=BPM_CACHE[bpmKey(t,a)];return v>0?v:null}
+function bpmPut(t,a,v){if(!(v>0))return;BPM_CACHE[bpmKey(t,a)]=Math.round(v*10)/10;try{ls.set('tt_bpm',JSON.stringify(BPM_CACHE))}catch(e){}}
+/* Onset envelope + autocorrelation: good enough to read the tempo of a club track. */
+function tempoOf(buf){
+ try{
+  const ch=buf.getChannelData(0),sr=buf.sampleRate,hop=Math.max(1,Math.round(sr*0.01)),n=Math.floor(ch.length/hop);
+  if(n<200)return null;
+  const e=new Float32Array(n);
+  for(let i=0;i<n;i++){let s=0,b=i*hop;for(let j=0;j<hop;j+=4){const v=ch[b+j]||0;s+=v*v}e[i]=s}
+  for(let i=1;i<n;i++)e[i]=e[i]*0.5+e[i-1]*0.5;
+  const o=new Float32Array(n);for(let i=1;i<n;i++)o[i]=Math.max(0,e[i]-e[i-1]);
+  const a=Math.floor(n*0.1),len=Math.min(n-a-101,600);if(len<100)return null;
+  let best=0,bestLag=0;
+  for(let lag=30;lag<=100;lag++){
+   let s=0,s1=0,s2=0;
+   for(let i=0;i<len;i++){const x=o[a+i],y=o[a+i+lag]||0;s+=x*y;s1+=x*x;s2+=y*y}
+   const c=s/Math.sqrt((s1*s2)||1);if(c>best){best=c;bestLag=lag}
+  }
+  if(!bestLag||best<0.10)return null;
+  let bpm=60/(bestLag*0.01);
+  while(bpm<70)bpm*=2;while(bpm>180)bpm/=2;
+  return Math.round(bpm*10)/10;
+ }catch(e){return null}
+}
+let AUDIO=null;
+async function autoBpm(preview){
+ if(!preview||typeof fetch!=='function')return null;
+ try{
+  const r=await fetch(preview);if(!r.ok)return null;
+  const raw=await r.arrayBuffer();
+  AUDIO=AUDIO||new (window.AudioContext||window.webkitAudioContext)();
+  const buf=await AUDIO.decodeAudioData(raw);
+  return tempoOf(buf);
+ }catch(e){return null}
+}
+async function bpmFor(x){
+ if(!x)return null;
+ if(x.bpm>0)return x.bpm;
+ const c=bpmGet(x.title,x.artist);if(c){x.bpm=c;return c}
+ if(x.id&&!x.track){try{x.track=await jsonp('https://api.deezer.com/track/'+x.id)}catch(e){}}
+ const t=x.track||{};
+ if(t.bpm>0){bpmPut(x.title,x.artist,t.bpm);x.bpm=t.bpm;return t.bpm}
+ const auto=await autoBpm(x.preview||t.preview||'');
+ if(auto){bpmPut(x.title,x.artist,auto);x.bpm=auto;return auto}
+ return null;
+}
 async function request(title,artist,did,bpm,cover){
- let b=bpm||null;
- if(!b&&did){try{const d=await jsonp('https://api.deezer.com/track/'+did);if(d&&d.bpm>0)b=d.bpm}catch(e){}}
+ let b=bpm||bpmGet(title,artist)||null;
+ if(!b&&did){
+  try{const d=await jsonp('https://api.deezer.com/track/'+did);
+   if(d&&d.bpm>0)b=d.bpm;
+   if(!b&&d&&d.preview)b=await autoBpm(d.preview);
+   if(b)bpmPut(title,artist,b);
+  }catch(e){}
+ }
  try{
   const r=await rpcQ('submit_request',{p_device:DEV,p_title:title,p_artist:artist||'',p_bpm:b,p_cover:cover||null,p_ded:($('#ded').value.trim()||null)});
   if(r.queued){toast('Saved. Sending when your signal returns.');return}
@@ -1059,15 +1214,15 @@ async function search(){
  let mine=[];try{mine=(await rpc('catalog_search',{p_q:q})).map(x=>({title:x.title,artist:x.artist,bpm:x.bpm,img:'',own:1}))}catch(e){}
  let ext=[];
  try{const d=await jsonp('https://api.deezer.com/search?q='+encodeURIComponent(q)+'&limit=6');
-  ext=(d.data||[]).map(x=>({id:x.id,title:x.title,artist:(x.artist&&x.artist.name)||'',img:(x.album&&x.album.cover_small)||'',cover:(x.album&&x.album.cover_medium)||''}))}catch(e){}
+  ext=(d.data||[]).map(x=>({id:x.id,title:x.title,artist:(x.artist&&x.artist.name)||'',img:(x.album&&x.album.cover_small)||'',cover:(x.album&&x.album.cover_medium)||'',preview:x.preview||'',busy:true}))}catch(e){}
  found=[...mine,...ext];
  if(!found.length){$('#res').innerHTML='<p class="mute">No match. Type the title and tap below.</p><button class="wide" data-a="manual">Request what I typed</button>';return}
  paintResults();
- /* Deezer search never returns BPM, so ask per track once. Tracks it has no tempo for stay clean. */
- ext.forEach(x=>jsonp('https://api.deezer.com/track/'+x.id).then(d=>{if(d&&d.bpm>0){x.bpm=d.bpm;paintResults()}}).catch(()=>{}));
+ /* Tempo comes with the request: Deezer's own bpm, else one measurement of the preview. */
+ ext.forEach(async x=>{await bpmFor(x);x.busy=false;paintResults()});
 }
 function paintResults(){
- $('#res').innerHTML=found.map((x,i)=>`<div class="row">${x.img?`<img class="cv" src="${esc(x.img)}" alt="">`:coverImg(null,x.title)}<div class="mid"><b>${esc(x.title)}</b><small>${x.own?'✓ In the DJ’s crate · ':''}${esc(x.artist)}</small></div>${x.bpm?`<span class="bpm">${Math.round(x.bpm)} BPM</span>`:''}<button class="pri sm" data-a="pick" data-i="${i}">Request</button></div>`).join('')+`<button class="wide" data-a="manual">Can’t find it? Request what I typed</button>`;
+ $('#res').innerHTML=found.map((x,i)=>`<div class="row">${x.img?`<img class="cv" src="${esc(x.img)}" alt="">`:coverImg(null,x.title)}<div class="mid"><b>${esc(x.title)}</b><small>${x.own?'✓ In the DJ’s crate · ':''}${esc(x.artist)}</small></div>${x.bpm?`<span class="bpm">${Math.round(x.bpm)} BPM</span>`:(x.busy?'<span class="bpm none">BPM …</span>':'<span class="bpm none">BPM ?</span>')}<button class="pri sm" data-a="pick" data-i="${i}">Request</button></div>`).join('')+`<button class="wide" data-a="manual">Can’t find it? Request what I typed</button>`;
 }
 function parseCsv(txt){
  const L=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim());if(L.length<2)return[];
@@ -1231,8 +1386,11 @@ document.addEventListener('click',async e=>{
   else if(a==='giftshot')giftShot();
   else if(a==='xded')crossDedicate();
   else if(a==='artmsg')artistMsg();
-  else if(a==='jabasend')jabaSend();
-  else if(a==='jaba'){const n=loadNet();n.jabaRoom=b.dataset.id;saveNet(n);paintTalk()}
+  else if(a==='jabasend')await jabaSend();
+  else if(a==='jaba'){JABA_CUR=b.dataset.id;ls.set('tt_jabaroom',JABA_CUR);paintTalk()}
+  else if(a==='xpk'){xpKind=b.dataset.v;document.querySelectorAll('#xp-k button').forEach(x=>x.classList.toggle('on',x.dataset.v===xpKind))}
+  else if(a==='xpc'){const cid=b.dataset.id;if(xpCul.has(cid))xpCul.delete(cid);else xpCul.add(cid);paintXp()}
+  else if(a==='xpcreate')xpCreate();
   else if(a==='preview')togglePreview();
   else if(a==='redeemg')redeemGift(b.dataset.id);
   else if(a==='redeemt')redeemTicket(b.dataset.id);
@@ -1278,7 +1436,7 @@ document.addEventListener('click',async e=>{
  const a=b.dataset.a,id=b.dataset.id;
  try{
   if(a==='search')await search();
-  else if(a==='pick'){const x=found[+b.dataset.i];if(x){await request(x.title,x.artist,x.id,x.bpm,x.cover);burst(e.clientX,e.clientY);cheer()}}
+  else if(a==='pick'){const x=found[+b.dataset.i];if(x){await bpmFor(x);await request(x.title,x.artist,x.id,x.bpm,x.cover);burst(e.clientX,e.clientY);cheer()}}
   else if(a==='manual'){const q=$('#q').value.trim();if(q&&rude(q)){toast(KIND);return}if(q){await request(q,'',null);burst(e.clientX,e.clientY);cheer()}}
   else if(a==='go'){const t=b.dataset.to;if(t==='cform'){const d=$('#cform');d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})}else if(t==='stage')tab('connect');else if(t==='tip')tab('talk');else tab(t)}
   else if(a==='goto'){const el=document.getElementById(b.dataset.to);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
@@ -1289,7 +1447,7 @@ document.addEventListener('click',async e=>{
    try{await rpcQ('vote_artist',{p_device:DEV,p_idx:i});burst(e.clientX,e.clientY);cheer()}catch(err){voted.delete('S'+i);saveVoted();toast(friendly(err))}}
   else if(a==='stage'){const i=+b.dataset.i;pay('Boost '+ART[i]+' to the stage',50,{kind:'stage',ref:i})}
   else if(a==='atip'){const i=+b.dataset.i;pay('Tip '+ART[i],100,{kind:'tip',payload:{artist:ART[i],to:ART[i]},after:()=>toast('Tip sent to '+ART[i]+'. 90% goes to the artist.')})}
-  else if(a==='prof'){const i=+b.dataset.i;location.href='/artist.html?a='+encodeURIComponent(slug(ART[i]))}
+  else if(a==='prof'){const i=+b.dataset.i;location.href='/artist.html?a='+encodeURIComponent(PROF_SLUG[ART[i]]||slug(ART[i]))}
   else if(a==='gift')pay('Surprise them with a gift',100,{kind:'gift',ref:id});
   else if(a==='tip'){const msg=$('#tm').value.trim();if(rude(msg)){toast(KIND);return}pay('Tip the DJ',100,{kind:'tip',payload:{msg},after:()=>{$('#tm').value=''}})}
   else if(a==='celadd'){const name=$('#cn').value.trim();if(!name){toast('Add a name first.');return}if(!consent().wall){toast('Turn on wall display in Me → Privacy first.');tab('me');return}if(rude(name+' '+$('#co').value)){toast(KIND);return}
@@ -1349,7 +1507,9 @@ document.addEventListener('click',async e=>{
    if(!gaps.length){toast('Tap slower, in time with the kick.');return}
    const bpm=Math.round(60000/(gaps.reduce((x,y)=>x+y,0)/gaps.length));
    if(bpm<50||bpm>200){toast('That came out at '+bpm+' BPM. Tap again.');return}
-   await rpc('dj_set_bpm',{p_id:id,p_bpm:bpm});toast(bpm+' BPM saved.')
+   await rpc('dj_set_bpm',{p_id:id,p_bpm:bpm});
+   const row=reqs[id]||{};bpmPut(row.title,row.artist,bpm);
+   toast(bpm+' BPM saved. It is kept for this track.')
   }
   else if(a==='wallok'||a==='wallno')await rpc('dj_shout',{p_id:id,p_action:a==='wallok'?'approve':'unapprove'});
   else if(a==='dismiss')await rpc('dj_shout',{p_id:id,p_action:'dismiss'});
@@ -1396,7 +1556,7 @@ setInterval(hangLoad,20000);hangLoad();
 pingDb().then(()=>paintTonight()).catch(()=>{});
 {const q=new URLSearchParams(location.search),tk=q.get('in'),v=q.get('venue')||ls.get('shk_venue')||'trap-house';
  enterVenue(v==='bg10'?'bg10':'trap-house');
- if(q.get('tab')==='connect')tab('connect');
+ const qtab=q.get('tab');if(qtab)tab(qtab);
  const bq=q.get('boost');
  if(bq){history.replaceState(null,'',location.pathname);setTimeout(()=>{tab('connect');const bi=ART.indexOf(bq);if(bi>=0)pay('Boost '+bq+' to the stage · KSh 50 = +1 vote',50,{kind:'stage',ref:bi});else toast('That artist is not on the roster yet.')},800)}
  const tipq=q.get('tip');

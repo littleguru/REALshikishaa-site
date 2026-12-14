@@ -77,8 +77,17 @@ async function rpc(name,args){
  if(!r.ok)throw new Error((d&&d.message)||('HTTP '+r.status));return d;
 }
 let ROSTER=[],me=null;
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+function findArtist(want){
+ const w=String(want||'');
+ return ROSTER.find(a=>a.slug===w)
+  ||ROSTER.find(a=>norm(a.name)===norm(w))
+  ||ROSTER.find(a=>norm(a.aka)===norm(w))
+  ||ROSTER.find(a=>norm(a.name).includes(norm(w))&&norm(w))
+  ||ROSTER[0];
+}
 function paint(want){
- me=ROSTER.find(a=>a.slug===want)||ROSTER[0];if(!me)return;
+ me=findArtist(want);if(!me)return;
  const initial=(me.name||'?').trim()[0].toUpperCase();
  const pic=me.photo||((me.media&&me.media[0])?('https://i.ytimg.com/vi/'+me.media[0].id+'/hqdefault.jpg'):'');
  $('#roster').innerHTML=ROSTER.map(a=>`<a class="${a.slug===me.slug?'on':''}" href="?a=${encodeURIComponent(a.slug)}">${esc(a.name)}</a>`).join('');
