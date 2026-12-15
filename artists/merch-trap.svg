@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="The Trap House black tee">
+  <defs>
+    <radialGradient id="bg" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#2a1738"/><stop offset=".55" stop-color="#110c17"/><stop offset="1" stop-color="#070a12"/></radialGradient>
+    <linearGradient id="tee" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#24242b"/><stop offset=".55" stop-color="#111116"/><stop offset="1" stop-color="#050507"/></linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <ellipse cx="400" cy="900" rx="270" ry="32" fill="#000" opacity=".5"/>
+  <!-- tee -->
+  <path d="M270 128 130 205 44 405l139 72 50-99v448h334V378l50 99 139-72-86-200-140-77q-14 44-63 63h-95q-49-19-63-63z" fill="url(#tee)" stroke="#3a3a46" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M305 130q20 54 95 54t95-54" fill="none" stroke="#4a4a58" stroke-width="6"/>
+  <!-- chest print -->
+  <g transform="translate(400 485)">
+    <g fill="#fbf8f1">
+      <path d="M-112-102 0-160l112 58-9 11L0-139-103-91z"/>
+      <path d="M58-132h22v58l-22-8z"/>
+      <path d="M-42-103-28-84-14-108 0-84l14-24 14 21 4 25H-46z"/>
+      <circle cx="-31" cy="-117" r="5"/><circle cx="0" cy="-123" r="5"/><circle cx="31" cy="-117" r="5"/>
+    </g>
+    <text x="-124" y="28" fill="#fbf8f1" font-family="Rockwell,Georgia,serif" font-weight="900" font-size="95" textLength="248" lengthAdjust="spacingAndGlyphs">TRAP</text>
+    <text x="-124" y="116" fill="#fbf8f1" font-family="Rockwell,Georgia,serif" font-weight="900" font-size="95">H</text>
+    <circle cx="-8" cy="85" r="39" fill="#f2efe8" stroke="#fbf8f1" stroke-width="2"/>
+    <circle cx="-8" cy="85" r="25" fill="none" stroke="#bdb6aa" stroke-width="2"/>
+    <circle cx="-8" cy="85" r="13" fill="#f21f2e"/>
+    <circle cx="-8" cy="85" r="3" fill="#fff"/>
+    <text x="38" y="116" fill="#fbf8f1" font-family="Rockwell,Georgia,serif" font-weight="900" font-size="95" textLength="92" lengthAdjust="spacingAndGlyphs">USE</text>
+    <path d="M-120 133C-38 113 66 113 126 121l-8 6C54 124-35 124-120 145z" fill="#fbf8f1"/>
+    <text x="0" y="180" text-anchor="middle" fill="#ff2e93" font-family="Impact,'Arial Black',sans-serif" font-size="22" letter-spacing="5">THE TRAP HOUSE</text>
+  </g>
+  <text x="400" y="936" text-anchor="middle" fill="#f4f6fb" font-family="Impact,'Arial Black',sans-serif" font-size="26" letter-spacing="4">TRAP HOUSE TEE · BLACK</text>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-label="The Trap House">
+  <title>The Trap House</title>
+  <defs>
+    <linearGradient id="thfade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e9e3d8"/>
+    </linearGradient>
+    <radialGradient id="vinyl" cx=".42" cy=".38" r=".7">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".62" stop-color="#f4f0e8"/>
+      <stop offset="1" stop-color="#c8c1b5"/>
+    </radialGradient>
+  </defs>
+  <g fill="url(#thfade)">
+    <!-- roof and chimney -->
+    <path d="M18 184 320 20l302 164-25 28L320 55 43 212z"/>
+    <path d="M440 49h56v166l-56-22z"/>
+    <!-- crown under the roof -->
+    <circle cx="276" cy="107" r="9"/><circle cx="320" cy="91" r="9"/><circle cx="364" cy="107" r="9"/>
+    <path d="M266 112 291 151 320 103l29 48 25-39 10 62H256z"/>
+    <path d="M262 170h116v8H262zM268 182h13v23h-13zM291 182h8v36h-8zM307 182h11v29h-11zM329 182h9v40h-9zM348 182h12v20h-12zM368 182h9v30h-9z"/>
+    <!-- brush flashes at the sides -->
+    <path d="M52 208 147 184l-11 12-59 26zM588 208l-95-24 11 12 59 26z"/>
+  </g>
+  <!-- TRAP -->
+  <text x="28" y="361" fill="#fbf8f1" font-family="Rockwell,'Roboto Slab',Georgia,'Times New Roman',serif" font-size="188" font-weight="900" letter-spacing="4" textLength="584" lengthAdjust="spacingAndGlyphs">TRAP</text>
+  <!-- HOUSE with a record for the O -->
+  <text x="24" y="524" fill="#fbf8f1" font-family="Rockwell,'Roboto Slab',Georgia,'Times New Roman',serif" font-size="188" font-weight="900">H</text>
+  <g>
+    <circle cx="244" cy="462" r="84" fill="url(#vinyl)" stroke="#fbf8f1" stroke-width="4"/>
+    <circle cx="244" cy="462" r="66" fill="none" stroke="#c9c2b6" stroke-width="2" opacity=".7"/>
+    <circle cx="244" cy="462" r="48" fill="none" stroke="#c9c2b6" stroke-width="2" opacity=".7"/>
+    <circle cx="244" cy="462" r="29" fill="#f21f2e"/>
+    <circle cx="244" cy="462" r="5.5" fill="#fff"/>
+    <path d="M265 423c11 5 18 15 22 27l-17 7c-2-9-7-15-13-19z" fill="#f21f2e"/>
+    <path d="M176 430c8-15 24-27 42-31" fill="none" stroke="#38322c" stroke-width="4" opacity=".45" stroke-linecap="round"/>
+  </g>
+  <text x="338" y="524" fill="#fbf8f1" font-family="Rockwell,'Roboto Slab',Georgia,'Times New Roman',serif" font-size="188" font-weight="900" textLength="278" lengthAdjust="spacingAndGlyphs">USE</text>
+  <!-- underline swoosh -->
+  <path d="M42 596C160 558 383 548 612 566l-22 8c-184-13-383-3-531 37z" fill="#fbf8f1"/>
+</svg>

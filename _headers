@@ -4,7 +4,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), usb=(), payment=()
   X-Robots-Tag: noindex, nofollow
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://api.deezer.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.dzcdn.net https://i.ytimg.com https://img.youtube.com; connect-src 'self' https://*.supabase.co https://cdnt-preview.dzcdn.net; frame-src 'self' https://www.youtube-nocookie.com; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://api.deezer.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.dzcdn.net https://i.ytimg.com https://img.youtube.com; connect-src 'self' https://*.supabase.co https://cdnt-preview.dzcdn.net; frame-src 'self' https://www.youtube-nocookie.com https://iframe.videodelivery.net https://*.cloudflarestream.com; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; object-src 'none'
 
 /sw.js
   Cache-Control: no-cache
@@ -37,5 +37,15 @@
   Cache-Control: no-cache
 /experience.html
   Cache-Control: no-cache
+/digital-room
+  Cache-Control: no-cache
+/digital-room.html
+  Cache-Control: no-cache
+/experience-api.js
+  Cache-Control: no-cache
+/traphouse-logo.svg
+  Cache-Control: public, max-age=86400
+/brand/traphouse-logo.svg
+  Cache-Control: public, max-age=86400
 /manifest.webmanifest
   Cache-Control: no-cache

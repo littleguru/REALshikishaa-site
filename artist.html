@@ -69,7 +69,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const hue=s=>{let h=0;for(const c of String(s||'?'))h=(h*31+c.charCodeAt(0))%360;return h};
 const slug=n=>String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const ART_MEDIA_MAX=4;   /* four clips per profile: enough to show the work, short enough to hold the room */
-const MERCH_PIC={baldcult:'/artists/merch-trap.webp',mwao:'/artists/merch-trap.webp'};   /* shared merch shot, per artist */
+const MERCH_PIC={baldcult:'/artists/merch-trap.svg',mwao:'/artists/merch-white.svg'};   /* real product art, per artist */
 const KES=n=>'KSh '+Math.round(n||0).toLocaleString();
 async function rpc(name,args){
  const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/shk_'+name,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY},body:JSON.stringify(args||{})});
@@ -126,8 +126,8 @@ async function loadShop(){
 }
 /* the merch shot sits under Merch & art: the picture first, then the piece and the price */
 function merchBlock(list){
+ const rows=(list||[]).map(p=>{const img=p.img||MERCH_PIC[me&&me.slug]||'';return `<div class="row" style="align-items:flex-start">${img?`<img src="${esc(img)}" alt="${esc(p.title)}" loading="lazy" style="width:64px;height:80px;object-fit:cover;border-radius:9px;border:1px solid var(--line);background:#000">`:''}<div class="mid"><b>${esc(p.title)}</b><small>${esc(p.category||p.note||'Merch')}</small></div><span class="price">${KES(p.price_kes)}</span></div>`}).join('');
  const pic=MERCH_PIC[me&&me.slug]||'';
- const rows=(list||[]).map(p=>`<div class="row"><div class="mid"><b>${esc(p.title)}</b><small>${esc(p.category||'Merch')}</small></div><span class="price">${KES(p.price_kes)}</span></div>`).join('');
  const shot=pic?`<figure class="merchpic"><img src="${esc(pic)}" alt="${esc(me.name)} merch" loading="lazy" onerror="this.parentNode.style.display='none'"></figure>`:'';
  if(!shot&&!rows)return '<p class="mute" style="margin:0">Nothing in the shop yet. It fills up as artists put work up.</p>';
  return shot+rows+'<p class="priv">Buy from the Shop tab in the room, then collect at the door. 90% to the artist.</p>';

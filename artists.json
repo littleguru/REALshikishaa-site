@@ -51,7 +51,7 @@
           "id": "baldcult-tee-black",
           "title": "Trap House tee · black",
           "price_kes": 2500,
-          "img": "/artists/merch-trap.webp",
+          "img": "/artists/merch-trap.svg",
           "note": "Print on front and back"
         }
       ]
@@ -114,7 +114,7 @@
           "id": "mwao-tee-white",
           "title": "Trap House tee · white",
           "price_kes": 2500,
-          "img": "/artists/merch-trap.webp",
+          "img": "/artists/merch-white.svg",
           "note": "Front print"
         }
       ]

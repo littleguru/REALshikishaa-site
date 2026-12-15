@@ -92,35 +92,42 @@ body[data-theme="mtaa-metaverse"]{--g:#f5c518;--p:#ff3d00;--k:#00e5ff}
 @keyframes panelIn{from{opacity:.45;transform:translate3d(0,1.4vmin,0)}to{opacity:1;transform:none}}
 #tk.on{animation:tkIn .55s cubic-bezier(.2,.8,.3,1)}
 @keyframes tkIn{from{opacity:0;transform:scale(.965) translate3d(0,1.2vmin,0);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
-/* ---- merch QR on the wall ---- */
-#merch{display:flex;align-items:center}
-#merch .merchqr{display:flex;align-items:center;gap:1.2vmin;background:#0d1424cc;border:.25vmin solid var(--line);border-radius:1.4vmin;padding:.8vmin 1.2vmin}
-#merch .merchqr svg{display:block;width:9vmin;height:9vmin;background:#fff;border-radius:.6vmin;padding:.4vmin}
-#merch .merchqr b{display:block;font:900 1.9vmin var(--imp);letter-spacing:.18vmin;color:var(--g)}
-#merch .merchqr small{display:block;font:700 1.5vmin system-ui;color:var(--mute);letter-spacing:.1vmin}
+/* ---- merch panel on the wall: real product art and the real QR ---- */
+.merchwall{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1.5vmin;align-items:center;height:calc(100% - 4.6vmin)}
+.merchwall .teepic{height:19vmin;width:auto;display:block;border-radius:1.4vmin;border:.2vmin solid #ffffff22;background:#0b0710;object-fit:contain}
+.merchwall .mi b{display:block;font:900 2.8vmin var(--imp);letter-spacing:.12vmin;text-transform:uppercase;color:var(--tx)}
+.merchwall .mi small{display:block;font-size:1.75vmin;color:var(--g);font-weight:800;margin-top:.5vmin}
+.merchwall .mi span{display:block;font-size:1.5vmin;color:var(--mute);margin-top:.5vmin;line-height:1.3}
+.merchwall .qrmini{background:#fff;border-radius:1.2vmin;padding:.7vmin;flex:none}
+.merchwall .qrmini img{display:block;width:12vmin;height:12vmin;object-fit:contain}
 @media (prefers-reduced-motion:reduce){#tr{transition:none}.p.in,#tk.on{animation:none}}
-/* ---- poster rotation: the QR first, then the show poster, on a loop ---- */
-#brand{background:radial-gradient(120% 90% at 50% -10%,#3a1030 0%,#12080f 45%,#05060a 100%)}
-.poster{width:min(110vmin,94vw);display:flex;flex-direction:column;align-items:center;gap:2.2vmin;
-  background:linear-gradient(165deg,#241032 0%,#10141f 52%,#0b1720 100%);border:.45vmin solid rgba(255,46,147,.85);
-  border-radius:3vmin;padding:4.4vmin 4vmin;box-shadow:0 0 10vmin -3vmin rgba(255,46,147,.55),inset 0 .2vmin 0 rgba(255,255,255,.08);position:relative;overflow:hidden}
+/* ---- poster rotation: both posters fit inside the screen with no clipped text ---- */
+#brand{background:radial-gradient(120% 90% at 50% -10%,#3a1030 0%,#12080f 45%,#05060a 100%);padding:2.2vmin;overflow:hidden}
+#brand .slide{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.poster{--u:clamp(7px,min(1vw,1.7778vh),22px);width:min(92vw,calc(62*var(--u)));max-height:94vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(.5*var(--u));
+  background:linear-gradient(165deg,#241032 0%,#10141f 52%,#0b1720 100%);border:max(2px,calc(.35*var(--u))) solid rgba(255,46,147,.85);
+  border-radius:calc(2.2*var(--u));padding:calc(1.8*var(--u)) calc(2.8*var(--u));box-shadow:0 0 10vmin -3vmin rgba(255,46,147,.55),inset 0 .2vmin 0 rgba(255,255,255,.08);position:relative;overflow:hidden}
 .poster::before{content:"";position:absolute;inset:-30% -10% auto -10%;height:60%;background:radial-gradient(50% 60% at 50% 0%,rgba(255,46,147,.28),transparent 70%);pointer-events:none}
-.poster .brandrow{display:flex;align-items:center;gap:1.4vmin;color:#fff}
-.poster .brandrow img{height:7vmin;width:auto;display:block;opacity:.95}
-.poster .kick{font:800 2.2vmin system-ui;letter-spacing:.6vmin;color:#ff2e93;text-transform:uppercase}
-.poster h2{margin:0;font:900 11vmin/.92 var(--imp);text-transform:uppercase;letter-spacing:.1vmin;color:#f4f6fb;text-shadow:0 0 4vmin rgba(255,46,147,.35)}
+.poster>*{position:relative;z-index:1}
+.poster .brandrow{display:flex;align-items:center;justify-content:center;color:#fff}
+.poster .brandrow img{height:calc(7*var(--u));width:auto;display:block;filter:drop-shadow(0 0 calc(.6*var(--u)) rgba(255,46,147,.4))}
+.poster .kick{font:800 calc(1.25*var(--u)) system-ui;letter-spacing:calc(.3*var(--u));color:#ff2e93;text-transform:uppercase;text-align:center}
+.poster h2{margin:0;font:900 calc(3.7*var(--u))/.9 var(--imp);text-transform:uppercase;letter-spacing:.05em;color:#f4f6fb;text-shadow:0 0 4vmin rgba(255,46,147,.35);text-align:center}
 .poster h2 em{font-style:normal;color:#ff2e93}
-.poster .sub{font:600 2.6vmin system-ui;color:#c9d2e3;max-width:80vmin;text-align:center;margin:0}
-.poster .qrcard{background:#fff;border-radius:2.4vmin;padding:2.2vmin 2.2vmin 1.6vmin;display:flex;flex-direction:column;align-items:center;gap:1vmin;box-shadow:0 2vmin 6vmin -2vmin #000}
-.poster .qrcard img{width:34vmin;height:34vmin;display:block}
-.poster .qrcard b{font:900 2.4vmin var(--imp);letter-spacing:.3vmin;color:#ff2e93}
-.poster .when{font:900 5.4vmin var(--imp);letter-spacing:.2vmin;color:#f4f6fb}
-.poster .where{font:800 2.6vmin system-ui;color:#ffd400}
-.poster .lineup{display:flex;gap:1.2vmin;flex-wrap:wrap;justify-content:center}
-.poster .lineup span{border:.25vmin solid rgba(255,255,255,.22);border-radius:99px;padding:.7vmin 1.6vmin;font:800 2.1vmin system-ui;color:#f4f6fb;background:rgba(255,255,255,.06)}
-.poster .chiprow{display:flex;gap:1.2vmin;flex-wrap:wrap;justify-content:center;margin-top:.4vmin}
-.poster .chiprow span{background:rgba(255,255,255,.08);border-radius:99px;padding:.7vmin 1.6vmin;font:700 2vmin system-ui;color:#d7deec}
+.poster .sub{font:600 calc(1.45*var(--u))/1.3 system-ui;color:#c9d2e3;max-width:calc(52*var(--u));text-align:center;margin:0}
+.poster .qrcard{background:#fff;border-radius:calc(1.5*var(--u));padding:calc(1*var(--u)) calc(1*var(--u)) calc(.8*var(--u));display:flex;flex-direction:column;align-items:center;gap:calc(.35*var(--u));box-shadow:0 calc(1.2*var(--u)) calc(4*var(--u)) -1.5vmin #000;flex:none}
+.poster .qrcard img{width:calc(16*var(--u));height:calc(16*var(--u));display:block;object-fit:contain}
+.poster .qrcard b{font:900 calc(1.55*var(--u)) var(--imp);letter-spacing:calc(.22*var(--u));color:#ff2e93}
+.poster .when{font:900 calc(3*var(--u)) var(--imp);letter-spacing:calc(.12*var(--u));color:#f4f6fb;text-align:center}
+.poster .where{font:800 calc(1.65*var(--u)) system-ui;color:#ffd400}
+.poster .lineup{display:none}
+.poster .chiprow{display:flex;gap:calc(.7*var(--u));flex-wrap:wrap;justify-content:center;margin-top:0}
+.poster .chiprow span{background:rgba(255,255,255,.08);border-radius:99px;padding:calc(.35*var(--u)) calc(1*var(--u));font:700 calc(1.25*var(--u)) system-ui;color:#d7deec}
 #brand .lab{color:#ff2e93}
+/* ---- dismiss button on celebration and takeover slides ---- */
+#tk{cursor:auto}
+.tclose{position:absolute;top:2.4vmin;right:3vmin;z-index:5;background:#1a1026;color:#fff;border:.25vmin solid rgba(255,255,255,.45);border-radius:99px;padding:1.2vmin 2.4vmin;font:800 2.2vmin system-ui;cursor:pointer;box-shadow:0 1vmin 3vmin #0008}
+.tclose:hover,.tclose:focus{background:#ff2e93;border-color:#ff2e93;outline:none}
 /* ---- club-room finish: warm stage light instead of neon stripes ---- */
 body::before{z-index:-1;animation:none;inset:-20%;
   background:radial-gradient(60% 50% at 18% 0%,rgba(255,46,147,.20),transparent 65%),
@@ -136,7 +143,7 @@ body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;
 .p h2{font-size:2.3vmin;letter-spacing:.26vmin;color:#93a0ba}
 #brand .huge{text-shadow:0 0 4vmin rgba(57,255,20,.32)}
 </style></head><body>
-<header><div class="logo"><img src="/brand/shikishaa-wordmark.svg" alt="Shikishaa" style="height:6.2vmin;width:auto;display:block"></div><div class="ven"><b id="wv">THE TRAP HOUSE</b><small id="wa"></small></div><span class="live" id="wl">LIVE</span><div class="clock"><b id="wc"></b><span id="wd"></span></div></header>
+<header><div class="logo"><img src="/brand/traphouse-logo.svg" alt="The Trap House" style="height:8.6vmin;width:auto;display:block;filter:drop-shadow(0 0 1.2vmin rgba(255,46,147,.35))"></div><div class="ven"><b id="wv">THE TRAP HOUSE</b><small id="wa"></small></div><span class="live" id="wl">LIVE</span><div class="clock"><b id="wc"></b><span id="wd"></span></div></header>
 <div id="grid"><section class="p g" id="wnp"></section><section class="p" id="wlb"></section><section class="p" id="wsh"></section><section class="p" id="wst"></section><section class="p k" id="wex"></section><section class="p pp" id="wmc"></section></div>
 <footer><div class="sp" id="sp"></div><div class="tag">GOOD MUSIC<span>•</span>GOOD PEOPLE<span>•</span>GOOD VIBES</div></footer>
 <div id="tr" aria-hidden="true"></div><div id="tk"></div><div id="brand"></div><div id="fx"></div><div id="hint">Double-click for full screen</div>
@@ -2489,8 +2496,7 @@ function renderPanels(){
  $('#wlb').innerHTML=`<h2>Crowd <b>Vote</b> Leaderboard</h2>${q.map((r,i)=>`<div class="rw"><div class="n">${i+1}</div>${cover(r.cover,r.title,'cv')}<div class="t">${esc(r.title)}<small>${esc(r.artist)}${r.ded?' · 💌 '+esc(r.ded):''}</small><div class="bar"><i style="width:${Math.round(100*(r.v||0)/mx)}%"></i></div></div><div class="v">${r.v||0}</div></div>`).join('')||'<p class="sub">Be the first to request. Weka wimbo!</p>'}${tr?`<div class="trend">🔥 Trending: ${esc(tr.title)} (+${tr.up})</div>`:''}`;
  const sh=shouts().slice(0,2);
  $('#wsh').innerHTML=`<h2>Shout<b>-outs</b></h2>${sh.map(s=>`<div class="sh"><small>${s.boosted?'⚡ BOOSTED · ':''}TO ${esc(String(s.to).toUpperCase())}</small><p>“${esc(s.msg)}”</p><em>— ${esc(s.from||'Anonymous')}</em></div>`).join('')||'<p class="sub">Send yours from your phone.</p>'}`;
- const st=(D.stage||[]).slice().sort((x,y)=>y.n-x.n).slice(0,4),smx=Math.max(1,(st[0]||{}).n||1);
- $('#wst').innerHTML=`<h2>Artist <b>Leaderboard</b></h2>${st.map((r,i)=>`<div class="rw" style="grid-template-columns:4vmin 1fr auto"><div class="n">${i+1}</div><div class="t">${esc(r.name)}<div class="bar"><i style="width:${Math.round(100*r.n/smx)}%"></i></div></div><div class="v">${r.n}</div></div>`).join('')}`;
+ $('#wst').innerHTML=`<h2>Shop <b>The Merch</b></h2><div class="merchwall"><img class="teepic" src="/artists/merch-trap.svg" alt="Trap House tee" loading="lazy"><div class="mi"><b>Trap House tee</b><small>KSh 2,500</small><span>Black or white · artist merch<br>Scan to shop · collect at the door</span></div><div class="qrmini"><img src="/SHIKISHAAqrcode.png" alt="Scan to shop The Trap House"></div></div>`;
  const m=D.main;
  $('#wmc').innerHTML=`<h2>Main <b>Character</b></h2>${m?`<div class="mc"><span class="av" style="${avStyle(m.name)}">${esc((m.name||'?')[0].toUpperCase())}</span><div style="min-width:0"><h3>${esc(m.name)}</h3><p>${esc(m.occ)}</p><p class="gold">${m.h?m.h+' ❤ · ':''}${m.g?KES(m.g)+' in gifts':(m.n||0)+' gifts'}</p></div></div>`:'<div class="mc"><div><h3>Could be you</h3><p>Add a celebration from your phone.</p></div></div>'}`;
  /* the extra panel: a live battle beats a poll, which beats the crowd pulse */
@@ -2526,12 +2532,12 @@ function tickClock(){
 const POSTER_MS=12000;
 const POSTER_DATE='TUESDAY 15 DECEMBER';
 function posterQr(){
- return `<div class="qrcard"><b>SHIKISHAA</b><img src="/SHIKISHAAqrcode.png" alt="Scan to join The Trap House" onerror="this.style.display='none'"></div>`;
+ return `<div class="qrcard"><b>SHIKISHAA</b><img src="/SHIKISHAAqrcode.png" alt="Scan to get in The Trap House"></div>`;
 }
 function posterJoin(){
  return `<div class="poster">
-  <div class="brandrow"><img src="/brand/traphouse-wordmark.svg" alt="The Trap House"></div>
-  <div class="kick">Scan to get in the room</div>
+  <div class="brandrow"><img src="/brand/traphouse-logo.svg" alt="The Trap House"></div>
+  <div class="kick">Nairobi · Kenya · Launch night</div>
   <h2>GET IN <em>THE ROOM</em></h2>
   <p class="sub">Request songs · vote who hits the stage · boost and tip with M-PESA</p>
   ${posterQr()}
@@ -2541,14 +2547,13 @@ function posterJoin(){
 }
 function posterShow(){
  const nx=D&&D.next;
- const lineup=['BALDCULT','MWAOO AHUH','MLAMI OFFICIAL'];
  return `<div class="poster">
+  <div class="brandrow"><img src="/brand/traphouse-logo.svg" alt="The Trap House"></div>
   <div class="kick">${esc((D&&D.venue)||'The Trap House')} · ${esc((D&&D.area)||'Nairobi')}</div>
   <h2>THE TRAP<br><em>HOUSE</em> IS LIVE</h2>
   <p class="sub">Reinventing Kenyan nightlife, with artists and art front and centre.</p>
-  <div class="lineup">${lineup.map(a=>'<span>'+a+'</span>').join('')}</div>
-  <div class="when">${esc(nx&&nx.name?String(nx.name).toUpperCase():POSTER_DATE)}</div>
   ${posterQr()}
+  <div class="when">${esc(nx&&nx.name?String(nx.name).toUpperCase():POSTER_DATE)}</div>
   <div class="chiprow"><span>Boost KSh 50</span><span>Shout-outs on the wall</span><span>Merch at the door</span></div>
  </div>`;
 }
@@ -2571,7 +2576,7 @@ function takeover(html,ms){clearTimeout(tkTimer);const t=$('#tk');
  tkTimer=setTimeout(()=>t.classList.remove('on'),ms||10000)}
 const V={
  shout:s=>`<div class="lab">${s.boosted?'⚡ BOOSTED SHOUT-OUT':'📣 SHOUT-OUT'} · TO ${esc(String(s.to).toUpperCase())}</div><div class="bigt">“${esc(s.msg)}”</div><div class="subt">— ${esc(s.from||'Anonymous')}</div>`,
- celeb:c=>`<div class="lab">🎉 CELEBRATING TONIGHT</div><div class="huge">${esc(c.name)}</div><div class="bigt" style="margin-top:2vmin">${esc(c.occ)}</div><div class="subt">Send them a gift or a ❤ from your phone</div>`,
+ celeb:c=>`<button class="tclose" data-close-tk aria-label="Dismiss celebration">× Dismiss</button><div class="lab">🎉 CELEBRATING TONIGHT</div><div class="huge">${esc(c.name)}</div><div class="bigt" style="margin-top:2vmin">${esc(c.occ)}</div><div class="subt">Send them a gift or a ❤ from your phone</div>`,
  pick:p=>`<div class="lab">🎧 DJ’S PICK · THE CROWD IS FEELING THIS</div><div class="huge" style="font-size:10vmin">${esc(p.title)}</div>${p.artist?`<div class="bigt" style="margin-top:2vmin">${esc(p.artist)}</div>`:''}<span class="pill" style="font-size:3vmin">${p.v?p.v+' crowd vote'+(p.v==1?'':'s'):'Requested by the crowd'}${p.bpm?' · '+Math.round(p.bpm)+' BPM':''}</span>`,
  now:n=>`<div class="lab">▶ NOW PLAYING</div><div class="huge" style="font-size:10vmin">${esc(n.title)}</div><div class="bigt" style="margin-top:2vmin">${esc(n.artist)}</div>${n.ded?`<div class="subt">💌 ${esc(n.ded)}</div>`:''}`,
  battle:b=>{const w=b.av>b.bv?b.a:b.bv>b.av?b.b:null;return `<div class="lab">⚔️ DJ BATTLE RESULT</div><div class="huge">${w?esc(w):'TIE'}</div><div class="bigt" style="margin-top:2vmin">${b.av} – ${b.bv}</div>`},
@@ -2621,30 +2626,17 @@ function apply(was){
  if(bo){paintBrand();if(D){$('#wv').textContent=String(d.venue||'').toUpperCase();$('#wa').textContent=(d.area||'')}renderDoor();return}
  $('#wv').textContent=String(d.venue||'').toUpperCase();$('#wa').textContent=(d.area||'Nairobi')+(d.dj_name?' · '+d.dj_name:'');
  const l=$('#wl');l.textContent='LIVE';
- renderPanels();renderDoor();paintMerch();reactions();events();
+ renderPanels();renderDoor();reactions();events();
 }
 /* panels animate when their content actually changes, not on every poll */
 document.querySelectorAll('.p').forEach(el=>{
  if(!('MutationObserver' in window))return;
  new MutationObserver(()=>{el.classList.remove('in');void el.offsetWidth;el.classList.add('in')}).observe(el,{childList:true})
 });
-/* the wall keeps two QR codes off the screen and brings the door code back on a timer */
-function paintMerch(){
- const el=$('#merch');if(!el)return;
- const acts=((D&&D.stage)||[]).filter(a=>a&&a.n>0);
- const url=location.origin+'/community#store';
- if(!acts.length){
-  /* no artists on stage yet: keep a QR for the store, never a bare web address */
-  const u=location.origin+'/community#store';
-  if(el.dataset.u!==u){el.dataset.u=u;const q=qrcode(0,'M');q.addData(u);q.make();
-   el.innerHTML=`<div class="merchqr">${q.createSvgTag(3,0)}<div><b>ART &amp; MERCH</b><small>SCAN TO SHOP</small></div></div>`}
-  return}
- if(el.dataset.u===url)return;
- el.dataset.u=url;
- const q=qrcode(0,'M');q.addData(url);q.make();
- el.innerHTML=`<div class="merchqr">${q.createSvgTag(3,0)}<div><b>BUY THE MERCH</b><small>ART · TEES · PRINTS</small></div></div>`;
-}
+/* the merch panel carries the real product art and the real QR; close a celebration on tap */
 $('#sp').innerHTML=`${esc(SPONSOR.line)} <b>${esc(SPONSOR.name)}</b>`;
+const tkEl=$('#tk');
+if(tkEl)tkEl.addEventListener('click',e=>{if(e.target.closest('[data-close-tk]')){clearTimeout(tkTimer);tkEl.classList.remove('on')}});
 addEventListener('dblclick',()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()});
 setTimeout(()=>{$('#hint').style.opacity=0},8000);
 /* On a live night the wall still breaks for the poster, but rarely: one short poster every
@@ -2685,16 +2677,9 @@ tickClock();refresh();
  }
  function awardHtml(a){
   return '<div class="lab">🏆 THE CROWD HAS CHOSEN</div>'
-   +'<div class="huge">'+esc(a.artist)+'</div>'
+   +'<div class="huge">TONIGHT’S CHAMPION</div>'
    +'<div class="bigt" style="margin-top:2vmin">Trap House slot · a path to signing</div>'
    +'<div class="subt">'+Number(a.votes||0)+' crowd vote'+(a.votes==1?'':'s')+(a.note?' · '+esc(a.note):'')+'</div>';
- }
-
- function scoreLine(){
-  const el=document.getElementById('wst');if(!el||!sets.length)return;
-  let n=document.getElementById('wscore');
-  if(!n){n=document.createElement('div');n.id='wscore';n.className='sub';n.style.cssText='margin-top:1.4vmin;color:var(--g)';el.appendChild(n)}
-  n.textContent='🎚 Crowd scores · '+sets.slice(0,3).map(s=>s.artist+' '+s.average+'★').join(' · ');
  }
 
  let pending=null,lastG=0,lastF=0;
@@ -2706,7 +2691,6 @@ tickClock();refresh();
    const d=await SHK.rpc('shk_tonight_state');
    if(!d||typeof d!=='object')return;
    sets=Array.isArray(d.sets)?d.sets:[];
-   scoreLine();
    const g=d.golden,f=d.freestyle,aw=(d.awards||[])[0],nowMs=Date.now();
    if(g)gEnd=new Date(g.ends_at).getTime();
    if(f)fEnd=new Date(f.ends_at).getTime();

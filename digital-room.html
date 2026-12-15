@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070a12"><meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Digital Room · The Trap House</title>
+<style>
+:root{--bg:#070a12;--bg2:#0b1020;--card:#0d1424;--card2:#121b30;--line:#1c2742;--tx:#f4f6fb;--mute:#8b95ad;--g:#39ff14;--p:#b026ff;--k:#ff2e93;--c:#00e5ff;--y:#ffd400;--imp:Impact,'Arial Black',sans-serif}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-40%;z-index:-1;pointer-events:none;background:radial-gradient(55% 45% at 15% 0%,rgba(255,46,147,.2),transparent 65%),radial-gradient(45% 40% at 88% 12%,rgba(0,229,255,.14),transparent 60%),radial-gradient(50% 40% at 60% 100%,rgba(57,255,20,.1),transparent 60%)}
+a{color:var(--g)}
+.top{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;position:sticky;top:0;z-index:9;background:#070a12e6;backdrop-filter:blur(12px);border-bottom:1px solid #111a2c}
+.top .brand{display:flex;align-items:center;gap:8px;font:900 20px var(--imp);letter-spacing:1px}.top .brand img{width:36px;height:36px}.top .brand span{color:var(--g)}
+.top nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.top nav a{text-decoration:none;color:var(--tx);font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.wrap{max-width:1120px;margin:0 auto;padding:16px 14px 60px}
+.hero{padding:16px 0 8px}
+.kicker{font:800 10px system-ui;letter-spacing:2px;color:var(--g);text-transform:uppercase}
+h1{margin:4px 0 8px;font:900 clamp(30px,6vw,54px)/.95 var(--imp);text-transform:uppercase;letter-spacing:.5px}
+h1 em{font-style:normal;color:var(--k)}
+.lede{color:#cfd6e6;max-width:680px;margin:0}
+.pill{display:inline-flex;align-items:center;gap:7px;font:800 11px system-ui;letter-spacing:1px;border:1px solid var(--line);border-radius:99px;padding:6px 10px;color:var(--mute);background:#0a1120}
+.pill.live{border-color:rgba(57,255,20,.55);color:var(--g)}.pill.live i{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 9px var(--g);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.35}}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;margin-top:12px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
+.card h2{margin:0 0 8px;font:900 18px var(--imp);text-transform:uppercase;letter-spacing:.5px}
+.card h3{margin:12px 0 6px;font:800 11px system-ui;letter-spacing:1.3px;text-transform:uppercase;color:var(--mute)}
+.mute{color:var(--mute)}
+.watch{position:relative;background:#05060c;border:1px solid rgba(176,38,255,.45);border-radius:16px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center;box-shadow:0 0 28px -12px var(--p)}
+.watch iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.watch .placeholder{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:22px;text-align:left;background:radial-gradient(80% 100% at 20% 0%,#341044 0%,#0b0d1a 62%,#05060c 100%)}
+.watch .placeholder .lab{font:800 10px system-ui;letter-spacing:1.8px;color:var(--k);text-transform:uppercase}
+.watch .placeholder b{display:block;font:900 clamp(23px,4vw,42px)/1 var(--imp);text-transform:uppercase;margin:6px 0 4px}
+.watch .placeholder small{display:block;color:var(--mute);font-size:12px;max-width:440px}
+.watch .placeholder .qr{position:absolute;right:18px;bottom:16px;width:88px;background:#fff;border-radius:10px;padding:6px}.watch .placeholder .qr img{display:block;width:100%;height:auto}
+.livegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+@media(max-width:560px){.livegrid{grid-template-columns:1fr}}
+.mini{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.mini b.big{display:block;font:900 30px var(--imp);color:var(--g);line-height:1}
+.mini small{display:block;color:var(--mute);font-size:11px;letter-spacing:.7px;text-transform:uppercase}
+.mini .nowtitle{font:900 20px/1.1 var(--imp);text-transform:uppercase;margin:4px 0 2px}
+.mini .nowart{font-size:13px;color:var(--mute)}
+.ql{display:grid;gap:7px}.ql .qi{display:flex;gap:8px;align-items:center;font-weight:700;font-size:13px}
+.ql .qn{font:900 17px var(--imp);color:var(--p);width:19px;text-align:center}.ql .qv{margin-left:auto;color:var(--g);font-weight:900}
+label.f{display:block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:11px 0 2px}
+input,select,textarea{width:100%;background:#080f1d;border:1px solid var(--line);border-radius:11px;color:var(--tx);padding:11px;font:inherit}
+button{border:1px solid var(--line);background:#1a2943;color:var(--tx);padding:11px 14px;border-radius:11px;font:inherit;font-weight:700;cursor:pointer}
+button.pri{background:var(--g);color:#041000;border-color:var(--g)}
+button.ghost{background:none}
+button.wide{width:100%;margin-top:10px}
+.status{min-height:20px;font-size:13px;color:var(--mute);margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:5px;font:700 11px system-ui;border:1px solid var(--line);border-radius:99px;padding:5px 9px;color:var(--mute);margin:0 5px 5px 0}
+.chip b{color:var(--tx)}.chip.g{color:var(--g);border-color:rgba(57,255,20,.4)}
+.guests{display:flex;flex-wrap:wrap;gap:0;margin-top:4px}
+.cta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.cta a{text-decoration:none;border:1px solid var(--line);border-radius:11px;padding:10px 13px;font-weight:800;font-size:13px;color:var(--tx)}
+.cta a:first-child{background:var(--k);border-color:var(--k);color:#15000b}
+.foot{color:var(--mute);font-size:12px;margin-top:22px;line-height:1.6}
+</style></head><body>
+<header class="top"><div class="brand"><img src="/brand/shikishaa-mark-v3.svg" alt="Shikishaa"><span>SHIKI<span>SHAA</span></span></div><nav><a href="/">The room</a><a href="/experience.html">Experiences</a><a href="/wall">Wall</a></nav></header>
+<div class="wrap">
+<section class="hero">
+  <span class="kicker">Digital room · The Trap House</span>
+  <h1>Watch from <em>home</em>.<br>Join from anywhere.</h1>
+  <p class="lede">The same night, for patrons outside Kenya. Join the digital room to see who else is in from abroad, follow what the room is playing and voting on, and watch the club stream when it is connected.</p>
+  <div style="margin-top:12px"><span class="pill" id="roomPill"><i></i> Connecting…</span> <span class="pill" id="clockPill">Nairobi --:--</span> <span class="pill" id="abroadPill">🌍 0 abroad</span></div>
+</section>
+
+<div class="grid">
+  <div>
+    <section class="card">
+      <h2>Live from The Trap House</h2>
+      <div class="watch" id="watch">
+        <div class="placeholder">
+          <span class="lab">● Live room board</span>
+          <b>The camera opens here when the club connects it.</b>
+          <small>Until then, this board follows the same night: now playing, the crowd queue and the room pulse. No sign-in needed.</small>
+          <span class="qr"><img src="/SHIKISHAAqrcode.png" alt="Scan to get in The Trap House"></span>
+        </div>
+      </div>
+      <p class="status" id="streamNote">Video stream: waiting for the club to connect one. The room board below is live.</p>
+      <div class="livegrid">
+        <div class="mini"><small>Now playing in Nairobi</small><div class="nowtitle" id="nowTitle">Waiting for the DJ</div><div class="nowart" id="nowArtist">The next track drops soon</div></div>
+        <div class="mini"><small>Crowd pulse tonight</small><b class="big" id="pulse">0</b><small id="roomStats">0 in the room</small></div>
+      </div>
+      <h3>Crowd vote queue</h3>
+      <div class="ql" id="roomQueue"><p class="mute" style="margin:0">Loading the queue…</p></div>
+      <div class="cta"><a href="/?tab=songs">Open the room app to vote and request</a><a href="/wall" target="_blank" rel="noopener">Open the club wall ↗</a></div>
+    </section>
+  </div>
+  <div>
+    <section class="card" id="joinCard">
+      <h2>Join the digital room</h2>
+      <p class="mute" style="margin:0">No account. Pick a name and your country so the room knows who is here from abroad.</p>
+      <label class="f" for="drName">Display name</label><input id="drName" maxlength="40" placeholder="e.g. Wanjiku in London" autocomplete="nickname">
+      <label class="f" for="drCountry">Country</label>
+      <input id="drCountry" maxlength="40" list="countryList" placeholder="e.g. United Kingdom" autocomplete="country-name">
+      <datalist id="countryList"><option>Kenya</option><option>Uganda</option><option>Tanzania</option><option>Rwanda</option><option>South Africa</option><option>Nigeria</option><option>Ghana</option><option>United Kingdom</option><option>United States</option><option>Canada</option><option>United Arab Emirates</option><option>Germany</option><option>Australia</option><option>Other</option></datalist>
+      <button class="pri wide" id="joinBtn">Join the digital room</button>
+      <button class="ghost wide" id="leaveBtn" hidden>Leave the room</button>
+      <div class="status" id="joinStatus"></div>
+    </section>
+    <section class="card">
+      <h2>In the room from abroad</h2>
+      <div id="countryChips"><p class="mute" style="margin:0">Be the first to join from your country.</p></div>
+      <h3>Who is here</h3>
+      <div class="guests" id="guestChips"><p class="mute" style="margin:0">No one in the digital room yet.</p></div>
+    </section>
+    <section class="card">
+      <h2>How the room works</h2>
+      <p class="mute" style="margin:0;font-size:13px">This room uses the same live board as The Trap House. When the club connects a stream, the video replaces the placeholder above. Nothing is charged to join. Votes and requests happen in the room app.</p>
+    </section>
+  </div>
+</div>
+<p class="foot">The digital room shows aggregate room activity and the display names people choose to share. It never asks for a phone number. Video is provided by the club's connected stream.</p>
+</div>
+<script src="/tonight.js"></script>
+<script src="/experience-api.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const esc = SHK.esc;
+  const API = window.ShkExperienceAPI;
+  let STREAM = '', joined = false;
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('tt_digital_guest') || 'null'); } catch (e) { return null; } })();
+  if (saved) { $('#drName').value = saved.name || ''; $('#drCountry').value = saved.country || ''; }
+
+  function tickClock() {
+    const now = new Date();
+    const t = now.toLocaleTimeString('en-KE', { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Nairobi' });
+    const d = now.toLocaleDateString('en-KE', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Africa/Nairobi' });
+    $('#clockPill').textContent = 'Nairobi ' + t + ' · ' + d;
+  }
+
+  function embedUrl(u) {
+    if (!u) return '';
+    u = String(u).trim();
+    let m = u.match(/(?:youtube\.com\/watch\?[^#]*v=|youtu\.be\/|youtube-nocookie\.com\/embed\/|youtube\.com\/live\/)([A-Za-z0-9_-]{6,})/);
+    if (m) return 'https://www.youtube-nocookie.com/embed/' + m[1] + '?autoplay=1&mute=1&rel=0';
+    return u;
+  }
+  function paintStream(state) {
+    const url = (state && state.stream_url) || '';
+    const open = !state || state.open !== false;
+    STREAM = url;
+    const note = $('#streamNote');
+    if (url && open) {
+      if ($('#watch').dataset.src !== url) {
+        $('#watch').dataset.src = url;
+        $('#watch').innerHTML = '<iframe src="' + esc(embedUrl(url)) + '" title="The Trap House live stream" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+      }
+      if (note) note.textContent = 'Live stream connected. The video plays above.';
+    } else if (!open) {
+      if (note) note.textContent = 'The digital room is closed right now. The live board below still follows the room when it opens.';
+    } else if (note) {
+      note.textContent = state && state.local ? 'Video stream: waiting for the club to connect one. The board below is ready to follow the room.' : 'Video stream: waiting for the club to connect one. The room board below is live.';
+    }
+  }
+  function paintRoom(state) {
+    if (!state) return;
+    const open = state.open !== false;
+    const pill = $('#roomPill');
+    pill.className = 'pill' + (open ? ' live' : '');
+    pill.innerHTML = '<i></i>' + (open ? 'Digital room open' : 'Digital room closed');
+    $('#abroadPill').textContent = '🌍 ' + Number(state.abroad || 0) + ' abroad';
+    paintStream(state);
+    const countries = state.countries || {}, ck = Object.keys(countries);
+    $('#countryChips').innerHTML = ck.length ? ck.map(c => '<span class="chip">' + esc(c) + ' · <b>' + Number(countries[c]) + '</b></span>').join('')
+      : '<p class="mute" style="margin:0">Be the first to join from your country.</p>';
+    const guests = state.guests || [];
+    $('#guestChips').innerHTML = guests.length ? guests.slice(0, 24).map(g => '<span class="chip">' + esc(g.name || 'Guest') + (g.country ? ' · ' + esc(g.country) : '') + '</span>').join('')
+      : '<p class="mute" style="margin:0">No one in the digital room yet.</p>';
+  }
+
+  async function refreshBoard() {
+    try {
+      const b = await SHK.rpc('shk_board', { p_device: SHK.DEV });
+      if (!b || typeof b !== 'object') return;
+      const n = b.now;
+      $('#nowTitle').textContent = n && n.title ? n.title : 'Waiting for the DJ';
+      $('#nowArtist').textContent = n ? [n.artist, n.bpm ? Math.round(n.bpm) + ' BPM' : ''].filter(Boolean).join(' · ') || 'The next track drops soon' : 'The next track drops soon';
+      $('#pulse').textContent = Number(b.pulse || 0).toLocaleString();
+      const stats = b.stats || {};
+      $('#roomStats').textContent = Number(stats.online || 0) + ' in the room · ' + Number(stats.guests || 0) + ' joined tonight';
+      const q = (b.queue || []).slice(0, 5);
+      $('#roomQueue').innerHTML = q.length ? q.map((r, i) => '<div class="qi"><span class="qn">' + (i + 1) + '</span><span>' + esc(r.title) + (r.artist ? ' <small class="mute">· ' + esc(r.artist) + '</small>' : '') + '</span><span class="qv">' + Number(r.v || 0) + '</span></div>').join('')
+        : '<p class="mute" style="margin:0">No requests yet. Open the room app to be first.</p>';
+    } catch (e) {}
+  }
+
+  async function refreshState() {
+    try { const st = await API.roomState(); paintRoom(st); }
+    catch (e) { const p = $('#roomPill'); p.className = 'pill'; p.innerHTML = '<i></i>Digital room offline'; }
+  }
+
+  async function joinRoom() {
+    const name = $('#drName').value.trim() || 'Guest';
+    const country = $('#drCountry').value.trim();
+    $('#joinStatus').textContent = 'Joining…';
+    try {
+      const st = await API.roomJoin(name, country);
+      if (!st || st.ok === false) throw new Error(st && st.why === 'bad_device' ? 'Reload the page and try again.' : 'Could not join right now.');
+      joined = true;
+      try { localStorage.setItem('tt_digital_guest', JSON.stringify({ name: name, country: country })); } catch (e) {}
+      $('#joinBtn').hidden = true; $('#leaveBtn').hidden = false;
+      $('#joinStatus').textContent = st.local ? 'You are in the digital room on this phone.' : 'You are in the digital room. Karibu!';
+      paintRoom(st);
+    } catch (e) { $('#joinStatus').textContent = e.message || 'Could not join right now.'; }
+  }
+  async function leaveRoom() {
+    await API.roomLeave();
+    joined = false;
+    try { localStorage.removeItem('tt_digital_guest'); } catch (e) {}
+    $('#joinBtn').hidden = false; $('#leaveBtn').hidden = true;
+    $('#joinStatus').textContent = 'You left the digital room.';
+    refreshState();
+  }
+  $('#joinBtn').addEventListener('click', joinRoom);
+  $('#leaveBtn').addEventListener('click', leaveRoom);
+
+  tickClock(); setInterval(tickClock, 1000);
+  refreshState(); refreshBoard();
+  setInterval(() => { if (!document.hidden) { refreshState(); refreshBoard(); } }, 5000);
+  setInterval(() => { if (joined) API.roomJoin($('#drName').value.trim() || 'Guest', $('#drCountry').value.trim()).catch(() => {}); }, 60000);
+})();
+</script></body></html>

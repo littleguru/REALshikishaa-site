@@ -246,6 +246,19 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 .opt2 button.on{border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}
 .opt2 button.on small{color:var(--g)}
 .shopitem img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;margin-bottom:6px;background:#000}
+/* ---- experiences, campaigns and sponsors ---- */
+.xpquick{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.xpquick button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;font-size:12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.xpquick button i{font-style:normal;font-size:22px}
+.xpcards{display:grid;gap:8px;margin-top:8px}
+.xpcard{background:var(--card2);border:1px solid var(--line);border-left:4px solid var(--edge,#b026ff);border-radius:14px;padding:11px 12px}
+.xpcard b{display:block;font-size:15px;line-height:1.25}
+.xpcard small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.xpcard p{font-size:13px}
+.xpcard .chips{margin:7px 0 0}
+.xpcard button{margin-top:8px}
+.xpcard .toprow{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.xpcard .toprow b{flex:1;min-width:0}
 </style></head><body><div id="patron">
 <header class="top">
 <div class="brand"><img src="/brand/shikishaa-mark-v3.svg" alt="Shikishaa" width="38" height="38"><b>SHIKI<span>SHAA</span></b></div>
@@ -272,7 +285,6 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <main>
 <div class="tab" id="p-songs">
 <section class="card g np" id="np"></section>
-<section class="card preview" id="prevbox"><span class="dot"></span><div class="mid"><b>Room preview</b><small id="prevst">Offline until the DJ opens audio</small></div><button class="sm" data-a="preview">Listen</button></section>
 <section id="t-req" class="card">
 <h2>Weka Wimbo <small>Request a song</small></h2>
 <input id="q" placeholder="Search a song or artist, e.g. Sauti Sol Melanin" enterkeyhint="search" autocomplete="off">
@@ -305,6 +317,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <h2>Recent Moments</h2><div id="moments" class="card"></div>
 </div>
 <div class="tab" id="p-connect" hidden>
+<section class="card k"><h2>Digital room <small>Join from abroad</small></h2><p class="priv" style="margin:0 0 8px">From another country? Join the Trap House digital room, follow the same live night and watch when the club stream is on.</p><a class="wide" href="/digital-room.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px">Enter the digital room ↗</a></section>
 <section class="card"><h2>Rooms <small>Independent venues, shared identity</small></h2><div id="connectv"></div><button class="wide" data-a="leavev">Change venue</button></section>
 <h2>Nani Anapanda Stage? <small>Who hits the stage next?</small></h2> <p class="mute" style="margin:0 0 10px">One free vote per artist. Every KSh 50 adds a vote.</p>
 <div id="trenda" class="trend"></div>
@@ -377,26 +390,54 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <a class="wide" href="/community#store" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:10px">See every artist &amp; the full store ↗</a></section>
 </div>
 <div class="tab" id="p-create" hidden>
-<section class="card g"><h2>Create an experience <small>Promoters · artists · DJs · patrons</small></h2>
-<p class="priv">Any of us can build a night. Pick who you are, pick the culture you build for, and name it. Your experiences are saved here on this phone.</p>
-<input id="xp-n" placeholder="Name, e.g. Nganya Nights · Green Trap Friday" maxlength="60">
-<p class="priv" style="margin:10px 0 4px">I am a</p>
-<div class="opt2" id="xp-k">
-<button class="on" data-a="xpk" data-v="promoter">Promoter<small>I bring the crowd</small></button>
-<button data-a="xpk" data-v="artist">Artist<small>I bring the work</small></button>
-<button data-a="xpk" data-v="dj">DJ<small>I bring the sound</small></button>
-<button data-a="xpk" data-v="patron">Creative patron<small>I bring the idea</small></button>
+<section class="card g">
+<span style="font:800 10px system-ui;letter-spacing:1.6px;color:var(--g)">FOR EVERYONE IN THE ROOM</span>
+<h2 style="margin:4px 0 2px">THE NIGHT IS YOURS</h2>
+<p class="priv" style="margin:0">Join what is live. Vote the next track. Win prizes. Start your own night. No sign-in needed.</p>
+<div class="xpquick">
+<button data-tab="songs"><i>🎵</i>Vote a track</button>
+<button data-a="xpwin"><i>🎁</i>Win prizes</button>
+<button data-tab="shop"><i>👕</i>Shop merch</button>
+<button data-tab="connect"><i>🌍</i>Digital room</button>
 </div>
-<p class="priv" style="margin:10px 0 4px">Culture or scene</p>
-<div class="chips" id="xp-c"></div>
-<input id="xp-v" placeholder="Venue or area, e.g. Alfakher, Nairobi" maxlength="60">
-<input id="xp-d" type="datetime-local" aria-label="When">
-<textarea id="xp-about" rows="3" maxlength="240" placeholder="What happens there? (240 characters)"></textarea>
-<button class="pri wide" data-a="xpcreate">Create experience</button>
-<p class="priv" id="xpmsg" style="margin:8px 0 0"></p>
-<div id="xplist" style="margin-top:6px"></div>
 </section>
-<a class="wide" href="/roster.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px">Discover artists ↗</a>
+<section class="card g"><h2>Live now <small>Join with one tap</small></h2>
+<p class="priv" style="margin:0 0 4px">What is happening in the room tonight. Tap join and you are in.</p>
+<div id="xp-live" class="xpcards"><p class="mute" style="margin:8px 0 0">Loading what is live…</p></div>
+</section>
+<section class="card k" id="xpspon"><h2>Win prizes <small>Vote · join · win</small></h2>
+<p class="priv" style="margin:0 0 4px">Sponsors put up prizes for the room. Do the action on your phone and get a draw entry. No account needed.</p>
+<div id="xp-splist" class="xpcards"><p class="mute" style="margin:8px 0 0">Loading prizes…</p></div>
+</section>
+<section class="card" id="xpstart"><h2>Start your own night <small>No sign-in needed</small></h2>
+<p class="priv">Have an idea for the room? Name it, pick the vibe and put it live. Your people join with your code.</p>
+<input id="xp-n" placeholder="Name your night, e.g. Friday Trap Nights" maxlength="60">
+<p class="priv" style="margin:10px 0 4px">Pick the vibe</p>
+<div class="chips" id="xp-c"></div>
+<input id="xp-v" placeholder="Where? e.g. The Trap House, Alfakher" maxlength="60">
+<input id="xp-d" type="datetime-local" aria-label="When">
+<textarea id="xp-about" rows="3" maxlength="240" placeholder="What happens? e.g. Vote the next track, win a prize, meet your people."></textarea>
+<button class="pri wide" data-a="xpcreate">Put my night live</button>
+<p class="priv" id="xpmsg" style="margin:8px 0 0"></p>
+</section>
+<section class="card" id="xpgoal"><h2>Set a goal for your night <small>No sign-in needed</small></h2>
+<p class="priv">Want more people to join, vote or come back? Pick a goal and a number. We count it for you.</p>
+<label class="priv" for="cExp" style="display:block;margin-top:8px">Your night</label>
+<select id="cExp"></select>
+<input id="cName" maxlength="60" placeholder="Goal name, e.g. First 100 join free shot">
+<div class="opt2"><select id="cObj" aria-label="What do you want?"><option value="participation">More people join</option><option value="revenue">More sales</option><option value="awareness">More buzz</option><option value="loyalty">More return visits</option><option value="signups">More sign-ups</option></select><select id="cKpi" aria-label="What we count"><option value="entries">People taking part</option><option value="spend">Sales (KSh)</option><option value="votes">Votes</option><option value="shares">Shares</option><option value="returns">Return visits</option></select></div>
+<input id="cTarget" type="number" min="1" value="100" aria-label="How many people?">
+<button class="pri wide" data-a="campcreate">Start the goal</button>
+<p class="priv" id="campaignStatus" style="margin:8px 0 0"></p>
+<div id="xp-camplist" class="xpcards" style="margin-top:8px"></div>
+</section>
+<section class="card"><h2>Your nights</h2><div id="xplist"><p class="mute" style="margin:8px 0 0">Nights you start show here.</p></div></section>
+<section class="card k"><h2>Watch from anywhere <small>Digital room</small></h2>
+<p class="priv">In another country? Join the Trap House digital room, follow the same live night and watch when the club stream is on.</p>
+<a class="wide" href="/digital-room.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px">Enter the digital room ↗</a>
+</section>
+<a class="wide" href="/experience.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:8px">See all experiences ↗</a>
+<a class="wide" href="/roster.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:8px">Discover artists ↗</a>
 </div>
 <div class="tab" id="p-me" hidden>
 <section class="card"><h2>You</h2>
@@ -512,6 +553,8 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <div class="pe"><div class="tick bad">!</div><b id="pem"></b><div class="pbtns" style="margin-top:14px"><button data-a="paydone">Close</button><button class="mpb" data-a="payretry">Try again</button></div></div>
 </div></div>
 <p id="toast" hidden></p>
+<script src="/tonight.js"></script>
+<script src="/experience-api.js"></script>
 <script>
 /* ===== config: project root only — never put /rest/v1 on this URL ===== */
 const SUPABASE_URL='https://eygqsukulturxmbjhaxq.supabase.co';
@@ -589,7 +632,7 @@ const sbx=()=>Promise.reject(new Error('off'));
 
 const THEMES=[{id:'nairobi-future',n:'Nairobi 2040',c:'Chromed skyline, green matatu lights, bass you can see.',g:'#39ff14',p:'#7c4dff',k:'#00e5ff'},{id:'mtaa-metaverse',n:'Mtaa to Metaverse',c:'Estate slang meets avatars. No gatekeepers, just the group chat live.',g:'#f5c518',p:'#ff3d00',k:'#00e5ff'},{id:'matatu-midnight',n:'Matatu Midnight',c:'Chrome, graffiti and a subwoofer rattling the shutters at 2am.',g:'#00ffa3',p:'#ff2e93',k:'#ffd400'},{id:'koroga-corner',n:'Koroga Corner',c:'Nyama choma smoke, blankets, and the best argument in the room.',g:'#ffb300',p:'#e64a19',k:'#ffe082'},{id:'rhumba-rebels',n:'Rhumba Rebels',c:'Lingala guitars and old Nairobi, for people who never sit down.',g:'#ffd400',p:'#b026ff',k:'#ff5252'},{id:'roots-future',n:'Roots \u00d7 Future',c:'Drum patterns older than the club, cut with new machines.',g:'#d4a017',p:'#1f8a4c',k:'#c45c26'},{id:'east-african',n:'East African Frequencies',c:'Bongo, gengetone and amapiano on one dial.',g:'#00e5ff',p:'#b026ff',k:'#ff2e93'},{id:'afro-futuristic',n:'Afro Futuristic Nights',c:'Sunset synths, gold light, tomorrow\u2019s Nairobi.',g:'#d6ff3d',p:'#5b2bff',k:'#ff4d9a'}];
 const VENUES=[{id:'trap-house',name:'The Trap House',area:'Nairobi',theme:'nairobi-future',blurb:'See what’s happening, connect with the crowd and make your mark.',hint:'DJ playing · Live crowd'},{id:'bg10',name:'BG10',area:'Nairobi',theme:'mtaa-metaverse',blurb:'Independent room: its own events, DJ queue, audience and gifts.',hint:'Own queue · Own door'}];
-let venueId=null,dbOk=false,netReady=false,previewOn=false;
+let venueId=null,dbOk=false,netReady=false;
 const currentVenue=()=>VENUES.find(v=>v.id===venueId)||null;
 const useLocalRoom=()=>!!venueId&&venueId!=='trap-house'&&!netReady;
 function loadNet(){try{return JSON.parse(ls.get('shk_net')||'{}')}catch(e){return{}}}
@@ -605,7 +648,7 @@ async function pingDb(){
 }
 function experienceAPI(v){
  const th=ls.get('shk_theme')||(v&&v.theme)||'nairobi-future';
- return{platform:'shikishaa',product:'audience',venue:v?{id:v.id,name:v.name,area:v.area}:null,theme:th,assets:{palette:th},preview:{mode:previewOn?'audio':'off',delay_ms:8000,target:'dj-booth'},permissions:{camera:false,mic:!!previewOn,wall:!!consent().wall},interactions:['request','vote','gift','jaba']};
+ return{platform:'shikishaa',product:'audience',venue:v?{id:v.id,name:v.name,area:v.area}:null,theme:th,assets:{palette:th},preview:{mode:'off',delay_ms:0,target:'dj-booth'},permissions:{camera:false,mic:false,wall:!!consent().wall},interactions:['request','vote','gift','jaba']};
 }
 window.ShikishaaExperience={get:()=>experienceAPI(currentVenue())};
 function paintTonight(){
@@ -783,28 +826,89 @@ const CULTURES=[
  {id:'gospel',n:'Gospel',c:'Sunday sound in a Saturday room.'},
  {id:'mbalax',n:'Mbalax / Congolese',c:'Sabar drums and Lingala guitars for the grown crowd.'},
  {id:'coastal',n:'Coastal Swahili',c:'Chakacha, bongo and beach nights from Mombasa to Malindi.'}];
-let xpKind='promoter',xpCul=new Set();
-const getXp=()=>{try{const a=JSON.parse(ls.get('tt_exps')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
-function paintXp(){
+let xpKind='patron',xpCul=new Set(),xpLive=[],xpMine=[],xpCampaigns=[],xpSponsors=[];
+const xpApi=()=>window.ShkExperienceAPI;
+const xpCulName=id=>(CULTURES.find(c=>c.id===id)||{}).n||String(id||'Trap House Culture');
+const xpWhy=w=>({title_too_short:'Give your night a name of at least 3 characters.',title_too_long:'Keep the name under 70 characters.',unknown_theme:'Pick a vibe first.',bad_device:'Reload the page and try again.',enough:'You have reached the limit for this phone.',name_too_short:'Give your goal a name.',no_experience:'Start or pick a night first.',not_owner:'Only the creator can change this night.'}[w]||'Could not save it. Try again.');
+const xpGoalName=id=>({participation:'more people join',revenue:'more sales',awareness:'more buzz',loyalty:'more return visits',signups:'more sign-ups'}[id]||id||'more people join');
+const xpKpiName=id=>({entries:'people taking part',spend:'sales (KSh)',votes:'votes',shares:'shares',returns:'return visits'}[id]||id||'people taking part');
+function paintXpCultures(){
  const box=$('#xp-c');if(!box)return;
  box.innerHTML=CULTURES.map(c=>`<button class="theme${xpCul.has(c.id)?' on':''}" data-a="xpc" data-id="${c.id}" title="${esc(c.c)}">${esc(c.n)}</button>`).join('');
- const list=getXp();
- $('#xplist').innerHTML=list.length?list.map(x=>`<div class="row"><div class="mid"><b>${esc(x.name)}</b><small>${esc((CULTURES.find(c=>c.id===x.cultures[0])||{}).n||'Culture')}${x.venue?' · '+esc(x.venue):''}${x.when?' · '+esc(fmtWhen(x.when)):''}</small></div><span class="chip">${esc(x.kind)}</span></div>`).join(''):'<p class="mute" style="margin:8px 0 0">Nothing yet. Your first experience shows here.</p>';
 }
-function xpCreate(){
+function xpJoinCard(x){
+ const live=x.status==='live';
+ return `<div class="xpcard" style="--edge:${esc(((x.palette||'#b026ff').split(',')[0]))}"><div class="toprow"><b>${esc(x.title)}</b>${live?'<span class="live" style="font-size:10px;padding:4px 8px">LIVE</span>':''}${x.is_sample?'<span class="chip">SAMPLE</span>':''}</div><small>${esc(x.theme_label||xpCulName(x.theme))}${x.venue?' · '+esc(x.venue):''}${x.sponsor?' · prize by '+esc(x.sponsor):''}</small>${x.brief?`<p style="margin:6px 0 0">${esc(x.brief)}</p>`:''}<div class="chips"><span class="chip">👥 <b>${Number(x.people||0)}</b> joined</span><span class="chip">code <b>${esc(x.code||'')}</b></span></div><button class="pri sm" data-a="xpjoin" data-code="${esc(x.code||'')}">Join · one tap</button></div>`;
+}
+function paintXpLists(){
+ const opts=[...xpMine,...xpLive].filter((x,i,a)=>x.id&&a.findIndex(y=>y.id===x.id)===i);
+ const sel=$('#cExp');if(sel){const cur=sel.value;sel.innerHTML=opts.length?opts.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}${x.code?' · '+esc(x.code):''}</option>`).join(''):'<option value="">Create an experience first</option>';if(cur&&opts.some(x=>x.id===cur))sel.value=cur;}
+ const mine=$('#xplist');if(mine){mine.innerHTML=xpMine.length?xpMine.map(x=>`<div class="row"><div class="mid"><b>${esc(x.title)}</b><small>${esc(x.theme_label||xpCulName(x.theme))}${x.code?' · code '+esc(x.code):''} · ${Number(x.people||0)} joined</small></div><div style="display:flex;flex-direction:column;gap:5px"><span class="chip">${x.status==='live'?'LIVE':esc(x.status||'live')}</span><button class="sm" data-a="xptoggle" data-id="${esc(x.id)}" data-to="${x.status==='live'?'closed':'live'}">${x.status==='live'?'Close':'Go live'}</button></div></div>`).join(''):'<p class="mute" style="margin:8px 0 0">Nights you start show here.</p>';}
+ const camp=$('#xp-camplist');if(camp){camp.innerHTML=xpCampaigns.length?xpCampaigns.map(c=>`<div class="xpcard" style="--edge:#39ff14"><div class="toprow"><b>${esc(c.name)}</b><span class="chip">${c.status==='live'?'ON':esc(c.status||'live')}</span></div><small>${esc(c.experience||'Your night')} · ${esc(xpGoalName(c.objective))} · counted by ${esc(xpKpiName(c.kpi))} · target ${Number(c.target||0)}</small></div>`).join(''):'';}
+}
+function paintSponsors(){
+ const box=$('#xp-splist');if(!box)return;
+ const label={vote:'Vote for the next track',join:'Join the experience',request:'Request a song',boost:'Boost a track',share:'Share the night',score:'Score the set'};
+ box.innerHTML=xpSponsors.length?xpSponsors.map(s=>`<div class="xpcard" style="--edge:${esc(s.sponsor_color||'#ff2e93')}"><div class="toprow"><b>${esc(s.title)}</b>${s.is_sample?'<span class="chip">EXAMPLE</span>':''}</div><small>Sponsored by <b>${esc(s.sponsor)}</b>${s.open===false?' · closed':''}</small>${s.prize?`<p style="margin:6px 0 0"><b>Prize:</b> ${esc(s.prize)}</p>`:''}<div class="chips"><span class="chip">${esc(label[s.action]||s.action||'Take part')}</span><span class="chip">🎟 <b>${Number(s.my_entries||0)}</b> your entries</span><span class="chip">${Number(s.entries||0)} entries so far</span></div>${s.terms?`<small style="margin-top:6px">${esc(s.terms)}</small>`:''}${s.action==='vote'?`<small style="color:var(--g);margin-top:6px">Vote on a song in Songs to enter the draw.</small>`:s.action==='join'&&s.open!==false?`<button class="sm pri" data-a="spenter" data-id="${esc(s.id)}" data-code="${esc(s.experience_code||'')}">Join and enter draw</button>`:`<small style="color:var(--g);margin-top:6px">Do this action in the room to enter.</small>`}</div>`).join(''):'<p class="mute" style="margin:8px 0 0">No sponsored experiences are open right now.</p>';
+}
+function paintXp(){
+ paintXpCultures();
+ const API=xpApi();if(!API)return;
+ API.listLive().then(list=>{xpLive=Array.isArray(list)?list:[];const el=$('#xp-live');if(el)el.innerHTML=xpLive.length?xpLive.map(xpJoinCard).join(''):'<p class="mute" style="margin:8px 0 0">No live experiences right now. Create one below.</p>';paintXpLists()}).catch(()=>{const el=$('#xp-live');if(el)el.innerHTML='<p class="mute" style="margin:8px 0 0">The live list is not reachable right now.</p>'});
+ API.mine().then(list=>{xpMine=Array.isArray(list)?list:[];paintXpLists()}).catch(()=>{});
+ API.campaigns().then(list=>{xpCampaigns=Array.isArray(list)?list:[];paintXpLists()}).catch(()=>{});
+ API.sponsored().then(list=>{xpSponsors=Array.isArray(list)?list:[];paintSponsors()}).catch(()=>{const box=$('#xp-splist');if(box)box.innerHTML='<p class="mute" style="margin:8px 0 0">Sponsored experiences are not reachable right now.</p>'});
+}
+async function xpCreate(){
  const name=$('#xp-n').value.trim(),where=$('#xp-v').value.trim(),when=$('#xp-d').value,about=$('#xp-about').value.trim();
+ const theme=[...xpCul][0]||'';
  if(!name){toast('Give your experience a name.');return}
- if(!xpCul.size){toast('Pick at least one culture.');return}
- const list=getXp();list.unshift({id:'xp'+Date.now().toString(36),name,kind:xpKind,cultures:[...xpCul],venue:where,when:when?new Date(when).toISOString():'',about,t:Date.now()});
- ls.set('tt_exps',JSON.stringify(list.slice(0,40)));
- $('#xp-n').value=$('#xp-v').value=$('#xp-about').value='';$('#xp-d').value='';xpCul.clear();
- if($('#xpmsg'))$('#xpmsg').textContent='Saved on this phone. It shows in your list below and in the roster call. The database takes experiences when the experiences table is live.';
- paintXp();toast('Experience created.');
- rpc('experience_create',{p_title:name,p_kind:xpKind,p_theme:[...xpCul][0]||'green-trap',p_venue:where,p_starts:when?new Date(when).toISOString():null,p_about:about}).catch(()=>{});
+ if(!theme){toast('Pick at least one culture.');return}
+ const API=xpApi();if(!API){toast('Experience service is still loading. Try again.');return}
+ const msg=$('#xpmsg');if(msg)msg.textContent='Creating your experience…';
+ try{
+  const r=await API.create({title:name,theme,business:where,venue:where||'The Trap House',brief:about,sponsor:'',budget:0,starts:when?new Date(when).toISOString():null,status:'live',kind:xpKind});
+  if(!r||r.ok===false)throw new Error(xpWhy(r&&r.why));
+  $('#xp-n').value=$('#xp-v').value=$('#xp-about').value='';$('#xp-d').value='';xpCul.clear();paintXpCultures();
+  if(msg)msg.textContent=(r.local?'Saved on this phone. The live API opens when the database update runs. Join code ':'Created and live for the crowd. Join code ')+r.code+'.';
+  toast('Experience created.');paintXp();
+ }catch(e){if(msg)msg.textContent=e.message||'Could not create it. Try again.';toast(e.message||'Could not create it.')}
 }
-function togglePreview(){
- previewOn=!previewOn;setHead();
- toast(previewOn?'Audio preview is simulated with a delay. Video stays DJ-authorised and aimed at the booth.':'Preview off.')}
+async function xpCampaign(){
+ const exp=$('#cExp').value,name=$('#cName').value.trim();
+ if(!exp){toast('Create or pick an experience first.');return}
+ if(name.length<2){toast('Name the campaign.');return}
+ const API=xpApi();if(!API){toast('Experience service is still loading. Try again.');return}
+ const msg=$('#campaignStatus');if(msg)msg.textContent='Saving your campaign…';
+ try{
+  const opt=$('#cExp').selectedOptions&&$('#cExp').selectedOptions[0];
+  const r=await API.campaign({experience:exp,experienceTitle:opt?opt.textContent.split(' · ')[0]:'',name,objective:$('#cObj').value,kpi:$('#cKpi').value,target:Number($('#cTarget').value)||0,budget:Number(($('#cBudget')||{}).value)||0});
+  if(!r||r.ok===false)throw new Error(xpWhy(r&&r.why));
+  if(msg)msg.textContent=r.local?'Saved on this phone. The live API opens when the database update runs.':'Goal started for your night.';
+  $('#cName').value='';toast('Goal started.');paintXp();
+ }catch(e){if(msg)msg.textContent=e.message||'Could not save the campaign.';toast(e.message||'Could not save the campaign.')}
+}
+async function xpJoin(code){
+ const API=xpApi();if(!API)return;
+ try{const r=await API.join(code,'in_app');if(!r||r.ok===false)throw new Error(r&&r.why==='not_live'?'That experience is not live right now.':'That code is not recognised.');toast(r.local?'Joined on this phone.':'You are in · '+(r.title||'the experience'));enterSponsors('join',code);paintXp();}catch(e){toast(e.message||'Could not join. Try again.')}
+}
+async function xpToggle(id,to){
+ const API=xpApi();if(!API)return;try{const r=await API.status(id,to);if(!r||r.ok===false)throw new Error(xpWhy(r&&r.why));toast(to==='live'?'Experience is live.':'Experience closed.');paintXp();}catch(e){toast(e.message||'Could not change the experience.')}
+}
+async function enterSponsors(action,ref){
+ const API=xpApi();if(!API)return;
+ if(!xpSponsors.length){try{xpSponsors=await API.sponsored()}catch(e){return}}
+ let best=null;
+ for(const s of xpSponsors){
+  if(!s||s.action!==action||s.open===false)continue;
+  try{const r=await API.enterSponsor(s.id,action,ref);if(r&&r.ok&&r.entered)best={s,r}}catch(e){}
+ }
+ if(best){toast('Draw entry added: '+best.s.sponsor+' · '+best.r.entries+' entr'+(best.r.entries==1?'y':'ies'));paintSponsors()}
+}
+async function xpEnterJoin(b){
+ const code=b.dataset.code;if(code)await xpJoin(code);
+ await enterSponsors('join',code||b.dataset.id);
+}
 function paintAI(){
  const el=$('#aiout');if(!el)return;
  const L=ranked(),top=L[0],energy=heatLabel(heat);
@@ -871,7 +975,6 @@ function setHead(){
  $('#vname').textContent=String(v.name||ven.v||'').toUpperCase();$('#varea').textContent='📍 '+(v.area||ven.a||'Nairobi');$('#vdj').textContent=ven.d||'DJ';
  const av=$('#djav');av.textContent=(String(ven.d||'D').trim()[0]||'D').toUpperCase();av.style.cssText=avStyle(ven.d);
  document.body.dataset.theme=v.theme||'nairobi-future';
- const pb=$('#prevbox');if(pb){pb.classList.toggle('live',previewOn);$('#prevst').textContent=previewOn?'DJ-authorised audio preview · delayed':'Offline until the DJ opens audio'}
 }
 function render(){
  if(!loaded)return;
@@ -1095,8 +1198,8 @@ async function paygo(){
    not connected yet, the room shows the artists' own merch as a placeholder so the shop is
    never an empty page. Placeholder rows are marked and cannot be bought. */
 const LOCAL_MERCH=[
- {id:'local-baldcult-tee',seller:'Baldcult',title:'Trap House tee · black',category:'Tee · print on front and back',price_kes:2500,img:'/artists/merch-trap.webp',local:true},
- {id:'local-mwao-tee',seller:'MWAOO AHUH',title:'Trap House tee · white',category:'Tee · front print',price_kes:2500,img:'/artists/merch-trap.webp',local:true},
+ {id:'local-baldcult-tee',seller:'Baldcult',title:'Trap House tee · black',category:'Tee · print on front and back',price_kes:2500,img:'/artists/merch-trap.svg',local:true},
+ {id:'local-mwao-tee',seller:'MWAOO AHUH',title:'Trap House tee · white',category:'Tee · front print',price_kes:2500,img:'/artists/merch-white.svg',local:true},
  {id:'local-mlami-print',seller:'Mlami Official',title:'Night print · numbered',category:'Art print',price_kes:1500,img:'',local:true}
 ];
 let shopItems=null,shopPick='all';
@@ -1144,7 +1247,7 @@ async function shopBuy(id){
 async function vote(id){
  if(voted.has(id)){toast('Free vote used. Boost it with 💸 to add more.');return}
  voted.add(id);saveVoted();if(reqs[id])reqs[id].v=(reqs[id].v||0)+1;render();
- try{await rpcQ('vote_request',{p_device:DEV,p_id:id})}catch(e){voted.delete(id);saveVoted();toast(friendly(e))}
+ try{const r=await rpcQ('vote_request',{p_device:DEV,p_id:id});if(!(r&&r.queued))enterSponsors('vote',id)}catch(e){voted.delete(id);saveVoted();toast(friendly(e))}
 }
 /* ---- BPM without tapping the beat ----
    Deezer sends a tempo for many tracks (track.bpm). Where it is 0 or missing, we measure
@@ -1396,8 +1499,12 @@ document.addEventListener('click',async e=>{
   else if(a==='jaba'){JABA_CUR=b.dataset.id;ls.set('tt_jabaroom',JABA_CUR);paintTalk()}
   else if(a==='xpk'){xpKind=b.dataset.v;document.querySelectorAll('#xp-k button').forEach(x=>x.classList.toggle('on',x.dataset.v===xpKind))}
   else if(a==='xpc'){const cid=b.dataset.id;if(xpCul.has(cid))xpCul.delete(cid);else xpCul.add(cid);paintXp()}
+  else if(a==='xpwin'){const el=$('#xpspon');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
   else if(a==='xpcreate')xpCreate();
-  else if(a==='preview')togglePreview();
+  else if(a==='campcreate')xpCampaign();
+  else if(a==='xpjoin')xpJoin(b.dataset.code);
+  else if(a==='spenter')xpEnterJoin(b);
+  else if(a==='xptoggle')xpToggle(b.dataset.id,b.dataset.to);
   else if(a==='redeemg')redeemGift(b.dataset.id);
   else if(a==='redeemt')redeemTicket(b.dataset.id);
   else if(a==='kcheck')await doCheckin($('#kcode').value);
@@ -1573,7 +1680,6 @@ loadMilestones();
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='msel')milestoneHint()});
 
 </script>
-<script src="/tonight.js"></script>
 <script>
 /* Tonight: golden request, freestyle round, crowd set scores, awards.
    Separate from the booth script on purpose: if any of it fails to load the
