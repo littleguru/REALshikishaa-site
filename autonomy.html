@@ -53,11 +53,26 @@ label.f{display:block;font-size:11px;letter-spacing:1.2px;text-transform:upperca
 @media(max-width:600px){.two{grid-template-columns:1fr}}
 .limits{margin:8px 0 0;padding-left:18px;color:#cfd6e6;font-size:13px}
 .foot{color:var(--mute);font-size:12px;margin-top:22px;line-height:1.6}
+.login{max-width:430px;margin:10vh auto}
+.login .card{padding:22px}
+.login h1{font-size:32px}
+.navbtn{border:1px solid var(--line);background:#1a2943;color:var(--tx);padding:8px 10px;border-radius:10px;font:700 12px system-ui;cursor:pointer}
 </style></head><body>
 <header class="top"><b>SHIKI<span>SHAA</span> AI</b><nav>
-<a href="/">Room</a><a href="/venue-dashboard.html">Venue</a><a href="/experience.html">Experiences</a><a href="/wall">Wall</a>
+<a href="/">Room</a><a href="/venue-dashboard.html">Venue</a><a href="/experience.html">Experiences</a><a href="/wall">Wall</a><button class="navbtn" id="signout" hidden>Sign out</button>
 </nav></header>
-<div class="wrap">
+<div class="wrap login" id="login">
+  <div class="card">
+    <span class="kicker">Staff only</span>
+    <h1>Shikishaa AI <em>admin</em></h1>
+    <p class="muted" style="color:#cfd6e6;margin:0 0 12px">Sign in with the owner account. Patrons never see this console. Suggestions are sent to each stakeholder's phone inbox and the AI runs in the background.</p>
+    <label class="f" for="lgEmail">Owner email</label><input id="lgEmail" type="email" autocomplete="username" placeholder="Owner email">
+    <label class="f" for="lgPass">Password</label><input id="lgPass" type="password" autocomplete="current-password" placeholder="Password">
+    <div style="margin-top:12px"><button class="pri" id="lgBtn">Sign in</button></div>
+    <div class="status" id="lgMsg"></div>
+  </div>
+</div>
+<div class="wrap" id="app" hidden>
 <section style="padding-top:12px">
   <span class="kicker">Layer 1 · live autopilot &nbsp;·&nbsp; Layer 2 · AI assist for every stakeholder</span>
   <h1>Shikishaa runs the <em>night</em> with you.</h1>
@@ -89,7 +104,7 @@ label.f{display:block;font-size:11px;letter-spacing:1.2px;text-transform:upperca
 
 <section class="card">
   <div class="row" style="border:0;padding-top:0">
-    <div><h2 style="margin:0">Layer 2 · Assist every stakeholder</h2><small>Pick a role. See what the AI suggests now. Send it to their inbox.</small></div>
+    <div><h2 style="margin:0">Layer 2 · Assist every stakeholder</h2><small>Pick a role. The AI sends suggestions to that stakeholder's phone inbox. It runs in the background.</small></div>
     <button class="sm" id="dispatchAll">Send to all roles</button>
   </div>
   <div class="roles" id="roles"></div>
@@ -100,7 +115,7 @@ label.f{display:block;font-size:11px;letter-spacing:1.2px;text-transform:upperca
 
 <section class="card">
   <div class="row" style="border:0;padding-top:0">
-    <div><h2 style="margin:0">Inbox</h2><small>What the AI has sent to each role.</small></div>
+    <div><h2 style="margin:0">Inbox</h2><small>Suggestions delivered to each stakeholder's phone.</small></div>
     <button class="sm" id="seenAll">Mark all read</button>
   </div>
   <div class="roles" id="inboxRoles"></div>
@@ -123,7 +138,60 @@ label.f{display:block;font-size:11px;letter-spacing:1.2px;text-transform:upperca
     ['crowd', 'The crowd'], ['dj', 'DJ'], ['venue', 'Venue'], ['brands', 'Brands'],
     ['artists', 'Artists'], ['promoters', 'Promoters']
   ];
-  let role = 'crowd', inboxRole = '', STATE = null, busy = false;
+  let role = 'crowd', inboxRole = '', STATE = null, busy = false, started = false;
+
+  /* Admin gate: only a signed-in owner account can open this console. */
+  function showLogin(msg) {
+    var l = document.getElementById('login'), a = document.getElementById('app'), so = document.getElementById('signout');
+    if (l) l.hidden = false; if (a) a.hidden = true; if (so) so.hidden = true;
+    var m = document.getElementById('lgMsg'); if (m) { m.textContent = msg || ''; m.style.color = msg ? '#ff7a9c' : ''; }
+  }
+  function enterConsole() {
+    var l = document.getElementById('login'), a = document.getElementById('app'), so = document.getElementById('signout');
+    if (l) l.hidden = true; if (a) a.hidden = false; if (so) so.hidden = false;
+    if (started) return; started = true;
+    paintRoles(); refreshAll();
+    setInterval(async () => {
+      if (busy || !STATE || !STATE.autopilot) return;
+      busy = true;
+      try { const r = await SHK.rpc('shk_ai_run', { p_trigger: 'console' }); if (r && r.ran) { loadInbox(); loadLog(); loadState(); } } catch (e) {}
+      busy = false;
+    }, 65000);
+    setInterval(() => { if (!document.hidden) { loadState(); } }, 30000);
+  }
+  async function boot() {
+    const tok = sessionStorage.getItem('shk_ai_access') || '';
+    if (!tok) { showLogin(''); return; }
+    SHK.token = tok;
+    try {
+      const r = await SHK.rpc('shk_my_role');
+      if (!['owner', 'director', 'admin'].includes(String(r || '').toLowerCase())) { SHK.token = ''; showLogin('This console is for the owner account only.'); return; }
+      enterConsole();
+    } catch (e) { SHK.token = ''; showLogin('Sign in with the owner account.'); }
+  }
+  async function signIn() {
+    const em = document.getElementById('lgEmail').value.trim(), pw = document.getElementById('lgPass').value, m = document.getElementById('lgMsg');
+    if (!em || !pw) { m.textContent = 'Enter your email and password.'; return; }
+    m.textContent = 'Signing in…';
+    try {
+      const r = await fetch(SHK.url + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SHK.key }, body: JSON.stringify({ email: em, password: pw }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.access_token) throw new Error(d.error_code || d.msg || d.message || 'Sign-in failed');
+      sessionStorage.setItem('shk_ai_access', d.access_token);
+      SHK.token = d.access_token;
+      document.getElementById('lgPass').value = '';
+      const rl = await SHK.rpc('shk_my_role');
+      if (!['owner', 'director', 'admin'].includes(String(rl || '').toLowerCase())) { sessionStorage.removeItem('shk_ai_access'); SHK.token = ''; showLogin('This console is for the owner account only.'); return; }
+      document.getElementById('lgMsg').textContent = '';
+      enterConsole();
+    } catch (e) { m.textContent = 'Could not sign in. Check the email and password.'; }
+  }
+  const lgBtn = document.getElementById('lgBtn');
+  if (lgBtn) lgBtn.addEventListener('click', signIn);
+  const lgPass = document.getElementById('lgPass');
+  if (lgPass) lgPass.addEventListener('keydown', e => { if (e.key === 'Enter') signIn(); });
+  const soBtn = document.getElementById('signout');
+  if (soBtn) soBtn.addEventListener('click', () => { sessionStorage.removeItem('shk_ai_access'); SHK.token = ''; location.reload(); });
 
   function status(msg, bad) { const el = $('#aiStatus'); el.textContent = msg || ''; el.style.color = bad ? '#ff7a9c' : ''; }
 
@@ -239,16 +307,6 @@ label.f{display:block;font-size:11px;letter-spacing:1.2px;text-transform:upperca
   });
   $('#refresh').addEventListener('click', refreshAll);
 
-  /* keep the autopilot engine ticking while this console is open */
-  setInterval(async () => {
-    if (busy || !STATE || !STATE.autopilot) return;
-    busy = true;
-    try { const r = await SHK.rpc('shk_ai_run', { p_trigger: 'console' }); if (r && r.ran) { loadInbox(); loadLog(); loadState(); } } catch (e) {}
-    busy = false;
-  }, 65000);
-
-  paintRoles();
-  refreshAll();
-  setInterval(() => { if (!document.hidden) { loadState(); } }, 30000);
+  boot();
 })();
 </script></body></html>

@@ -57,11 +57,11 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:2vmin;p
 .mp{background:#12b24f;color:#fff;font:900 2vmin var(--imp);padding:.6vmin 1.4vmin;border-radius:1vmin;letter-spacing:.2vmin}
 .door{display:flex;align-items:center;gap:1.4vmin;background:#fff;color:#000;border-radius:1.4vmin;padding:.8vmin 1.4vmin .8vmin .8vmin}.door svg{width:11vmin;height:11vmin;display:block}.door b{display:block;font:900 2vmin var(--imp);letter-spacing:.2vmin}.door small{font-size:1.5vmin;font-family:monospace;color:#333}
 .cta{font-size:2.2vmin;color:var(--g);font-weight:800}
-#tk{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:radial-gradient(circle at 50% 40%,#2a0d47 0,#070a12 70%);padding:5vmin;text-align:center}
+#tk{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:radial-gradient(circle at 50% 40%,#2a0d47 0,#070a12 70%);padding:5vmin;text-align:center}
 #tk.on{display:grid;animation:in .6s cubic-bezier(.2,.8,.3,1)}@keyframes in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 #tk .lab{font:800 3.2vmin system-ui;letter-spacing:.4vmin;color:var(--g);margin-bottom:2vmin}#tk .huge{font:900 14vmin/1 var(--imp);text-transform:uppercase;color:var(--g);text-shadow:0 0 3vmin rgba(57,255,20,.6);overflow-wrap:anywhere}
 #tk .bigt{font-size:7vmin;font-weight:800;line-height:1.15;overflow-wrap:anywhere;max-width:150vmin}#tk .subt{font-size:3.6vmin;color:var(--mute);margin-top:2.4vmin}
-#brand{position:fixed;inset:0;z-index:20;display:none;place-items:center;text-align:center;padding:5vmin;background:radial-gradient(circle at 50% 35%,#2a0d47 0,#070a12 72%)}#brand.on{display:grid}
+#brand{position:fixed;inset:0;z-index:30;display:none;place-items:center;text-align:center;padding:5vmin;background:radial-gradient(circle at 50% 35%,#2a0d47 0,#070a12 72%)}#brand.on{display:grid}
 #brand .slide{animation:in .7s}#brand .huge{font:900 14vmin/1 var(--imp);text-transform:uppercase;color:var(--g);text-shadow:0 0 3vmin rgba(57,255,20,.6)}#brand .lab{font:800 3.2vmin system-ui;letter-spacing:.4vmin;color:var(--g);margin-bottom:2vmin}
 #brand .cd{display:flex;gap:2vmin;justify-content:center;margin-top:3vmin}#brand .cd div{background:var(--card2);border:.2vmin solid var(--line);border-radius:2vmin;padding:2vmin 3vmin;min-width:16vmin}#brand .cd b{display:block;font:900 9vmin var(--imp);color:var(--g)}#brand .cd small{font-size:2vmin;letter-spacing:.3vmin;color:var(--mute)}
 #fx span{position:fixed;bottom:9vmin;font-size:6vmin;z-index:40;pointer-events:none;animation:flt 2.4s ease-out forwards}@keyframes flt{from{opacity:1;transform:translateY(0) scale(.8)}to{opacity:0;transform:translateY(-70vh) scale(1.5)}}
@@ -99,7 +99,7 @@ body[data-theme="mtaa-metaverse"]{--g:#f5c518;--p:#ff3d00;--k:#00e5ff}
 .merchwall .mi small{display:block;font-size:1.75vmin;color:var(--g);font-weight:800;margin-top:.5vmin}
 .merchwall .mi span{display:block;font-size:1.5vmin;color:var(--mute);margin-top:.5vmin;line-height:1.3}
 .merchwall .qrmini{background:#fff;border-radius:1.2vmin;padding:.7vmin;flex:none}
-.merchwall .qrmini img{display:block;width:12vmin;height:12vmin;object-fit:contain}
+.merchwall .qrmini img,.merchwall .qrmini svg{display:block;width:12vmin;height:12vmin;object-fit:contain}
 @media (prefers-reduced-motion:reduce){#tr{transition:none}.p.in,#tk.on{animation:none}}
 /* ---- poster rotation: both posters fit inside the screen with no clipped text ---- */
 #brand{background:radial-gradient(120% 90% at 50% -10%,#3a1030 0%,#12080f 45%,#05060a 100%);padding:2.2vmin;overflow:hidden}
@@ -116,7 +116,7 @@ body[data-theme="mtaa-metaverse"]{--g:#f5c518;--p:#ff3d00;--k:#00e5ff}
 .poster h2 em{font-style:normal;color:#ff2e93}
 .poster .sub{font:600 calc(1.45*var(--u))/1.3 system-ui;color:#c9d2e3;max-width:calc(52*var(--u));text-align:center;margin:0}
 .poster .qrcard{background:#fff;border-radius:calc(1.5*var(--u));padding:calc(1*var(--u)) calc(1*var(--u)) calc(.8*var(--u));display:flex;flex-direction:column;align-items:center;gap:calc(.35*var(--u));box-shadow:0 calc(1.2*var(--u)) calc(4*var(--u)) -1.5vmin #000;flex:none}
-.poster .qrcard img{width:calc(16*var(--u));height:calc(16*var(--u));display:block;object-fit:contain}
+.poster .qrcard img,.poster .qrcard svg{width:calc(16*var(--u));height:calc(16*var(--u));display:block;object-fit:contain}
 .poster .qrcard b{font:900 calc(1.55*var(--u)) var(--imp);letter-spacing:calc(.22*var(--u));color:#ff2e93}
 .poster .when{font:900 calc(3*var(--u)) var(--imp);letter-spacing:calc(.12*var(--u));color:#f4f6fb;text-align:center}
 .poster .where{font:800 calc(1.65*var(--u)) system-ui;color:#ffd400}
@@ -143,7 +143,7 @@ body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;
 .p h2{font-size:2.3vmin;letter-spacing:.26vmin;color:#93a0ba}
 #brand .huge{text-shadow:0 0 4vmin rgba(57,255,20,.32)}
 /* ---- live wall rotation: wall panels -> poster 6 min -> QR 7 min ---- */
-#rot{position:fixed;inset:0;z-index:25;display:none;place-items:center;padding:2.2vmin;background:radial-gradient(120% 90% at 50% -10%,#3a1030 0%,#12080f 45%,#05060a 100%);overflow:hidden;cursor:none}
+#rot{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:2.2vmin;background:radial-gradient(120% 90% at 50% -10%,#3a1030 0%,#12080f 45%,#05060a 100%);overflow:hidden;cursor:none}
 #rot.on{display:grid}
 #rot .rotslide{width:100%;height:100%;display:flex;align-items:center;justify-content:center;animation:rotIn .55s cubic-bezier(.2,.8,.3,1)}
 @keyframes rotIn{from{opacity:0;transform:scale(.975)}to{opacity:1;transform:none}}
@@ -152,7 +152,7 @@ body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;
 #rot .qrfull h2{margin:0;font:900 6vmin/1 var(--imp);color:#f4f6fb;text-transform:uppercase}
 #rot .qrfull h2 em{font-style:normal;color:#39ff14}
 #rot .qrfull .qrbox{background:#fff;border-radius:2.4vmin;padding:2vmin;box-shadow:0 2vmin 6vmin -2vmin #000}
-#rot .qrfull .qrbox img{display:block;width:42vmin;height:42vmin;object-fit:contain}
+#rot .qrfull .qrbox img,#rot .qrfull .qrbox svg{display:block;width:42vmin;height:42vmin;object-fit:contain}
 #rot .qrfull .where{font:900 3.4vmin var(--imp);letter-spacing:.2vmin;color:#ffd400}
 #rot .qrfull .sub{font:600 1.9vmin system-ui;color:#c9d2e3}
 #rot .poster .when{font-size:4.2vmin}
@@ -161,7 +161,23 @@ body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;
 #rot .poster .brandrow img{height:8.4vmin}
 #rot .poster h2{font-size:5.2vmin}
 #rot .poster{width:min(92vw,84vmin);max-height:94vh;padding:3vmin 4vmin;gap:1.5vmin;border-radius:3vmin}
+#phoneblock{display:none;position:fixed;inset:0;z-index:999;place-items:center;padding:28px;text-align:center;background:radial-gradient(circle at 50% 20%,#2a0d47,#070a12 70%);color:#f4f6fb;font:16px/1.5 system-ui,sans-serif}
+#phoneblock.on{display:grid}
+body.phone-block>*:not(#phoneblock){display:none!important}
+#phoneblock b{display:block;font:900 30px Impact,'Arial Black',sans-serif;letter-spacing:1px;color:#39ff14;margin-bottom:10px}
+#phoneblock p{max-width:320px;margin:0 auto 16px;color:#c9d2e3}
+#phoneblock a{display:inline-block;padding:12px 18px;border-radius:12px;background:#39ff14;color:#041000;font-weight:800;text-decoration:none}
 </style></head><body>
+<div id="phoneblock"><div><b>SHIKISHAA WALL</b><p>The wall is for the big screen in the venue. On your phone, scan the QR on the screen or open Shikishaa to request songs and vote.</p><a href="/">Open Shikishaa →</a></div></div>
+<script>
+(function(){
+ var phone=/Android|iPhone|iPad|iPod|Windows Phone|Mobile/i.test(navigator.userAgent)||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600);
+ if(!phone)return;
+ document.body.classList.add('phone-block');
+ var b=document.getElementById('phoneblock'); if(b)b.classList.add('on');
+ window.__SHK_WALL_BLOCKED=true;
+})();
+</script>
 <header><div class="logo"><img src="/brand/traphouse-logo.svg" alt="The Trap House" style="height:8.6vmin;width:auto;display:block;filter:drop-shadow(0 0 1.2vmin rgba(255,46,147,.35))"></div><div class="ven"><b id="wv">THE TRAP HOUSE</b><small id="wa"></small></div><span class="live" id="wl">LIVE</span><div class="clock"><b id="wc"></b><span id="wd"></span></div></header>
 <div id="grid"><section class="p g" id="wnp"></section><section class="p" id="wlb"></section><section class="p" id="wsh"></section><section class="p" id="wst"></section><section class="p k" id="wex"></section><section class="p pp" id="wmc"></section></div>
 <footer><div class="sp" id="sp"></div><div class="tag">GOOD MUSIC<span>•</span>GOOD PEOPLE<span>•</span>GOOD VIBES</div></footer>
@@ -2468,12 +2484,14 @@ var qrcode = function() {
 
 </script>
 <script>
+if(window.__SHK_WALL_BLOCKED){document.addEventListener('DOMContentLoaded',function(){});}
 const SUPABASE_URL='https://eygqsukulturxmbjhaxq.supabase.co';       // same two values as in index.html (EMPTY = sandbox demo)
 const SUPABASE_ANON_KEY='sb_publishable_B6kaVm52eA4F7p8Nsu-tmw_K9cXrZVP';
 const SANDBOX=false;
 const THEME_CHOICE=new URLSearchParams(location.search).get('theme')||'';
 if(THEME_CHOICE)document.body.dataset.theme=THEME_CHOICE;
-const URL_TXT='shikishaa.trapshikishaa.workers.dev';       // shown when there is no door QR
+const LIVE_SITE='https://realshikishaa-site.trapshikishaa.workers.dev';
+const URL_TXT='realshikishaa-site.trapshikishaa.workers.dev';       // shown when there is no door QR
 const SPONSOR={line:'Tonight\u2019s sponsor',name:'The Trap House'};   // change per night
 const TAGLINE='Nairobi\u2019s mobile party ecosystem';
 const KEY=(new URLSearchParams(location.hash.replace(/^#/,''))).get('k')||'';   // private staff key from the club-screen link
@@ -2492,6 +2510,7 @@ const cdParts=ms=>{ms=Math.max(0,ms);return{d:Math.floor(ms/864e5),h:Math.floor(
 
 /* ---- data: one anonymous call. It can only return what the DJ has approved. ---- */
 async function wallData(){
+ if(window.__SHK_WALL_BLOCKED)return new Promise(function(){});
  if(SANDBOX)return sandboxWall();
  const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
  try{const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/shk_wall_board',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY},body:JSON.stringify({p_key:KEY||null}),signal:c.signal});
@@ -2515,7 +2534,7 @@ function renderPanels(){
  $('#wlb').innerHTML=`<h2>Crowd <b>Vote</b> Leaderboard</h2>${q.map((r,i)=>`<div class="rw"><div class="n">${i+1}</div>${cover(r.cover,r.title,'cv')}<div class="t">${esc(r.title)}<small>${esc(r.artist)}${r.ded?' · 💌 '+esc(r.ded):''}</small><div class="bar"><i style="width:${Math.round(100*(r.v||0)/mx)}%"></i></div></div><div class="v">${r.v||0}</div></div>`).join('')||'<p class="sub">Be the first to request. Weka wimbo!</p>'}${tr?`<div class="trend">🔥 Trending: ${esc(tr.title)} (+${tr.up})</div>`:''}`;
  const sh=shouts().slice(0,2);
  $('#wsh').innerHTML=`<h2>Shout<b>-outs</b></h2>${sh.map(s=>`<div class="sh"><small>${s.boosted?'⚡ BOOSTED · ':''}TO ${esc(String(s.to).toUpperCase())}</small><p>“${esc(s.msg)}”</p><em>— ${esc(s.from||'Anonymous')}</em></div>`).join('')||'<p class="sub">Send yours from your phone.</p>'}`;
- $('#wst').innerHTML=`<h2>Shop <b>The Merch</b></h2><div class="merchwall"><img class="teepic" src="/artists/merch-trap.svg" alt="Trap House tee" loading="lazy"><div class="mi"><b>Trap House tee</b><small>KSh 2,500</small><span>Black or white · artist merch<br>Scan to shop · collect at the door</span></div><div class="qrmini"><img src="/SHIKISHAAqrcode.png" alt="Scan to shop The Trap House"></div></div>`;
+ $('#wst').innerHTML=`<h2>Shop <b>The Merch</b></h2><div class="merchwall"><img class="teepic" src="/artists/merch-trap.svg" alt="Trap House tee" loading="lazy"><div class="mi"><b>Trap House tee</b><small>KSh 2,500</small><span>Black or white · artist merch<br>Scan to shop · collect at the door</span></div><div class="qrmini">${qrSvg(LIVE_SITE+'/')}</div></div>`;
  const m=D.main;
  $('#wmc').innerHTML=`<h2>Main <b>Character</b></h2>${m?`<div class="mc"><span class="av" style="${avStyle(m.name)}">${esc((m.name||'?')[0].toUpperCase())}</span><div style="min-width:0"><h3>${esc(m.name)}</h3><p>${esc(m.occ)}</p><p class="gold">${m.h?m.h+' ❤ · ':''}${m.g?KES(m.g)+' in gifts':(m.n||0)+' gifts'}</p></div></div>`:'<div class="mc"><div><h3>Could be you</h3><p>Add a celebration from your phone.</p></div></div>'}`;
  /* the extra panel: a live battle beats a poll, which beats the crowd pulse */
@@ -2531,11 +2550,11 @@ function renderPanels(){
 function renderDoor(){
  const d=D&&D.door,el=$('#door');
  if(!el)return;   /* the door QR now comes back in the poster rotation, not in the corner */
- if(d&&d.token){const url=location.origin+'/?in='+d.token;
+ if(d&&d.token){const url=LIVE_SITE+'/?in='+d.token;
   if(doorTok!==url){doorTok=url;const q=qrcode(0,'M');q.addData(url);q.make();el.innerHTML=`<div class="door">${q.createSvgTag(4,0)}<div><b>SCAN TO JOIN</b><small>${esc(d.token)}</small></div></div>`}
  }else{
   /* no door token: the QR alone, no web address on screen */
-  if(doorTok!=='site'){doorTok='site';const q=qrcode(0,'M');q.addData(location.origin+'/');q.make();
+  if(doorTok!=='site'){doorTok='site';const q=qrcode(0,'M');q.addData(LIVE_SITE+'/');q.make();
    el.innerHTML=`<div class="door">${q.createSvgTag(4,0)}<div><b>SCAN TO JOIN</b><small>POINT YOUR CAMERA</small></div></div>`}
  }
 }
@@ -2551,8 +2570,11 @@ function tickClock(){
    from any seat without anyone reading a web address off the screen. */
 const POSTER_MS=12000;
 const POSTER_DATE='TUESDAY 22 DECEMBER';
+function qrSvg(url){
+ const q=qrcode(0,'M');q.addData(url);q.make();return q.createSvgTag(4,0);
+}
 function posterQr(){
- return `<div class="qrcard"><b>SHIKISHAA</b><img src="/SHIKISHAAqrcode.png" alt="Scan to get in The Trap House"></div>`;
+ return `<div class="qrcard"><b>SHIKISHAA</b>${qrSvg(LIVE_SITE+'/')}</div>`;
 }
 function posterJoin(){
  return `<div class="poster">
@@ -2604,7 +2626,7 @@ function qrFull(){
  return `<div class="qrfull">
   <div class="kicker">Scan with your phone camera</div>
   <h2>GET IN <em>THE ROOM</em></h2>
-  <div class="qrbox"><img src="/SHIKISHAAqrcode.png" alt="Scan to get in The Trap House"></div>
+  <div class="qrbox">${qrSvg(LIVE_SITE+'/')}</div>
   <div class="where">FREE TO JOIN · NO SIGN-IN</div>
   <div class="sub">Request songs · vote the next track · win prizes · shout-outs on the wall</div>
  </div>`;
@@ -2640,7 +2662,7 @@ function wipe(cb){
  tr._a=setTimeout(()=>{cb&&cb()},420);
  tr._b=setTimeout(()=>{tr.classList.remove('run')},880);
 }
-function takeover(html,ms){if(rotOn)return;clearTimeout(tkTimer);const t=$('#tk');
+function takeover(html,ms){if(rotOn||(typeof brandOnly==='function'&&brandOnly()))return;clearTimeout(tkTimer);const t=$('#tk');
  wipe(()=>{t.innerHTML=html;t.classList.add('on')});
  tkTimer=setTimeout(()=>t.classList.remove('on'),ms||10000)}
 const V={
@@ -2692,7 +2714,7 @@ function apply(was){
  if(bo!==was)wipe();
  if(d.theme)document.body.dataset.theme=THEME_CHOICE||d.theme;
  $('#brand').classList.toggle('on',bo);
- if(bo){paintBrand();if(D){$('#wv').textContent=String(d.venue||'').toUpperCase();$('#wa').textContent=(d.area||'')}renderDoor();return}
+ if(bo){clearTimeout(tkTimer);const tk=$('#tk');if(tk)tk.classList.remove('on');paintBrand();if(D){$('#wv').textContent=String(d.venue||'').toUpperCase();$('#wa').textContent=(d.area||'')}renderDoor();return}
  $('#wv').textContent=String(d.venue||'').toUpperCase();$('#wa').textContent=(d.area||'Nairobi')+(d.dj_name?' · '+d.dj_name:'');
  const l=$('#wl');l.textContent='LIVE';
  renderPanels();renderDoor();reactions();events();
@@ -2709,14 +2731,14 @@ if(tkEl)tkEl.addEventListener('click',e=>{if(e.target.closest('[data-close-tk]')
 addEventListener('dblclick',()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()});
 setTimeout(()=>{$('#hint').style.opacity=0},8000);
 /* live rotation is driven by paintRotation() on the 1 s clock: wall -> poster 6 min -> QR 7 min */
-setInterval(refresh,3000);setInterval(tickClock,1000);setInterval(()=>{if(D&&!first&&brandOnly()!==$('#brand').classList.contains('on'))apply(!brandOnly())},1500);
-tickClock();refresh();
+if(!window.__SHK_WALL_BLOCKED){setInterval(refresh,3000);setInterval(tickClock,1000);setInterval(()=>{if(D&&!first&&brandOnly()!==$('#brand').classList.contains('on'))apply(!brandOnly())},1500);tickClock();refresh();}
 </script>
 <script src="/tonight.js"></script>
 <script>
 /* The golden request, the 3-word freestyle and the crowd champion, on the big
    screen. Polls one public RPC; the wall itself keeps running if it fails. */
 (() => {
+ if(window.__SHK_WALL_BLOCKED)return;
  const esc=SHK.esc;
  let seen={g:'',f:'',a:''},gEnd=0,fEnd=0,sets=[],armed=false;
 
@@ -2783,12 +2805,10 @@ tickClock();refresh();
   const fm=document.getElementById('ftkm'),fs=document.getElementById('ftks');
   if(fm&&fEnd){const left=Math.max(0,fEnd-Date.now());fm.textContent=Math.floor(left/60000);if(fs)fs.textContent=String(Math.floor(left%60000/1000)).padStart(2,'0')}
  },1000);
+ if(window.__SHK_WALL_BLOCKED)return;
  setTimeout(arm,9000);
 setInterval(pull,5000);
 setTimeout(pull,1200);
-/* Layer 1 autopilot: the big screen keeps the autonomous engine ticking while the night is live. */
-function aiTick(){ if(typeof brandOnly==='function'&&brandOnly())return; SHK.rpc('shk_ai_run',{p_trigger:'wall'}).catch(()=>{}); }
-setTimeout(aiTick,18000); setInterval(aiTick,120000);
 })();
 </script></body></html>
 

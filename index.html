@@ -310,13 +310,10 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <button class="pri wide" id="hangbtn" data-a="hang">I’m up for a hang</button>
 <p class="priv" id="hangmsg" style="margin:8px 0 0"></p>
 <div id="hanglist"></div></section>
-<section class="card" id="aibox"><h2>Crowd intelligence <small>Shikishaa AI assists, it does not decide</small></h2><div id="aiout" class="mute">Waiting for room energy…</div><a class="wide" href="/autonomy.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:10px;border:1px solid var(--line);border-radius:12px;margin-top:8px">Open the Shikishaa AI console ↗</a></section>
 <section class="card k mc" id="mainc"></section>
 <h2>Sherehe Tonight <small>Celebrating tonight</small></h2><div id="cel"><div class="sk"></div><div class="sk"></div></div>
 <details id="cform"><summary>Put us on the screen</summary><p class="priv">Your name or photo appears on the venue screen only if you tick wall display in Me → Privacy.</p><input id="cn" placeholder="Name" maxlength="30"><input id="co" placeholder="Occasion (birthday, promotion…)" maxlength="40"><button class="pri wide" data-a="celadd">Add celebration</button></details>
 <h2>Recent Moments</h2><div id="moments" class="card"></div>
-</div>
-<div class="tab" id="p-connect" hidden>
 <section class="card"><h2>Rooms <small>Independent venues, shared identity</small></h2><div id="connectv"></div><button class="wide" data-a="leavev">Change venue</button></section>
 <h2>Nani Anapanda Stage? <small>Who hits the stage next?</small></h2> <p class="mute" style="margin:0 0 10px">One free vote per artist. Every KSh 50 adds a vote.</p>
 <div id="trenda" class="trend"></div>
@@ -459,14 +456,13 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 </section>
 <section class="card"><h2>Tickets</h2><div id="tixl"></div></section>
 <section class="card"><h2>Your night</h2><div id="myact"><p class="mute">Open a live room to load activity.</p></div></section>
-<section class="card"><h2>Staff</h2><p class="mute">DJ booth and venue tools. Audience never sees Pro revenue here.</p><button class="wide" data-a="dj">DJ / venue console</button><a class="wide" href="/autonomy.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:8px">Shikishaa AI · Autonomy console ↗</a></section>
+<section class="card"><h2>Staff</h2><p class="mute">DJ booth and venue tools. Audience never sees Pro revenue here.</p><button class="wide" data-a="dj">DJ / venue console</button></section>
 </div>
 </main>
 </section>
 <nav id="tabs" aria-label="Main">
 <button class="on" data-tab="songs"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Songs</button>
 <button data-tab="pulse"><svg viewBox="0 0 24 24"><path d="M4 14h3v6H4zM10.5 8h3v12h-3zM17 4h3v16h-3z"/></svg>Pulse</button>
-<button data-tab="connect"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M4 19c.8-3 3-5 6-5s5.2 2 6 5M14 19c.3-1.4 1.2-2.6 2.4-3.4"/></svg>Connect</button>
 <button data-tab="talk"><svg viewBox="0 0 24 24"><path d="M4 6h16v10H8l-4 4V6z"/></svg>Chat</button>
 <button data-tab="shop"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1.4 12H5.4L4 8z"/><path d="M9 8a3 3 0 016 0"/></svg>Shop</button><button data-tab="create"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Create</button><button data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 19c1.2-3.2 3.4-5 7-5s5.8 1.8 7 5"/></svg>Me</button>
 </nav>
@@ -485,6 +481,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <div class="cgrid">
 <div class="cc">
 <section class="card g" id="c-now"><h2>Now Playing</h2><div id="dnp"></div></section>
+<section class="card" id="c-aiinbox" hidden><h2>Shikishaa AI <small>Suggestions for you</small></h2><div id="aiinbox"><p class="mute" style="margin:0">No suggestions right now.</p></div></section>
 <section class="card" id="c-queue"><h2>Request Queue <small>Crowd-ranked</small></h2><div class="btnrow" style="margin:0 0 8px"><button class="sm" id="apbtn" data-a="apmode">Approval mode: off</button></div><div id="pendq"></div><div id="djq"></div></section>
 </div>
 <div class="cc">
@@ -524,7 +521,18 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <input id="pv-venue" placeholder="Venue name" maxlength="40"><input id="pv-area" placeholder="Area, e.g. Westlands, Nairobi" maxlength="40"><input id="pv-dj" placeholder="DJ name" maxlength="30">
 <button class="sm wide" data-a="profile">Save venue &amp; DJ name</button>
 <button class="wide" data-a="newnight">Start a fresh night</button>
-<h3>Crate</h3><p class="mute" id="crateinfo" style="margin:0"></p><input type="file" id="csv" accept=".csv,.txt,.tsv"><p class="mute" style="margin:0;font-size:12px">Export your playlist from Serato, rekordbox or Traktor as CSV/TXT (title, artist, BPM columns). Guests search it first, with your BPMs.</p>
+<h3>Rekordbox &amp; Serato DJ Pro sync</h3><p class="mute" id="crateinfo" style="margin:0"></p>
+<label class="priv" for="csv" style="display:block;margin-top:6px">Import a crate or playlist</label>
+<input type="file" id="csv" accept=".csv,.txt,.tsv,.xml,.m3u,.m3u8">
+<p class="mute" style="margin:0;font-size:12px">Import Rekordbox XML, Serato CSV/M3U or Traktor CSV. Guests search it first, with your BPMs. Loaded tracks are remembered on this device for export.</p>
+<div class="btnrow" style="margin-top:8px;flex-wrap:wrap">
+<button class="sm" data-a="exp-crate-rb">Crate → Rekordbox XML</button>
+<button class="sm" data-a="exp-crate-serato">Crate → Serato M3U</button>
+<button class="sm" data-a="exp-queue-rb">Queue → Rekordbox XML</button>
+<button class="sm" data-a="exp-queue-serato">Queue → Serato M3U</button>
+<button class="sm" data-a="exp-queue-csv">Queue → CSV</button>
+</div>
+<p class="mute" style="margin:6px 0 0;font-size:12px">Save the file, then import it into Rekordbox (File → Import → rekordbox xml) or drag the .m3u / CSV into Serato DJ Pro to make a crate. Your queue becomes a setlist in the app you already use.</p>
 <button class="wide" id="seedb" data-a="seed" hidden>Load demo data</button>
 <button class="wide" id="demor" data-a="demorole" hidden>Demo: view as venue manager</button></section>
 </div>
@@ -573,7 +581,8 @@ const DEV=(()=>{let d=ls.get('tt_dev');if(!d||!/^[A-Za-z0-9_-]{8,64}$/.test(d)){
 const voted=new Set((()=>{try{const a=JSON.parse(ls.get('tt_voted')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}})());
 const saveVoted=()=>ls.set('tt_voted',JSON.stringify([...voted]));
 let tapLast=0,taps=[],loaded=false,reqs={},shouts={},celebs={},stage={},dj=false,role=null,found=[],pm='off',cfg={live:true,msg:''},ven={v:'The Trap House',a:'Nairobi',d:'DJ'},now=null,pulse=0,mainc=null,moments=[],djd=null,djTok=null,djRt=null,djTimer=null,pt,tt,fails=0,profFilled=false;
-let evs=[],nextEv=null,evInfo=null,stats={},heat=0,acts=0,tsongs=[],tarts=[],battle=null,qpoll=null,rx={},rxSeen=null,ciReq=false,ciIn=false,myHearts=new Set(),vbd=null,finrec=null,fino=null,finau=[],wallKey='',lastVb=0,lastFin=0,lastEv=0,lastAct=Date.now(),myRx={};
+let evs=[],nextEv=null,evInfo=null,stats={},heat=0,acts=0,tsongs=[],tarts=[],battle=null,qpoll=null,rx={},rxSeen=null,ciReq=false,ciIn=false,myHearts=new Set(),vbd=null,finrec=null,fino=null,finau=[],wallKey='',lastVb=0,lastFin=0,lastEv=0,lastAct=Date.now(),myRx={},CRATE=[];
+try{const a=JSON.parse(ls.get('tt_crate')||'[]');if(Array.isArray(a))CRATE=a}catch(e){}
 
 /* ---- talking to the database: plain REST calls to Supabase functions (no third-party code) ---- */
 const FRIENDLY={site_off:'The night is not live right now.',rude:KIND,slow_down:'Easy! Wait a few seconds.',busy:'Busy right now. Try again in a moment.',gone:'That is no longer available.',payments_off:'Payments are not open yet.',bad_input:'Please check what you typed.',bad_amount:'Please check the amount.',bad_device:'Reload the page and try again.',banned:'You have been blocked from this night.',checkin_required:'Scan the QR at the venue to take part.',bad_token:'That door code is not valid. Scan the QR again.',duplicate_pending:'A payment prompt is already open for this.',test_mode:'Test mode: nothing was charged.',expired:'That M-Pesa prompt timed out. Try again.',money_not_configured:'M-Pesa is not switched on yet tonight.'};
@@ -1006,7 +1015,7 @@ function render(){
  $('#djcel').innerHTML=Object.entries(celebs).sort((a,b)=>b[1].t-a[1].t).map(([id,c])=>`<div class="row">${avatar(c.name,'')}<div class="mid"><b>${esc(c.name)}</b><small>${esc(c.occ)}${c.g?' · '+KES(c.g)+' gifts':''}</small></div>${c.ok?`<button class="on sm" data-a="cwallno" data-id="${esc(id)}">On wall ✓</button>`:`<button class="pri sm" data-a="cwallok" data-id="${esc(id)}">Approve</button>`}<button class="sm" data-a="ban" data-k="celebration" data-id="${esc(id)}">Ban</button></div>`).join('')||'<p class="mute">None yet.</p>';
  const smx=Math.max(1,...d.stage.map(s=>s.n));
  $('#djstg').innerHTML=d.stage.slice().sort((a,b)=>b.n-a.n).map((s,r)=>`<div class="row">${avatar(s.name,'')}<div class="mid"><b>${esc(s.name)}</b><small>${s.n} stage votes · ${s.paid_shouts} paid shout-out${s.paid_shouts==1?'':'s'}</small><div class="heat"><i style="width:${Math.round(100*s.n/smx)}%"></i></div></div><div class="hot"><b style="font-size:17px">${KES(s.earned)}</b><small>earned</small></div></div>`).join('');
- $('#crateinfo').textContent=C.crate?C.crate+' tracks in the crate.':'No crate loaded yet.';
+ $('#crateinfo').textContent=(C.crate||CRATE.length)?((C.crate||CRATE.length)+' tracks in the crate.'):'No crate loaded yet.';
  $('#seedb').hidden=pm!=='sim';
 }
 function applyKill(){
@@ -1023,11 +1032,11 @@ addEventListener('resize',fitWall);
 function show(t){if(t==='dj'){const f=$('#wallf');if(!f.getAttribute('src'))f.setAttribute('src','/wall.html');setTimeout(fitWall,50)}
 $('#patron').hidden=t==='dj';$('#t-dj').hidden=t!=='dj';document.body.classList.toggle('dj',t==='dj');scrollTo({top:0})}
 function tab(n){
- n=({stage:'connect',cel:'pulse',tip:'talk'}[n]||n);
- if(!['songs','pulse','connect','talk','shop','create','me'].includes(n))n='songs';
- ['songs','pulse','connect','talk','shop','create','me'].forEach(x=>{const el=$('#p-'+x);if(el)el.hidden=x!==n});
+ n=({stage:'talk',connect:'talk',cel:'pulse',tip:'talk'}[n]||n);
+ if(!['songs','pulse','talk','shop','create','me'].includes(n))n='songs';
+ ['songs','pulse','talk','shop','create','me'].forEach(x=>{const el=$('#p-'+x);if(el)el.hidden=x!==n});
  document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));
- ls.set('tt_tab',n);if(n==='me')openMe();if(n==='connect')paintConnect();if(n==='talk'){paintTalk();jabaLoad()}if(n==='shop')paintShop();if(n==='create')paintXp();if(n==='pulse')paintHang();scrollTo({top:0})}
+ ls.set('tt_tab',n);if(n==='me')openMe();if(n==='talk'){paintConnect();paintTalk();jabaLoad()}if(n==='shop')paintShop();if(n==='create')paintXp();if(n==='pulse')paintHang();scrollTo({top:0})}
 async function poll(){
  clearTimeout(pt);
  if(!dj&&!venueId)venueId='trap-house';
@@ -1035,7 +1044,7 @@ async function poll(){
   if(dj)applyDj(await rpc('dj_board'));
   else if(useLocalRoom()){applyBoard(localBoard());loaded=true;fails=0;$('#off').hidden=true;render();applyKill();bg();pt=setTimeout(poll,5000);return}
   else applyBoard(await rpc('board',{p_device:DEV}));
-  loaded=true;fails=0;$('#off').hidden=true;render();applyKill();bg();paintAI();
+  loaded=true;fails=0;$('#off').hidden=true;render();applyKill();bg();loadAiInbox();
  }catch(e){
   if(dj&&e.status&&(e.status===401||e.status===403)){await refreshDj()}
   fails++;const o=$('#off'),qn=loadQ().length;o.textContent=(fails>2?'Guest features are paused: no connection. The night carries on without the app.':'Weak signal. Retrying…')+(qn?` ${qn} action${qn==1?'':'s'} saved, sending when signal returns.`:'');o.hidden=false;
@@ -1338,6 +1347,35 @@ function parseCsv(txt){
  if(ti<0)return[];
  return L.slice(1).map(l=>{const c=sp(l);return{t:c[ti]||'',a:ar>=0?c[ar]||'':'',b:bp>=0?Math.round(parseFloat(c[bp]))||0:0}}).filter(x=>x.t).slice(0,2000);
 }
+/* ---- Rekordbox & Serato DJ Pro bridge: standard file formats both apps read and write ---- */
+function parseM3u(txt){
+ return String(txt||'').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('#')).map(l=>{
+  const p=l.split(' - ');const a=p.length>1?p.slice(0,-1).join(' - ').trim():'';const t=(p.length>1?p[p.length-1]:p[0]).replace(/\.[a-z0-9]{2,5}$/i,'').trim();
+  return{t,a,b:0};
+ }).filter(x=>x.t).slice(0,2000);
+}
+function parseRekordboxXml(txt){
+ try{const doc=new DOMParser().parseFromString(String(txt||''),'text/xml');
+  return [...doc.querySelectorAll('TRACK')].map(t=>({t:t.getAttribute('Name')||t.querySelector('Name')?.textContent||'',a:t.getAttribute('Artist')||t.querySelector('Artist')?.textContent||'',b:Math.round(parseFloat(t.getAttribute('AverageBpm')||t.querySelector('AverageBpm')?.textContent||'0'))||0})).filter(x=>x.t).slice(0,2000);
+ }catch(e){return[]}
+}
+function crateItems(){return CRATE.length?CRATE:ranked().map(r=>({t:r.title||'',a:r.artist||'',b:Math.round(r.bpm||0)}))}
+function xmlEsc(x){return String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]))}
+function toRekordboxXml(items){
+ const tracks=items.map((x,i)=>`<TRACK TrackID="${i+1}" Name="${xmlEsc(x.t)}" Artist="${xmlEsc(x.a)}" AverageBpm="${Number(x.b)||0}" Genre="" TotalTime="0" Kind="MP3 File" Location="file://localhost/${encodeURIComponent(x.a||'Unknown')}/${encodeURIComponent(x.t)}.mp3"/>`).join('');
+ const keys=items.map((x,i)=>`<TRACK Key="${i+1}"/>`).join('');
+ return `<?xml version="1.0" encoding="UTF-8"?>\n<DJ_PLAYLISTS Version="1.0.0"><PRODUCT Name="Shikishaa" Version="1.0" Company="Shikishaa"/><COLLECTION Entries="${items.length}">${tracks}</COLLECTION><PLAYLISTS><NODE Type="0" Name="ROOT" Count="1"><NODE Name="Shikishaa Setlist" Type="1" KeyType="0" Entries="${items.length}">${keys}</NODE></NODE></PLAYLISTS></DJ_PLAYLISTS>`;
+}
+function toSeratoCsv(items){
+ const q=x=>/[",\n]/.test(String(x||''))?'"'+String(x||'').replace(/"/g,'""')+'"':String(x||'');
+ return ['title,artist,bpm',...items.map(x=>[q(x.t),q(x.a),Number(x.b)||0].join(','))].join('\n');
+}
+function toM3u(items){
+ return '#EXTM3U\n'+items.map(x=>`#EXTINF:-1,${x.a?x.a+' - ':''}${x.t}${x.b?' ('+x.b+' BPM)':''}\n${x.a?x.a+' - ':''}${x.t}.mp3`).join('\n')+'\n';
+}
+function downloadText(name,text,mime){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime||'text/plain'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},500);
+}
 function cast(){
  const fallback=()=>{window.open('/wall.html','shikishaa_wall');toast('Drag that window to the club screen, then double-click it for full screen.')};
  try{if(window.PresentationRequest){new PresentationRequest([location.origin+'/wall.html']).start().then(()=>toast('Casting to the club screen')).catch(fallback);return}}catch(e){}
@@ -1418,8 +1456,20 @@ async function forget(){
  ['tt_voted','tt_name','tt_q','shk_cons'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});voted.clear();fillConsent();$('#myname').value='';toast('Done. Optional data on this phone was unlinked.');
 }
 async function doCheckin(tok){try{await rpc('checkin',{p_device:DEV,p_token:String(tok||'').trim()});ciIn=true;toast('You are in. Tuko pamoja! 🎉');poll()}catch(e){toast(friendly(e))}}
+async function loadAiInbox(){
+ const card=$('#c-aiinbox'),box=$('#aiinbox');if(!card||!box||!dj||!djTok)return;
+ try{
+  const roleArg=(role==='owner'||role==='director')?'':(role||'');
+  const list=await rpc('ai_inbox_list',{p_role:roleArg,p_limit:6});
+  const arr=Array.isArray(list)?list:[];
+  card.hidden=false;
+  box.innerHTML=arr.length?arr.map(x=>`<div class="row"><div class="mid"><b>${esc(x.title)}</b><small>${esc(x.body)}</small></div><span class="chip">${esc(x.role)}</span></div>`).join(''):'<p class="mute" style="margin:0">No suggestions right now.</p>';
+ }catch(e){card.hidden=true}
+}
+let lastAi=0,lastAiInbox=0;
 function bg(){
  flushQ();
+ if(dj&&djTok){if(Date.now()-lastAiInbox>30000){lastAiInbox=Date.now();loadAiInbox()}if((role==='owner'||role==='director')&&Date.now()-lastAi>120000){lastAi=Date.now();rpc('ai_run',{p_trigger:'background'}).catch(()=>{})}}
  if(!dj&&cfg.live===false&&Date.now()-lastEv>60000)loadEvents();
  if(dj&&(role==='venue'||role==='owner')&&Date.now()-lastVb>8000){lastVb=Date.now();loadVenue()}
  if(dj&&role==='owner'&&Date.now()-lastFin>20000){lastFin=Date.now();loadFin()}
@@ -1546,9 +1596,16 @@ document.addEventListener('click',async e=>{
  const a=b.dataset.a,id=b.dataset.id;
  try{
   if(a==='search')await search();
+  else if(a==='exp-crate-rb'||a==='exp-crate-serato'){const it=crateItems();if(!it.length){toast('Load a crate or queue first.');return}
+   if(a==='exp-crate-rb'){downloadText('shikishaa-crate-rekordbox.xml',toRekordboxXml(it),'application/xml');toast('Rekordbox XML saved. Import it in Rekordbox.')}
+   else{downloadText('shikishaa-crate-serato.m3u8',toM3u(it),'audio/x-mpegurl');toast('Serato playlist saved. Drag it into Serato DJ Pro.')}}
+  else if(a==='exp-queue-rb'||a==='exp-queue-serato'||a==='exp-queue-csv'){const it=ranked().map(r=>({t:r.title||'',a:r.artist||'',b:Math.round(r.bpm||0)}));if(!it.length){toast('The queue is empty.');return}
+   if(a==='exp-queue-rb'){downloadText('shikishaa-queue-rekordbox.xml',toRekordboxXml(it),'application/xml');toast('Rekordbox setlist saved.')}
+   else if(a==='exp-queue-serato'){downloadText('shikishaa-queue-serato.m3u8',toM3u(it),'audio/x-mpegurl');toast('Serato setlist saved. Drag it into Serato DJ Pro.')}
+   else{downloadText('shikishaa-queue.csv',toSeratoCsv(it),'text/csv');toast('Queue CSV saved.')}}
   else if(a==='pick'){const x=found[+b.dataset.i];if(x){await bpmFor(x);await request(x.title,x.artist,x.id,x.bpm,x.cover);burst(e.clientX,e.clientY);cheer()}}
   else if(a==='manual'){const q=$('#q').value.trim();if(q&&rude(q)){toast(KIND);return}if(q){await request(q,'',null);burst(e.clientX,e.clientY);cheer()}}
-  else if(a==='go'){const t=b.dataset.to;if(t==='cform'){const d=$('#cform');d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})}else if(t==='stage')tab('connect');else if(t==='tip')tab('talk');else tab(t)}
+  else if(a==='go'){const t=b.dataset.to;if(t==='cform'){const d=$('#cform');d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})}else if(t==='stage')tab('talk');else if(t==='tip')tab('talk');else tab(t)}
   else if(a==='goto'){const el=document.getElementById(b.dataset.to);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(a==='vote'){await vote(id);burst(e.clientX,e.clientY);cheer()}
   else if(a==='boost')pay('Boost this track · KSh 50 = +1 vote',50,{kind:'boost',ref:id});
@@ -1646,9 +1703,11 @@ $('#to').innerHTML=WHO.map(w=>`<option>${esc(w)}</option>`).join('');
 $('#from').value=ls.get('tt_name')||'';
 $('#csv').addEventListener('change',async e=>{
  const f=e.target.files[0];if(!f)return;
- try{const items=parseCsv(await f.text());
-  if(!items.length){toast('Could not read that file. It needs a title column.');return}
-  const n=await rpc('dj_load_crate',{p_items:items});toast(n+' tracks loaded.')}
+ try{const txt=await f.text(),nm=(f.name||'').toLowerCase();
+  const items=nm.endsWith('.xml')?parseRekordboxXml(txt):(/\.m3u8?$/.test(nm)?parseM3u(txt):parseCsv(txt));
+  if(!items.length){toast('Could not read that file. Import a Rekordbox XML, Serato CSV/M3U or CSV with a title column.');return}
+  CRATE=items;try{ls.set('tt_crate',JSON.stringify(items.slice(0,2000)))}catch(err){}
+  const n=await rpc('dj_load_crate',{p_items:items});toast(n+' tracks loaded. Guests now search your crate.');render()}
  catch(err){toast('Upload failed. Try again.')}
  e.target.value='';poll();
 });
@@ -1668,7 +1727,7 @@ pingDb().then(()=>paintTonight()).catch(()=>{});
  enterVenue(v==='bg10'?'bg10':'trap-house');
  const qtab=q.get('tab');if(qtab)tab(qtab);
  const bq=q.get('boost');
- if(bq){history.replaceState(null,'',location.pathname);setTimeout(()=>{tab('connect');const bi=ART.indexOf(bq);if(bi>=0)pay('Boost '+bq+' to the stage · KSh 50 = +1 vote',50,{kind:'stage',ref:bi});else toast('That artist is not on the roster yet.')},800)}
+ if(bq){history.replaceState(null,'',location.pathname);setTimeout(()=>{tab('talk');const bi=ART.indexOf(bq);if(bi>=0)pay('Boost '+bq+' to the stage · KSh 50 = +1 vote',50,{kind:'stage',ref:bi});else toast('That artist is not on the roster yet.')},800)}
  const tipq=q.get('tip');
  if(tipq){history.replaceState(null,'',location.pathname);setTimeout(()=>pay('Tip '+tipq,100,{kind:'tip',payload:{artist:tipq,to:tipq},after:()=>toast('Tip sent to '+tipq+'. 90% goes to the artist.')}),800)}
  if(tk){history.replaceState(null,'',location.pathname);if(!SANDBOX)doCheckin(tk)}}

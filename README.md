@@ -17,6 +17,8 @@ Shikishaa is a mobile web app for clubs and events in Kenya. Party-goers scan a 
 | `/artist.html?a=<slug>` | `artist.html` + `artists.json` | Artist profiles for The Trap House roster, with each artist's own YouTube media |
 | `/experience` | `experience.html` | Experiences console: culture themes, create a night, campaigns, audience intelligence for venues, promoters and brands |
 
+`/autonomy` is the staff-only Shikishaa AI console. It requires an owner sign-in and is not linked from the patron app. Run `sql/2026-12-16_lock_ai_rpc.sql` after the autonomy SQL to revoke anon access and lock the AI write RPCs.
+
 Extensionless routes work on Cloudflare (static asset hosting serves `wall.html` for `/wall`). Keep the files at the repo root and keep `_headers`.
 
 ## What it does
@@ -31,6 +33,7 @@ Extensionless routes work on Cloudflare (static asset hosting serves `wall.html`
 - **Shop**: artist art and merch, paid with M-Pesa. One order record per purchase; the door marks it collected
 - **Tip an artist** from their card or profile, with M-Pesa, showing exactly what the money buys
 - **Artist profiles** for the artists on The Trap House roster who agreed to one. The current roster is Baldcult (Dann 56), MWAOO AHUH and Mlami Official, each with the uploads from their own channel: playable on the profile, thumbnails straight from the video
+- **Connect and Chat are one tab**: rooms, shows, tonight's show, cross-venue dedications and gifts sit in the **Chat** tab with the Jaba rooms and artist messages
 - **Wall milestones** priced by the club: a shout-out, a birthday or graduation spotlight, an anniversary, or a proposal / big moment with a photo, DJ announcement and a dedicated song
 - **Who's here**: switch the patron radar on and tell the room your vibe and where you are (90 minutes, opt-in)
 - **BPM** beside Deezer results: every track is looked up for its tempo. Deezer sends a tempo for many tracks. When it sends 0, the app measures the 30-second preview once in the browser and keeps the answer, so the DJ does not tap the beat. The booth tap stays as the last resort, and a tapped tempo is kept too.
@@ -38,13 +41,16 @@ Extensionless routes work on Cloudflare (static asset hosting serves `wall.html`
 
 **For the DJ (PIN-protected booth screen)**
 - Live queue ranked by crowd votes, with BPM, boosts and Played / Skip
-- Upload a crate (CSV from Serato, rekordbox or Traktor) so requests match what the DJ actually owns
+- Upload a crate or playlist (Rekordbox XML, Serato CSV/M3U or Traktor CSV) so requests match what the DJ actually owns
+- **Rekordbox & Serato DJ Pro sync**: export the crate or tonight's queue as Rekordbox XML, Serato M3U or CSV and import it into those apps; loaded crates are remembered on the device
+- **Shikishaa AI suggestions** arrive in the staff inbox for the signed-in role; the AI itself runs in the background
 - **📺 Wall** on any track, shout-out or celebration puts it on the club screens instantly
 - **Cast to club screen** opens the wall for the venue display; **Clear DJ pick** removes it
 - Tonight's earnings: DJ and artist take-home, tips, per-artist totals, plus requests, votes, boosts and played/skipped counts
 - Profanity filter on everything that can reach the wall
 
 **For the club screens (`/wall`)**
+The wall refuses to open on phones (patrons use the app instead), and takeovers never cover the poster or the QR rotation. All QR codes point to the live site, `https://realshikishaa-site.trapshikishaa.workers.dev`.
 Full-screen rotation of: DJ's pick, artist vote leaderboard, crowd-voted queue, approved shout-outs, celebrations, sponsor slide, merch QR while artists are on stage, and the QR call-to-action. Only items the DJ approves appear. No top strip: the wall is edge-to-edge panels over a lit room. Transitions are CSS-only (a curtain wipe between scenes, panels gliding in) so a mini PC can run the wall all night.
 
 **For the venue (`/venue-dashboard`)**
