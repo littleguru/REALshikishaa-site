@@ -310,14 +310,13 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <button class="pri wide" id="hangbtn" data-a="hang">I’m up for a hang</button>
 <p class="priv" id="hangmsg" style="margin:8px 0 0"></p>
 <div id="hanglist"></div></section>
-<section class="card" id="aibox"><h2>Crowd intelligence <small>Shikishaa AI assists, it does not decide</small></h2><div id="aiout" class="mute">Waiting for room energy…</div></section>
+<section class="card" id="aibox"><h2>Crowd intelligence <small>Shikishaa AI assists, it does not decide</small></h2><div id="aiout" class="mute">Waiting for room energy…</div><a class="wide" href="/autonomy.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:10px;border:1px solid var(--line);border-radius:12px;margin-top:8px">Open the Shikishaa AI console ↗</a></section>
 <section class="card k mc" id="mainc"></section>
 <h2>Sherehe Tonight <small>Celebrating tonight</small></h2><div id="cel"><div class="sk"></div><div class="sk"></div></div>
 <details id="cform"><summary>Put us on the screen</summary><p class="priv">Your name or photo appears on the venue screen only if you tick wall display in Me → Privacy.</p><input id="cn" placeholder="Name" maxlength="30"><input id="co" placeholder="Occasion (birthday, promotion…)" maxlength="40"><button class="pri wide" data-a="celadd">Add celebration</button></details>
 <h2>Recent Moments</h2><div id="moments" class="card"></div>
 </div>
 <div class="tab" id="p-connect" hidden>
-<section class="card k"><h2>Digital room <small>Join from abroad</small></h2><p class="priv" style="margin:0 0 8px">From another country? Join the Trap House digital room, follow the same live night and watch when the club stream is on.</p><a class="wide" href="/digital-room.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px">Enter the digital room ↗</a></section>
 <section class="card"><h2>Rooms <small>Independent venues, shared identity</small></h2><div id="connectv"></div><button class="wide" data-a="leavev">Change venue</button></section>
 <h2>Nani Anapanda Stage? <small>Who hits the stage next?</small></h2> <p class="mute" style="margin:0 0 10px">One free vote per artist. Every KSh 50 adds a vote.</p>
 <div id="trenda" class="trend"></div>
@@ -398,7 +397,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <button data-tab="songs"><i>🎵</i>Vote a track</button>
 <button data-a="xpwin"><i>🎁</i>Win prizes</button>
 <button data-tab="shop"><i>👕</i>Shop merch</button>
-<button data-tab="connect"><i>🌍</i>Digital room</button>
+<button data-tab="talk"><i>💬</i>Chat</button>
 </div>
 </section>
 <section class="card g"><h2>Live now <small>Join with one tap</small></h2>
@@ -432,10 +431,6 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <div id="xp-camplist" class="xpcards" style="margin-top:8px"></div>
 </section>
 <section class="card"><h2>Your nights</h2><div id="xplist"><p class="mute" style="margin:8px 0 0">Nights you start show here.</p></div></section>
-<section class="card k"><h2>Watch from anywhere <small>Digital room</small></h2>
-<p class="priv">In another country? Join the Trap House digital room, follow the same live night and watch when the club stream is on.</p>
-<a class="wide" href="/digital-room.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px">Enter the digital room ↗</a>
-</section>
 <a class="wide" href="/experience.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:8px">See all experiences ↗</a>
 <a class="wide" href="/roster.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:8px">Discover artists ↗</a>
 </div>
@@ -464,7 +459,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 </section>
 <section class="card"><h2>Tickets</h2><div id="tixl"></div></section>
 <section class="card"><h2>Your night</h2><div id="myact"><p class="mute">Open a live room to load activity.</p></div></section>
-<section class="card"><h2>Staff</h2><p class="mute">DJ booth and venue tools. Audience never sees Pro revenue here.</p><button class="wide" data-a="dj">DJ / venue console</button></section>
+<section class="card"><h2>Staff</h2><p class="mute">DJ booth and venue tools. Audience never sees Pro revenue here.</p><button class="wide" data-a="dj">DJ / venue console</button><a class="wide" href="/autonomy.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:8px">Shikishaa AI · Autonomy console ↗</a></section>
 </div>
 </main>
 </section>
@@ -555,6 +550,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <p id="toast" hidden></p>
 <script src="/tonight.js"></script>
 <script src="/experience-api.js"></script>
+<script src="/coke-vibe.js"></script>
 <script>
 /* ===== config: project root only — never put /rest/v1 on this URL ===== */
 const SUPABASE_URL='https://eygqsukulturxmbjhaxq.supabase.co';
@@ -849,7 +845,7 @@ function paintXpLists(){
 function paintSponsors(){
  const box=$('#xp-splist');if(!box)return;
  const label={vote:'Vote for the next track',join:'Join the experience',request:'Request a song',boost:'Boost a track',share:'Share the night',score:'Score the set'};
- box.innerHTML=xpSponsors.length?xpSponsors.map(s=>`<div class="xpcard" style="--edge:${esc(s.sponsor_color||'#ff2e93')}"><div class="toprow"><b>${esc(s.title)}</b>${s.is_sample?'<span class="chip">EXAMPLE</span>':''}</div><small>Sponsored by <b>${esc(s.sponsor)}</b>${s.open===false?' · closed':''}</small>${s.prize?`<p style="margin:6px 0 0"><b>Prize:</b> ${esc(s.prize)}</p>`:''}<div class="chips"><span class="chip">${esc(label[s.action]||s.action||'Take part')}</span><span class="chip">🎟 <b>${Number(s.my_entries||0)}</b> your entries</span><span class="chip">${Number(s.entries||0)} entries so far</span></div>${s.terms?`<small style="margin-top:6px">${esc(s.terms)}</small>`:''}${s.action==='vote'?`<small style="color:var(--g);margin-top:6px">Vote on a song in Songs to enter the draw.</small>`:s.action==='join'&&s.open!==false?`<button class="sm pri" data-a="spenter" data-id="${esc(s.id)}" data-code="${esc(s.experience_code||'')}">Join and enter draw</button>`:`<small style="color:var(--g);margin-top:6px">Do this action in the room to enter.</small>`}</div>`).join(''):'<p class="mute" style="margin:8px 0 0">No sponsored experiences are open right now.</p>';
+ box.innerHTML=xpSponsors.length?xpSponsors.map(s=>`<div class="xpcard" style="--edge:${esc(s.sponsor_color||'#ff2e93')}"><div class="toprow"><b>${esc(s.title)}</b>${s.open===false?'<span class="chip">CLOSED</span>':''}</div><small>Sponsored by <b>${esc(s.sponsor)}</b></small>${s.prize?`<p style="margin:6px 0 0"><b>Prize:</b> ${esc(s.prize)}</p>`:''}<div class="chips"><span class="chip">${esc(label[s.action]||s.action||'Take part')}</span><span class="chip">🎟 <b>${Number(s.my_entries||0)}</b> your entries</span><span class="chip">${Number(s.entries||0)} entries so far</span></div>${s.terms?`<small style="margin-top:6px">${esc(s.terms)}</small>`:''}${s.action==='vote'?`<small style="color:var(--g);margin-top:6px">Vote on a song in Songs to enter the draw.</small>`:s.action==='join'&&s.open!==false?`<button class="sm pri" data-a="spenter" data-id="${esc(s.id)}" data-code="${esc(s.experience_code||'')}">Join and enter draw</button>`:`<small style="color:var(--g);margin-top:6px">Do this action in the room to enter.</small>`}${/coca/i.test(s.sponsor||'')?`<button class="sm pri" data-a="cokevibe" data-code="${esc(s.experience_code||'')}" data-prize="${esc(s.prize||'')}" style="margin-top:8px">🥤 Open the Coca-Cola vibe</button>`:''}</div>`).join(''):'<p class="mute" style="margin:8px 0 0">No sponsored experiences are open right now.</p>';
 }
 function paintXp(){
  paintXpCultures();
@@ -1504,6 +1500,7 @@ document.addEventListener('click',async e=>{
   else if(a==='campcreate')xpCampaign();
   else if(a==='xpjoin')xpJoin(b.dataset.code);
   else if(a==='spenter')xpEnterJoin(b);
+  else if(a==='cokevibe'){if(window.CokeVibe)CokeVibe.play({code:b.dataset.code,prize:b.dataset.prize});return}
   else if(a==='xptoggle')xpToggle(b.dataset.id,b.dataset.to);
   else if(a==='redeemg')redeemGift(b.dataset.id);
   else if(a==='redeemt')redeemTicket(b.dataset.id);

@@ -659,32 +659,38 @@ revoke execute on function public.shk_sponsored_create(uuid,uuid,text,text,text,
 revoke execute on function public.shk_sponsor_draw(uuid) from anon;
 
 -- ---------------------------------------------------------------------------
--- 6. One sample experience and one sample sponsor offer.
---    The app labels both SAMPLE / EXAMPLE. Nothing is charged.
+-- 6. One launch experience and the real Coca-Cola prize offer.
+--    No example offer. The Coca-Cola prize is a phone simulation: vibe to a
+--    catchy song and drink a Coca-Cola. Nothing is charged.
 -- ---------------------------------------------------------------------------
 insert into public.shk_experiences
   (venue_id, business, title, theme, brief, audience, sponsor, status, join_code, kind, is_sample, ends_at)
 select 'trap-house', 'The Trap House', 'Trap House Launch Night', 'traphouse',
        'The room picks the set. Vote for the next track and join the night from anywhere.',
-       '18–30 · Nairobi and abroad', 'Coca-Cola (example)', 'live', 'LAUNCH', 'promoter', true,
+       '18–30 · Nairobi and abroad', 'Coca-Cola', 'live', 'LAUNCH', 'promoter', false,
        now() + interval '30 days'
 where not exists (select 1 from public.shk_experiences where join_code = 'LAUNCH');
+update public.shk_experiences set sponsor = 'Coca-Cola', is_sample = false, ends_at = now() + interval '30 days'
+ where join_code = 'LAUNCH';
 
 insert into public.shk_sponsors (slug, name, color, about, status)
-values ('coca-cola-example', 'Coca-Cola (example)', '#f40009',
-        'Example sponsor offer for the Experience API. A real sponsor replaces this before any prize is awarded.', 'active')
+values ('coca-cola', 'Coca-Cola', '#f40009',
+        'Official launch sponsor. The prize is the Coca-Cola vibe simulation on the patron phone.', 'active')
 on conflict (slug) do update
-  set name = excluded.name, color = excluded.color, about = excluded.about;
+  set name = excluded.name, color = excluded.color, about = excluded.about, status = 'active';
+
+update public.shk_sponsored_experiences set status = 'closed'
+ where sponsor_id in (select id from public.shk_sponsors where slug = 'coca-cola-example');
 
 insert into public.shk_sponsored_experiences
   (experience_id, sponsor_id, title, action, prize, terms, status, is_sample, ends_at)
 select e.id, s.id,
-       'Vote the next track — win a Coca-Cola or Trap House experience', 'vote',
-       'Coca-Cola hamper or a Trap House experience',
-       'Example offer. One entry for each track you vote for. This is not a live prize until a real sponsor is named.',
-       'live', true, now() + interval '60 days'
+       'Vote the next track — win the Coca-Cola vibe', 'vote',
+       'Coca-Cola experience: vibe to a catchy song and drink a cold Coca-Cola.',
+       'Vote for a track to earn one entry. One entry per track. The winner opens the Coca-Cola vibe simulation on their phone.',
+       'live', false, now() + interval '60 days'
 from public.shk_experiences e, public.shk_sponsors s
-where e.join_code = 'LAUNCH' and s.slug = 'coca-cola-example'
+where e.join_code = 'LAUNCH' and s.slug = 'coca-cola'
   and not exists (
     select 1 from public.shk_sponsored_experiences x
      where x.experience_id = e.id and x.sponsor_id = s.id and x.action = 'vote');

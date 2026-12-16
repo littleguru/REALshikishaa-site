@@ -286,6 +286,7 @@ end $$;
 -- ---------------------------------------------------------------------------
 -- 8. The callback: money in, held. Idempotent, fast, never credits twice.
 -- ---------------------------------------------------------------------------
+drop function if exists public.shk_service_log_callback(text,integer,text,numeric,jsonb);
 create or replace function public.shk_service_log_callback(
   p_checkout text, p_result int, p_receipt text, p_amount numeric, p_raw jsonb
 ) returns jsonb

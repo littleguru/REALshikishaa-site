@@ -41,10 +41,10 @@
   function sampleExp() {
     return {
       id: 'sample-exp', title: 'Trap House Launch Night', theme: 'traphouse', theme_label: 'Trap House Culture',
-      blurb: 'The room picks the set.', palette: '#b026ff,#39ff14', venue: 'The Trap House',
-      business: 'The Trap House', sponsor: 'Coca-Cola (example)',
+      blurb: 'The room picks the set.', palette: '#b026ff,#39ff14',       venue: 'The Trap House',
+      business: 'The Trap House', sponsor: 'Coca-Cola',
       brief: 'Vote for the next track and join the night from anywhere.', status: 'live', code: 'LAUNCH',
-      kind: 'promoter', is_sample: true, people: 0, campaigns: 0, local: true
+      kind: 'promoter', is_sample: false, people: 0, campaigns: 0, local: true
     };
   }
   function localExps() {
@@ -64,20 +64,10 @@
     });
   }
   function saveLocalExps(list) { LS.set('tt_exps', list); }
-  function sampleSponsors() {
-    return [{
-      id: 'sample-sponsor-coke', experience_id: 'sample-exp', experience: 'Trap House Launch Night',
-      experience_code: 'LAUNCH', sponsor: 'Coca-Cola (example)', sponsor_color: '#f40009',
-      title: 'Vote the next track — win a Coca-Cola or Trap House experience', action: 'vote',
-      prize: 'Coca-Cola hamper or a Trap House experience',
-      terms: 'Example offer. One entry for each track you vote for. This is not a live prize until a real sponsor is named.',
-      is_sample: true, entries: 0, my_entries: 0, open: true, local: true
-    }];
-  }
   function localEntries() { return LS.get('tt_sponsor_entries') || {}; }
   function localSponsors() {
     var all = LS.get('tt_sponsors') || [];
-    var list = sampleSponsors().concat(Array.isArray(all) ? all : []);
+    var list = (Array.isArray(all) ? all : []).filter(function (s) { return s && !s.is_sample && !/\(example\)/i.test(String(s.sponsor || '')); });
     var en = localEntries();
     return list.map(function (s) {
       var refs = en[s.id] || [];

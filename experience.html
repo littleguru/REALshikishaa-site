@@ -67,14 +67,14 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .hero-cta a:first-child{background:var(--g);color:#041000;border-color:var(--g)}
 </style></head><body>
 <header class="top"><b>SHIKI<span>SHAA</span></b><nav>
-<a href="/">The room</a><a href="/artist.html">Artists</a><a href="/wall">Wall</a><a href="/digital-room.html">Digital room</a>
+<a href="/">The room</a><a href="/artist.html">Artists</a><a href="/wall">Wall</a>
 </nav></header>
 <div class="wrap">
 <section class="hero">
   <span class="kicker">Experiences · for the crowd</span>
   <h1>The room picks the <em>night</em>.</h1>
   <p class="lede">See what is live and join with one tap. Start your own night or set a goal for it. No account and no sign-in. Sponsors add prizes to the same night.</p>
-  <div class="hero-cta"><a href="#build">Start your own night</a><a href="/digital-room.html">Enter the digital room ↗</a><a href="/">Back to the room</a></div>
+  <div class="hero-cta"><a href="#build">Start your own night</a><a href="/">Back to the room</a></div>
 </section>
 
 <section class="card">
@@ -85,7 +85,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 <section class="card" id="sponsorCard">
   <div class="row" style="border:0;padding-top:0"><h2 style="margin:0">Win with sponsors</h2><span class="chip y">Vote · join · win</span></div>
-  <p class="mute" style="margin:0 0 4px">Companies add prizes to an experience. Do the action on your phone and earn a draw entry. A sample offer is marked EXAMPLE until a real sponsor is named.</p>
+  <p class="mute" style="margin:0 0 4px">Companies add prizes to an experience. Do the action on your phone and earn a draw entry.</p>
   <div class="grid" id="sponsorList" style="margin-top:10px"><p class="mute" style="margin:0">Loading sponsored experiences…</p></div>
 </section>
 
@@ -166,6 +166,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </div>
 <script src="/tonight.js"></script>
 <script src="/experience-api.js"></script>
+<script src="/coke-vibe.js"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
@@ -175,7 +176,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
   const SAMPLE_EXPS = [{
     id: 'sample-exp', title: 'Trap House Launch Night', theme: 'traphouse', theme_label: 'Trap House Culture',
-    venue: 'The Trap House', business: 'The Trap House', sponsor: 'Coca-Cola (example)',
+    venue: 'The Trap House', business: 'The Trap House', sponsor: 'Coca-Cola',
     brief: 'Vote for the next track and join the night from anywhere. The room picks the set.',
     people: 0, code: 'LAUNCH', palette: '#b026ff,#39ff14', status: 'live', is_sample: true, local: true
   }];
@@ -257,8 +258,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
     const el = $('#sponsorList'); if (!el) return;
     const label = { vote: 'Vote for the next track', join: 'Join the experience', request: 'Request a song', boost: 'Boost a track', share: 'Share the night', score: 'Score the set' };
     el.innerHTML = SPONSORS.length ? SPONSORS.map(s => '<article class="tcard" style="--edge:' + esc(s.sponsor_color || '#ff2e93') + '">'
-      + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>' + esc(s.title) + '</b>' + (s.is_sample ? '<span class="chip y">EXAMPLE</span>' : '') + '</div>'
-      + '<small>Sponsored by ' + esc(s.sponsor) + (s.open === false ? ' · closed' : '') + '</small>'
+      + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>' + esc(s.title) + '</b>' + (s.open === false ? '<span class="chip">CLOSED</span>' : '') + '</div>'
+      + '<small>Sponsored by ' + esc(s.sponsor) + '</small>'
       + (s.prize ? '<p style="margin:8px 0 4px;font-size:13px"><b>Prize:</b> ' + esc(s.prize) + '</p>' : '')
       + '<div><span class="chip g">' + esc(label[s.action] || s.action || 'Take part') + '</span>'
       + '<span class="chip">🎟 ' + Number(s.my_entries || 0) + ' your entries</span><span class="chip">' + Number(s.entries || 0) + ' total</span></div>'
@@ -268,6 +269,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
         : s.action === 'join' && s.open !== false
           ? '<div style="margin-top:10px"><button class="pri sm" data-spjoin="' + esc(s.id) + '" data-code="' + esc(s.experience_code || '') + '">Join and enter draw</button></div>'
           : '<p class="mute" style="margin:8px 0 0;font-size:12px;color:var(--g)">Do this action in the room to enter.</p>')
+      + (/coca/i.test(s.sponsor || '') ? '<div style="margin-top:10px"><button class="pri sm" data-coke="' + esc(s.experience_code || '') + '" data-prize="' + esc(s.prize || '') + '">🥤 Open the Coca-Cola vibe</button></div>' : '')
       + '</article>').join('') : '<p class="mute" style="margin:0">No sponsored experiences are open right now.</p>';
   }
   async function loadSponsored() {
@@ -460,6 +462,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
   /* ---------------- joining from the browser ---------------- */
   document.addEventListener('click', async e => {
+    const ck = e.target.closest('[data-coke]');
+    if (ck) { if (window.CokeVibe) CokeVibe.play({ code: ck.dataset.coke || 'LAUNCH', prize: ck.dataset.prize || '' }); return; }
     const j = e.target.closest('[data-join]');
     if (j) {
       try {

@@ -142,11 +142,30 @@ body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;
 .art,.artg{width:21vmin;height:21vmin}
 .p h2{font-size:2.3vmin;letter-spacing:.26vmin;color:#93a0ba}
 #brand .huge{text-shadow:0 0 4vmin rgba(57,255,20,.32)}
+/* ---- live wall rotation: wall panels -> poster 6 min -> QR 7 min ---- */
+#rot{position:fixed;inset:0;z-index:25;display:none;place-items:center;padding:2.2vmin;background:radial-gradient(120% 90% at 50% -10%,#3a1030 0%,#12080f 45%,#05060a 100%);overflow:hidden;cursor:none}
+#rot.on{display:grid}
+#rot .rotslide{width:100%;height:100%;display:flex;align-items:center;justify-content:center;animation:rotIn .55s cubic-bezier(.2,.8,.3,1)}
+@keyframes rotIn{from{opacity:0;transform:scale(.975)}to{opacity:1;transform:none}}
+#rot .qrfull{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vmin;text-align:center;background:linear-gradient(165deg,#241032 0%,#10141f 52%,#0b1720 100%);border:.5vmin solid rgba(57,255,20,.8);border-radius:3vmin;padding:4vmin 6vmin;box-shadow:0 0 12vmin -3vmin rgba(57,255,20,.5)}
+#rot .qrfull .kicker{font:800 2.2vmin system-ui;letter-spacing:.45vmin;color:#ff2e93;text-transform:uppercase}
+#rot .qrfull h2{margin:0;font:900 6vmin/1 var(--imp);color:#f4f6fb;text-transform:uppercase}
+#rot .qrfull h2 em{font-style:normal;color:#39ff14}
+#rot .qrfull .qrbox{background:#fff;border-radius:2.4vmin;padding:2vmin;box-shadow:0 2vmin 6vmin -2vmin #000}
+#rot .qrfull .qrbox img{display:block;width:42vmin;height:42vmin;object-fit:contain}
+#rot .qrfull .where{font:900 3.4vmin var(--imp);letter-spacing:.2vmin;color:#ffd400}
+#rot .qrfull .sub{font:600 1.9vmin system-ui;color:#c9d2e3}
+#rot .poster .when{font-size:4.2vmin}
+#rot .poster .where{font-size:2.6vmin}
+#rot .poster .sub{font-size:1.9vmin;max-width:64vmin}
+#rot .poster .brandrow img{height:8.4vmin}
+#rot .poster h2{font-size:5.2vmin}
+#rot .poster{width:min(92vw,84vmin);max-height:94vh;padding:3vmin 4vmin;gap:1.5vmin;border-radius:3vmin}
 </style></head><body>
 <header><div class="logo"><img src="/brand/traphouse-logo.svg" alt="The Trap House" style="height:8.6vmin;width:auto;display:block;filter:drop-shadow(0 0 1.2vmin rgba(255,46,147,.35))"></div><div class="ven"><b id="wv">THE TRAP HOUSE</b><small id="wa"></small></div><span class="live" id="wl">LIVE</span><div class="clock"><b id="wc"></b><span id="wd"></span></div></header>
 <div id="grid"><section class="p g" id="wnp"></section><section class="p" id="wlb"></section><section class="p" id="wsh"></section><section class="p" id="wst"></section><section class="p k" id="wex"></section><section class="p pp" id="wmc"></section></div>
 <footer><div class="sp" id="sp"></div><div class="tag">GOOD MUSIC<span>•</span>GOOD PEOPLE<span>•</span>GOOD VIBES</div></footer>
-<div id="tr" aria-hidden="true"></div><div id="tk"></div><div id="brand"></div><div id="fx"></div><div id="hint">Double-click for full screen</div>
+<div id="tr" aria-hidden="true"></div><div id="tk"></div><div id="brand"></div><div id="rot" aria-hidden="true"></div><div id="fx"></div><div id="hint">Double-click for full screen</div>
 <script>
 /* qrcode-generator 1.4.4 (c) 2009 Kazuhiko Arase, MIT licence. Bundled so the door QR works with no third-party request. */
 //---------------------------------------------------------------------
@@ -2480,7 +2499,7 @@ async function wallData(){
 }
 function sandboxWall(){return Promise.reject(new Error('off'))}
 
-let D=null,lastOk=0,shown=new Set(),idx=0,lastPick=0,lastNow=0,lastBattle='',lastPoll='',lastCeleb=new Set(),seenRx=null,tkTimer=null,doorTok='',timer=null,first=true;
+let D=null,lastOk=0,shown=new Set(),idx=0,lastPick=0,lastNow=0,lastBattle='',lastPoll='',lastCeleb=new Set(),seenRx=null,tkTimer=null,doorTok='',timer=null,first=true,rotOn=false;
 const stale=()=>Date.now()-lastOk>45000;
 /* FAIL-SAFE: the wall never goes blank and never shows an error. Closed, brand mode, or 45 s without data = brand slides only. */
 const brandOnly=()=>!D||D.live===false||D.mode==='brand'||stale();
@@ -2525,12 +2544,13 @@ function tickClock(){
  $('#wd').textContent=dn.toLocaleDateString('en-KE',{weekday:'short',day:'numeric',month:'short',timeZone:'Africa/Nairobi'});
  const t=$('#wbt');if(t&&D&&D.battle&&D.battle.ends){const p=cdParts(new Date(D.battle.ends)-Date.now());t.textContent=p2(p.m+p.h*60)+':'+p2(p.s)}
  if($('#brand').classList.contains('on'))paintBrand();
+ paintRotation();
 }
 /* ---- brand slides: what the room sees when the night is closed, paused, or the connection is down ---- */
 /* Two posters, twelve seconds each, then round again. Both carry the QR, so a phone can join
    from any seat without anyone reading a web address off the screen. */
 const POSTER_MS=12000;
-const POSTER_DATE='TUESDAY 15 DECEMBER';
+const POSTER_DATE='TUESDAY 22 DECEMBER';
 function posterQr(){
  return `<div class="qrcard"><b>SHIKISHAA</b><img src="/SHIKISHAAqrcode.png" alt="Scan to get in The Trap House"></div>`;
 }
@@ -2542,7 +2562,7 @@ function posterJoin(){
   <p class="sub">Request songs · vote who hits the stage · boost and tip with M-PESA</p>
   ${posterQr()}
   <div class="when">${POSTER_DATE}</div>
-  <div class="where">Live at Alfakher</div>
+  <div class="where">Live at Alfakher Lounge</div>
  </div>`;
 }
 function posterShow(){
@@ -2563,6 +2583,55 @@ function paintBrand(){
  const key='p'+i;
  if($('#brand').dataset.i!==key){$('#brand').innerHTML='<div class="slide">'+slides[i]()+'</div>';$('#brand').dataset.i=key}
 }
+/* ---- live wall rotation: the wall itself, then the event poster for 6 minutes,
+   then the joiner QR for 7 minutes, then back to the wall. The countdown is the
+   source of truth, so every screen stays in step and a refresh never skips a slot. ---- */
+const ROT={wall:10*60*1000,poster:6*60*1000,qr:7*60*1000};
+const ROT_TOTAL=ROT.wall+ROT.poster+ROT.qr;
+let ROT_T0=Date.now();
+function posterEvent(){
+ return `<div class="poster">
+  <div class="brandrow"><img src="/brand/traphouse-logo.svg" alt="The Trap House"></div>
+  <div class="kick">Nairobi · Kenya · Launch night</div>
+  <h2>THE TRAP<br><em>HOUSE</em></h2>
+  <p class="sub">Reinventing Kenyan nightlife, with artists and art front and centre. Good music. Good people. Good vibes.</p>
+  <div class="when">${POSTER_DATE}</div>
+  <div class="where">Live at Alfakher Lounge</div>
+  <div class="chiprow"><span>Doors open 7PM</span><span>Request songs</span><span>Vote who hits the stage</span><span>Merch at the door</span></div>
+ </div>`;
+}
+function qrFull(){
+ return `<div class="qrfull">
+  <div class="kicker">Scan with your phone camera</div>
+  <h2>GET IN <em>THE ROOM</em></h2>
+  <div class="qrbox"><img src="/SHIKISHAAqrcode.png" alt="Scan to get in The Trap House"></div>
+  <div class="where">FREE TO JOIN · NO SIGN-IN</div>
+  <div class="sub">Request songs · vote the next track · win prizes · shout-outs on the wall</div>
+ </div>`;
+}
+function rotSlot(){
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){/* keep real timing */}
+ const el=(Date.now()-ROT_T0)%ROT_TOTAL;
+ if(el<ROT.wall)return 'wall';
+ if(el<ROT.wall+ROT.poster)return 'poster';
+ return 'qr';
+}
+function paintRotation(){
+ const r=$('#rot');if(!r)return;
+ const closed=brandOnly()||document.hidden;
+ if(closed){if(rotOn){rotOn=false;r.classList.remove('on');r.dataset.k=''}return}
+ const slot=rotSlot();
+ if(slot==='wall'){
+  if(rotOn){rotOn=false;r.classList.remove('on');r.dataset.k=''}
+  return;
+ }
+ if(!rotOn){rotOn=true;clearTimeout(tkTimer);$('#tk').classList.remove('on')}
+ if(r.dataset.k!==slot){
+  r.dataset.k=slot;
+  r.innerHTML='<div class="rotslide">'+(slot==='poster'?posterEvent():qrFull())+'</div>';
+  r.classList.add('on');
+ }
+}
 function wipe(cb){
  const tr=$('#tr');if(!tr){cb&&cb();return}
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){cb&&cb();return}
@@ -2571,7 +2640,7 @@ function wipe(cb){
  tr._a=setTimeout(()=>{cb&&cb()},420);
  tr._b=setTimeout(()=>{tr.classList.remove('run')},880);
 }
-function takeover(html,ms){clearTimeout(tkTimer);const t=$('#tk');
+function takeover(html,ms){if(rotOn)return;clearTimeout(tkTimer);const t=$('#tk');
  wipe(()=>{t.innerHTML=html;t.classList.add('on')});
  tkTimer=setTimeout(()=>t.classList.remove('on'),ms||10000)}
 const V={
@@ -2639,17 +2708,7 @@ const tkEl=$('#tk');
 if(tkEl)tkEl.addEventListener('click',e=>{if(e.target.closest('[data-close-tk]')){clearTimeout(tkTimer);tkEl.classList.remove('on')}});
 addEventListener('dblclick',()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()});
 setTimeout(()=>{$('#hint').style.opacity=0},8000);
-/* On a live night the wall still breaks for the poster, but rarely: one short poster every
-   eight minutes. The door QR has its own turn, every four minutes for twelve seconds. No QR
-   sits on the screen the rest of the night. */
-setInterval(()=>{
- if(brandOnly()||document.hidden)return;
- takeover('<div style="display:grid;place-items:center;width:100%">'+(Date.now()%2?posterJoin():posterShow())+'</div>',14000);
-},8*60*1000);
-setInterval(()=>{
- if(brandOnly()||document.hidden)return;
- takeover('<div class="poster"><div class="kick">Scan to request a song</div><h2>GET IN <em>THE ROOM</em></h2>'+posterQr()+'<div class="where">Free to join</div></div>',12000);
-},4*60*1000);
+/* live rotation is driven by paintRotation() on the 1 s clock: wall -> poster 6 min -> QR 7 min */
 setInterval(refresh,3000);setInterval(tickClock,1000);setInterval(()=>{if(D&&!first&&brandOnly()!==$('#brand').classList.contains('on'))apply(!brandOnly())},1500);
 tickClock();refresh();
 </script>
@@ -2725,8 +2784,11 @@ tickClock();refresh();
   if(fm&&fEnd){const left=Math.max(0,fEnd-Date.now());fm.textContent=Math.floor(left/60000);if(fs)fs.textContent=String(Math.floor(left%60000/1000)).padStart(2,'0')}
  },1000);
  setTimeout(arm,9000);
- setInterval(pull,5000);
- setTimeout(pull,1200);
+setInterval(pull,5000);
+setTimeout(pull,1200);
+/* Layer 1 autopilot: the big screen keeps the autonomous engine ticking while the night is live. */
+function aiTick(){ if(typeof brandOnly==='function'&&brandOnly())return; SHK.rpc('shk_ai_run',{p_trigger:'wall'}).catch(()=>{}); }
+setTimeout(aiTick,18000); setInterval(aiTick,120000);
 })();
 </script></body></html>
 
