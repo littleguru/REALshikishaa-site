@@ -263,7 +263,7 @@ begin
   update requests set free_votes = free_votes + 1 + (random() * 2)::int
    where id in (select id from requests where night = c.night and status = 'queued' order by random() limit 3);
   insert into request_voters (request_id, device, at)
-  select r.id, 'sim' || c.night || '_' || (1 + floor(random() * v_people)::int)::text, now()
+  select r.id, 'sim' || c.night || '_' || (((g + floor(extract(epoch from now()) / 60)::int) % v_people) + 1)::text, now()
     from (select id from requests where night = c.night and status = 'queued' order by free_votes desc limit 3) r
     cross join generate_series(1, least(v_people, 8)) g
   on conflict (request_id, device) do update set at = excluded.at;
