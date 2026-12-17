@@ -1388,7 +1388,7 @@ const p2=n=>String(n).padStart(2,'0');
 const cdHtml=ms=>{const p=cdParts(ms);return `<div class="cd">${p.d?`<div><b>${p.d}</b><small>DAYS</small></div>`:''}<div><b>${p2(p.h)}</b><small>HRS</small></div><div><b>${p2(p.m)}</b><small>MIN</small></div><div><b>${p2(p.s)}</b><small>SEC</small></div></div>`};
 const fmtWhen=iso=>new Date(iso).toLocaleString('en-KE',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Africa/Nairobi'});
 const whenTxt=e=>{if(e.live||e.status==='live')return '<span class="livetag">LIVE NOW</span>';const ms=new Date(e.starts)-Date.now();if(ms<=0)return 'Starting soon';const p=cdParts(ms);return p.d?`in ${p.d}d ${p.h}h`:`in ${p.h}h ${p.m}m`};
-const eventRows=l=>l.length?l.map(e=>`<div class="evr">${avatar(e.venue,'')}<div class="mid"><b>${esc(e.name)}</b><small>${esc(e.venue)} · ${esc(e.area)} · DJ ${esc(e.dj)}</small><small>${esc(fmtWhen(e.starts))}</small></div><div class="when">${whenTxt(e)}</div></div>`).join(''):'<p class="mute">No events scheduled yet. Check back soon.</p>';
+const eventRows=l=>l.length?l.map(e=>`<div class="evr">${avatar(e.venue,'')}<div class="mid"><b>${esc(e.name)}</b><small>${esc(e.venue)} · ${esc(e.area)} · DJ ${esc(e.dj)}</small><small>${esc(fmtWhen(e.starts))}${e.note?' · '+esc(e.note):''}</small></div><div class="when">${whenTxt(e)}</div></div>`).join(''):'<p class="mute">No events scheduled yet. Check back soon.</p>';
 async function loadEvents(){try{evs=await rpc('events');lastEv=Date.now()}catch(e){}paintNextEvent();renderOverlay();if(!$('#ev').hidden)$('#evl').innerHTML='<div style="padding:16px">'+eventRows(evs)+'</div>'}
 function paintNextEvent(){
  const el=$('#nextev');if(!el)return;
@@ -1396,7 +1396,7 @@ function paintNextEvent(){
  if(!e){el.hidden=true;el.innerHTML='';return}
  const full=evs.find(x=>x.id===e.id)||e;
  el.hidden=false;
- el.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div class="mid" style="min-width:0"><small class="mute" style="font-weight:800;letter-spacing:.7px">${(full.live||full.status==='live')?'🔥 LIVE EVENT':'📅 NEXT EVENT'}</small><h3 style="margin:3px 0 2px;font-size:19px">${esc(e.name)}</h3><small>${esc(e.venue||'')}${e.area?' · '+esc(e.area):''}${full.dj?' · DJ '+esc(full.dj):''}</small><small class="mute" style="display:block;margin-top:2px">${esc(fmtWhen(e.starts))}</small></div><div class="when" style="text-align:right">${whenTxt(full)}</div></div>`;
+ el.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div class="mid" style="min-width:0"><small class="mute" style="font-weight:800;letter-spacing:.7px">${(full.live||full.status==='live')?'🔥 LIVE EVENT':'📅 NEXT EVENT'}</small><h3 style="margin:3px 0 2px;font-size:19px">${esc(e.name)}</h3><small>${esc(e.venue||'')}${e.area?' · '+esc(e.area):''}${full.dj?' · DJ '+esc(full.dj):''}</small><small class="mute" style="display:block;margin-top:2px">${esc(fmtWhen(e.starts))}${full.note?' · '+esc(full.note):''}</small></div><div class="when" style="text-align:right">${whenTxt(full)}</div></div>`;
 }
 function renderOverlay(){
  const off=cfg.live===false,needIn=!off&&ciReq&&!ciIn&&!dj,show=(off||needIn)&&!dj;

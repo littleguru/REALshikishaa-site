@@ -74,7 +74,7 @@ begin
     if random() < 0.01 then delete from presence where at < now() - interval '2 days' and not sim; end if;
   end if;
   select jsonb_build_object('id', e.id, 'name', e.name, 'starts', e.starts_at, 'status', e.status) into ev from events e where e.id = c.event_id;
-  select jsonb_build_object('id', e.id, 'name', e.name, 'venue', e.venue, 'area', e.area, 'starts', e.starts_at) into nx
+  select jsonb_build_object('id', e.id, 'name', e.name, 'venue', e.venue, 'area', e.area, 'starts', e.starts_at, 'note', e.note, 'dj', e.dj_name) into nx
     from events e where e.status = 'upcoming' and e.starts_at > now() - interval '3 hours' order by e.starts_at limit 1;
   if not c.live then
     return jsonb_build_object('live', false, 'message', c.message, 'payments_mode', c.payments_mode,
@@ -284,9 +284,14 @@ begin
   perform cron.schedule('shk_sim_tick', '* * * * *', 'select public.shk_sim_tick()');
 end $$;
 
--- Put the next event on the calendar so it shows in the song tab.
+-- Put the next event on the calendar: next Tuesday, 8pm to 4am at Alfakher.
+-- 8pm Nairobi time is 17:00 UTC.
 update shikishaa.events
-   set starts_at = date_trunc('day', now()) + interval '1 day 17 hours',
+   set starts_at = case when date_trunc('week', now()) + interval '1 day 17 hours' > now()
+                        then date_trunc('week', now()) + interval '1 day 17 hours'
+                        else date_trunc('week', now()) + interval '8 days 17 hours' end,
+       venue = 'ALFAKHER LOUNGE',
+       note = '8PM to 4AM',
        status = 'upcoming'
  where id = (select id from shikishaa.events where name = 'SHIKISHAA LAUNCH' limit 1);
 
