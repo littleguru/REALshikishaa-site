@@ -34,6 +34,10 @@ Extensionless routes work on Cloudflare (static asset hosting serves `wall.html`
 - **Tip an artist** from their card or profile, with M-Pesa, showing exactly what the money buys
 - **Artist profiles** for the artists on The Trap House roster who agreed to one. The current roster is Baldcult (Dann 56), MWAOO AHUH and Mlami Official, each with the uploads from their own channel: playable on the profile, thumbnails straight from the video
 - **Connect and Chat are one tab**: rooms, shows, tonight's show, cross-venue dedications and gifts sit in the **Chat** tab with the Jaba rooms and artist messages
+- **Next event in Songs**: the next upcoming event sits at the top of the Songs tab with a countdown; the Events sheet lists all upcoming and live events
+- **Live room counters**: the app shows how many phones are in the room now, how many phones came in through the QR code, and your own place in the room (for example, “You are #6 in the room”)
+- **QR scan counting**: every QR code adds `?qr=1`. When a phone opens the site from a scan, `shk_qr_scan` records that phone once for the night.
+- **Test room (staff console)**: Night & Venue has a Room simulation control. It clears tonight's live data and fills the room with simulated people and songs. With 5 simulated people the real phone joins as #6. With 190 it checks how the room runs at scale. The `shk_sim_tick` cron keeps simulated people present and adds a few votes every minute. Use Clear test data (or `shk_sim_room(0)`) to stop it.
 - **Wall milestones** priced by the club: a shout-out, a birthday or graduation spotlight, an anniversary, or a proposal / big moment with a photo, DJ announcement and a dedicated song
 - **Who's here**: switch the patron radar on and tell the room your vibe and where you are (90 minutes, opt-in)
 - **BPM** beside Deezer results: every track is looked up for its tempo. Deezer sends a tempo for many tracks. When it sends 0, the app measures the 30-second preview once in the browser and keeps the answer, so the DJ does not tap the beat. The booth tap stays as the last resort, and a tapped tempo is kept too.
@@ -84,7 +88,7 @@ RPC calls go to `SUPABASE_URL + /rest/v1/rpc/shk_*`. Auth is `SUPABASE_URL + /au
 
 In `wall.html`: `URL_TXT` (the fallback line when no door QR is live), `SPONSOR` (change per night). The wall theme follows `?theme=<id>`, otherwise the venue's theme from the board.
 
-Run `sql/shikishaa_network.sql` to enable multi-venue persistence, and `sql/2026-12-07_pay_and_merch.sql` for M-Pesa payment records, merch pick-ups and the patron radar. Both are additive; neither drops anything.
+Run `sql/shikishaa_network.sql` to enable multi-venue persistence, and `sql/2026-12-07_pay_and_merch.sql` for M-Pesa payment records, merch pick-ups and the patron radar. Run `sql/2026-12-17_live_room.sql` for QR scan counting, live room counters, next-event display and the test-room simulator. All are additive; none drop anything.
 
 ## Money flow
 
