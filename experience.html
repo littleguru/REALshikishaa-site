@@ -280,12 +280,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
   /* ---------------- themes ---------------- */
   async function loadThemes() {
     try { THEMES = await API.themes(); } catch (e) { THEMES = []; }
+    const pub = $('#themePublic');
+    if (!pub) return;
     if (!THEMES.length) {
-      $('#themes').innerHTML = '<p class="mute" style="margin:0">No themes yet.</p>';
+      pub.innerHTML = '<p class="mute" style="margin:0">No themes yet.</p>';
       return;
     }
-    const pub = $('#themePublic');
-    if (pub) pub.innerHTML = THEMES.map(t =>
+    pub.innerHTML = THEMES.map(t =>
       '<article class="tcard" style="--edge:' + esc((t.palette || '#b026ff').split(',')[0]) + '">'
       + '<b>' + esc(t.label) + '</b><small>' + esc(t.audience || '') + '</small>'
       + '<p style="margin:6px 0 0;font-size:12px;color:#c7d0e2">' + esc(t.blurb || '') + '</p>'
