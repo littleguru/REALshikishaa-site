@@ -506,7 +506,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <section class="card"><h2>Celebrations</h2><div id="djcel"></div></section>
 <section class="card" id="c-screen"><h2>Club Screen</h2><p class="mute" style="margin:0">Tap 📺 on a track, shout-out or celebration to put it up for the whole room.</p>
 <div class="wallbox" id="wallbox"><iframe id="wallf" title="Wall preview"></iframe></div>
-<div class="btnrow"><a style="color:var(--g);font-weight:700;align-self:center" href="/wall.html" target="_blank" rel="noopener">Open full screen ↗</a><button class="pri sm" data-a="cast">📺 Cast to club screen</button><button class="sm" data-a="wallclear">Clear DJ pick</button><button class="sm" data-a="walltest">Test shout</button></div>
+<div class="btnrow"><a id="wopen" style="color:var(--g);font-weight:700;align-self:center" href="/wall.html?screen=1" target="_blank" rel="noopener">Open full screen ↗</a><button class="pri sm" data-a="cast">📺 Cast to club screen</button><button class="sm" data-a="wallclear">Clear DJ pick</button><button class="sm" data-a="walltest">Test shout</button></div>
 <div class="btnrow"><button class="sm" id="wm-auto" data-a="wallmode" data-m="auto">Wall: automatic</button><button class="sm" id="wm-brand" data-a="wallmode" data-m="brand">Wall: brand slides only</button></div></section>
 <section class="card" id="c-door"><h2>Door QR &amp; Wall Link</h2><p class="mute" style="margin:0 0 6px;font-size:12px">The club screen shows a QR that rotates every 5 minutes. Turn check-in on to let only people scanning it take part.</p>
 <button class="wide" id="cibtn" data-a="cimode">Check-in required: off</button>
@@ -1019,9 +1019,10 @@ function applyKill(){
  ['auto','brand'].forEach(x=>{const b=$('#wm-'+x);if(b)b.className='sm'+(m===x?' on':'')});
  const t=dj&&role?'Signed in as '+role:'';$('#rolelbl').textContent=t;$('#rolelbl2').textContent=t;
 }
+function wallUrl(){return '/wall.html?screen=1'+(wallKey?'#k='+wallKey:'')}
 function fitWall(){const b=$('#wallbox'),f=$('#wallf');if(b&&f&&b.clientWidth)f.style.transform='scale('+b.clientWidth/1280+')'}
 addEventListener('resize',fitWall);
-function show(t){if(t==='dj'){const f=$('#wallf');if(!f.getAttribute('src'))f.setAttribute('src','/wall.html');setTimeout(fitWall,50)}
+function show(t){if(t==='dj'){const f=$('#wallf');if(f){const u=wallUrl();if(f.getAttribute('src')!==u)f.setAttribute('src',u)}setTimeout(fitWall,50)}
 $('#patron').hidden=t==='dj';$('#t-dj').hidden=t!=='dj';document.body.classList.toggle('dj',t==='dj');scrollTo({top:0})}
 function tab(n){
  n=({stage:'talk',connect:'talk',cel:'pulse',tip:'talk'}[n]||n);
@@ -1369,8 +1370,8 @@ function downloadText(name,text,mime){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime||'text/plain'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},500);
 }
 function cast(){
- const fallback=()=>{window.open('/wall.html','shikishaa_wall');toast('Drag that window to the club screen, then double-click it for full screen.')};
- try{if(window.PresentationRequest){new PresentationRequest([location.origin+'/wall.html']).start().then(()=>toast('Casting to the club screen')).catch(fallback);return}}catch(e){}
+ const fallback=()=>{window.open(wallUrl(),'shikishaa_wall');toast('Drag that window to the club screen, then double-click it for full screen.')};
+ try{if(window.PresentationRequest){new PresentationRequest([location.origin+wallUrl()]).start().then(()=>toast('Casting to the club screen')).catch(fallback);return}}catch(e){}
  fallback();
 }
 
@@ -1475,7 +1476,7 @@ function bg(){
  if(!dj&&Date.now()-lastEv>60000)loadEvents();
  if(dj&&(role==='venue'||role==='owner')&&Date.now()-lastVb>8000){lastVb=Date.now();loadVenue()}
  if(dj&&role==='owner'&&Date.now()-lastFin>20000){lastFin=Date.now();loadFin()}
- if(dj&&!wallKey&&!SANDBOX)rpc('dj_wall_key').then(k=>{wallKey=k||'';render()}).catch(()=>{});
+ if(dj&&!wallKey&&!SANDBOX)rpc('dj_wall_key').then(k=>{wallKey=k||'';const f=$('#wallf');if(f&&f.getAttribute('src'))f.setAttribute('src',wallUrl());render()}).catch(()=>{});
 }
 /* ---- console: engage, door, venue, events, finance ---- */
 function renderConsoleExtra(){
@@ -1483,7 +1484,7 @@ function renderConsoleExtra(){
  $('#apbtn').textContent='Approval mode: '+(ap?'ON (you approve every request)':'off');$('#apbtn').className='sm'+(ap?' on':'');
  $('#pendq').innerHTML=(d.pending_requests||[]).map(p=>`<div class="row">${coverImg(p.cover,p.title)}<div class="mid"><b>${esc(p.title)}</b><small>${esc(p.artist)} · waiting</small></div><button class="pri sm" data-a="reqok" data-id="${esc(p.id)}">Approve</button><button class="sm" data-a="reqno" data-id="${esc(p.id)}">Reject</button><button class="sm" data-a="ban" data-k="request" data-id="${esc(p.id)}">Ban</button></div>`).join('');
  $('#cibtn').textContent='Check-in required: '+(d.require_checkin?'ON (guests must scan the door QR)':'off');$('#cibtn').className='wide'+(d.require_checkin?' on':'');
- $('#wlink').value=location.origin+'/wall.html'+(wallKey?'#k='+wallKey:'');
+ const wu=wallUrl();$('#wlink').value=location.origin+wu;const wo=$('#wopen');if(wo)wo.href=wu;
  const bt=d.battle;$('#dbat').innerHTML=bt?`<div class="kv"><span>${esc(bt.a)} vs ${esc(bt.b)}</span><b>${bt.av} : ${bt.bv}</b></div><small class="mute">${bt.status==='open'?'Live now':'Finished'}</small>`:'<p class="mute" style="margin:0">No battle running.</p>';
  const pl=d.poll;$('#dpoll').innerHTML=pl?`<div class="kv"><span>${esc(pl.q)}</span><b>${pl.status==='open'?'LIVE':'closed'}</b></div>${pl.opts.map(o=>`<div class="kv"><span>${esc(o.l)}</span><b>${o.n}</b></div>`).join('')}`:'<p class="mute" style="margin:0">No poll running.</p>';
  const R=d.reactions||{};$('#drx').innerHTML=Object.keys(RXE).map(k=>`<span class="chip">${RXE[k]} <b>${R[k]||0}</b></span>`).join('');

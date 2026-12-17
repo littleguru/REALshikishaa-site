@@ -171,11 +171,22 @@ body.phone-block>*:not(#phoneblock){display:none!important}
 <div id="phoneblock"><div><b>SHIKISHAA WALL</b><p>The wall is for the big screen in the venue. On your phone, scan the QR on the screen or open Shikishaa to request songs and vote.</p><a href="/">Open Shikishaa →</a></div></div>
 <script>
 (function(){
+ var qs=new URLSearchParams(location.search);
+ var hash=location.hash.replace(/^#/,'');
+ var staffKey=/(?:^|&)k=[^&]+/.test(hash);
+ var embedded=false;
+ try{embedded=window.top!==window.self&&location.origin===window.top.location.origin}catch(e){embedded=true}
+ /* staff link, console preview and screen mode always show the wall */
+ if(staffKey||embedded||qs.get('screen')==='1'||qs.get('wall')==='1'||qs.get('preview')==='1')return;
  var ua=navigator.userAgent||'';
- var coarse=matchMedia('(pointer:coarse)').matches||matchMedia('(hover:none)').matches;
- var touch=(navigator.maxTouchPoints||0)>0;
- var minSide=Math.min(screen.width,screen.height);
- var phone=/Android|iPhone|iPad|iPod|Windows Phone|Mobile|Tablet|Silk|Kindle|Opera Mini|IEMobile|BlackBerry/i.test(ua)||minSide<600||((coarse||touch)&&minSide<1024);
+ var tv=/TV|SmartTV|BRAVIA|AFT[0-9A-Z]|Fire TV|FireTV|Google TV|Android TV|HbbTV|Web0S|Tizen|Roku|CrKey/i.test(ua);
+ var iPad=/iPad/i.test(ua)||(/Macintosh/i.test(ua)&&(navigator.maxTouchPoints||0)>1);
+ var android=/Android/i.test(ua)&&!tv;
+ var shortSide=Math.min(screen.width||innerWidth||0,screen.height||innerHeight||0);
+ var phone=/iPhone|iPod|Windows Phone|Opera Mini|IEMobile|BlackBerry/i.test(ua)
+   ||(android&&/Mobile/i.test(ua))
+   ||shortSide<600
+   ||(!tv&&(iPad||/Tablet|Silk|Kindle/i.test(ua)||(android&&shortSide<1400)));
  if(!phone)return;
  document.body.classList.add('phone-block');
  var b=document.getElementById('phoneblock'); if(b)b.classList.add('on');

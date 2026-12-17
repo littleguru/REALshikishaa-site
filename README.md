@@ -54,7 +54,7 @@ Extensionless routes work on Cloudflare (static asset hosting serves `wall.html`
 - Profanity filter on everything that can reach the wall
 
 **For the club screens (`/wall`)**
-The wall refuses to open on phones (patrons use the app instead), and takeovers never cover the poster or the QR rotation. All QR codes point to the live site, `https://realshikishaa-site.trapshikishaa.workers.dev`.
+The wall refuses to open on phones and tablets (patrons use the app instead). The staff link (`#k=`), the console preview and `?screen=1` always show the wall, including on touch screens and Android/Fire TV. Set the wall to automatic in the DJ console so the song playing, leaderboard, QR and other panels rotate; "brand slides only" hides them. Takeovers never cover the poster or the QR rotation. All QR codes point to the live site, `https://realshikishaa-site.trapshikishaa.workers.dev`.
 Full-screen rotation of: DJ's pick, artist vote leaderboard, crowd-voted queue, approved shout-outs, celebrations, sponsor slide, merch QR while artists are on stage, and the QR call-to-action. Only items the DJ approves appear. No top strip: the wall is edge-to-edge panels over a lit room. Transitions are CSS-only (a curtain wipe between scenes, panels gliding in) so a mini PC can run the wall all night.
 
 **For the venue (`/venue-dashboard`)**
