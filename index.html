@@ -403,10 +403,8 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <div id="xp-splist" class="xpcards"><p class="mute" style="margin:8px 0 0">Loading prizes…</p></div>
 </section>
 <section class="card" id="xpstart"><h2>Start your own night <small>No sign-in needed</small></h2>
-<p class="priv">Have an idea for the room? Name it, pick the vibe and put it live. Your people join with your code.</p>
-<input id="xp-n" placeholder="Name your night, e.g. Friday Trap Nights" maxlength="60">
-<p class="priv" style="margin:10px 0 4px">Pick the vibe</p>
-<div class="chips" id="xp-c"></div>
+<p class="priv">Have an idea for the room? Name it and put it live. Your people join with your code.</p>
+<input id="xp-n" placeholder="Name your night, e.g. Friday Night Live" maxlength="60">
 <input id="xp-v" placeholder="Where? e.g. The Trap House, Alfakher" maxlength="60">
 <input id="xp-d" type="datetime-local" aria-label="When">
 <textarea id="xp-about" rows="3" maxlength="240" placeholder="What happens? e.g. Vote the next track, win a prize, meet your people."></textarea>
@@ -830,16 +828,12 @@ const CULTURES=[
  {id:'gospel',n:'Gospel',c:'Sunday sound in a Saturday room.'},
  {id:'mbalax',n:'Mbalax / Congolese',c:'Sabar drums and Lingala guitars for the grown crowd.'},
  {id:'coastal',n:'Coastal Swahili',c:'Chakacha, bongo and beach nights from Mombasa to Malindi.'}];
-let xpKind='patron',xpCul=new Set(),xpLive=[],xpMine=[],xpCampaigns=[],xpSponsors=[];
+let xpKind='patron',xpLive=[],xpMine=[],xpCampaigns=[],xpSponsors=[];
 const xpApi=()=>window.ShkExperienceAPI;
 const xpCulName=id=>(CULTURES.find(c=>c.id===id)||{}).n||String(id||'Trap House Culture');
-const xpWhy=w=>({title_too_short:'Give your night a name of at least 3 characters.',title_too_long:'Keep the name under 70 characters.',unknown_theme:'Pick a vibe first.',bad_device:'Reload the page and try again.',enough:'You have reached the limit for this phone.',name_too_short:'Give your goal a name.',no_experience:'Start or pick a night first.',not_owner:'Only the creator can change this night.'}[w]||'Could not save it. Try again.');
+const xpWhy=w=>({title_too_short:'Give your night a name of at least 3 characters.',title_too_long:'Keep the name under 70 characters.',unknown_theme:'Could not save the night type. Try again.',bad_device:'Reload the page and try again.',enough:'You have reached the limit for this phone.',name_too_short:'Give your goal a name.',no_experience:'Start or pick a night first.',not_owner:'Only the creator can change this night.'}[w]||'Could not save it. Try again.');
 const xpGoalName=id=>({participation:'more people join',revenue:'more sales',awareness:'more buzz',loyalty:'more return visits',signups:'more sign-ups'}[id]||id||'more people join');
 const xpKpiName=id=>({entries:'people taking part',spend:'sales (KSh)',votes:'votes',shares:'shares',returns:'return visits'}[id]||id||'people taking part');
-function paintXpCultures(){
- const box=$('#xp-c');if(!box)return;
- box.innerHTML=CULTURES.map(c=>`<button class="theme${xpCul.has(c.id)?' on':''}" data-a="xpc" data-id="${c.id}" title="${esc(c.c)}">${esc(c.n)}</button>`).join('');
-}
 function xpJoinCard(x){
  const live=x.status==='live';
  return `<div class="xpcard" style="--edge:${esc(((x.palette||'#b026ff').split(',')[0]))}"><div class="toprow"><b>${esc(x.title)}</b>${live?'<span class="live" style="font-size:10px;padding:4px 8px">LIVE</span>':''}${x.is_sample?'<span class="chip">SAMPLE</span>':''}</div><small>${esc(x.theme_label||xpCulName(x.theme))}${x.venue?' · '+esc(x.venue):''}${x.sponsor?' · prize by '+esc(x.sponsor):''}</small>${x.brief?`<p style="margin:6px 0 0">${esc(x.brief)}</p>`:''}<div class="chips"><span class="chip">👥 <b>${Number(x.people||0)}</b> joined</span><span class="chip">code <b>${esc(x.code||'')}</b></span></div><button class="pri sm" data-a="xpjoin" data-code="${esc(x.code||'')}">Join · one tap</button></div>`;
@@ -856,7 +850,6 @@ function paintSponsors(){
  box.innerHTML=xpSponsors.length?xpSponsors.map(s=>`<div class="xpcard" style="--edge:${esc(s.sponsor_color||'#ff2e93')}"><div class="toprow"><b>${esc(s.title)}</b>${s.open===false?'<span class="chip">CLOSED</span>':''}</div><small>Sponsored by <b>${esc(s.sponsor)}</b></small>${s.prize?`<p style="margin:6px 0 0"><b>Prize:</b> ${esc(s.prize)}</p>`:''}<div class="chips"><span class="chip">${esc(label[s.action]||s.action||'Take part')}</span><span class="chip">🎟 <b>${Number(s.my_entries||0)}</b> your entries</span><span class="chip">${Number(s.entries||0)} entries so far</span></div>${s.terms?`<small style="margin-top:6px">${esc(s.terms)}</small>`:''}${s.action==='vote'?`<small style="color:var(--g);margin-top:6px">Vote on a song in Songs to enter the draw.</small>`:s.action==='join'&&s.open!==false?`<button class="sm pri" data-a="spenter" data-id="${esc(s.id)}" data-code="${esc(s.experience_code||'')}">Join and enter draw</button>`:`<small style="color:var(--g);margin-top:6px">Do this action in the room to enter.</small>`}${/coca/i.test(s.sponsor||'')?`<button class="sm pri" data-a="cokevibe" data-code="${esc(s.experience_code||'')}" data-prize="${esc(s.prize||'')}" style="margin-top:8px">🥤 Open the Coca-Cola vibe</button>`:''}</div>`).join(''):'<p class="mute" style="margin:8px 0 0">No sponsored experiences are open right now.</p>';
 }
 function paintXp(){
- paintXpCultures();
  const API=xpApi();if(!API)return;
  API.listLive().then(list=>{xpLive=Array.isArray(list)?list:[];const el=$('#xp-live');if(el)el.innerHTML=xpLive.length?xpLive.map(xpJoinCard).join(''):'<p class="mute" style="margin:8px 0 0">No live experiences right now. Create one below.</p>';paintXpLists()}).catch(()=>{const el=$('#xp-live');if(el)el.innerHTML='<p class="mute" style="margin:8px 0 0">The live list is not reachable right now.</p>'});
  API.mine().then(list=>{xpMine=Array.isArray(list)?list:[];paintXpLists()}).catch(()=>{});
@@ -865,15 +858,14 @@ function paintXp(){
 }
 async function xpCreate(){
  const name=$('#xp-n').value.trim(),where=$('#xp-v').value.trim(),when=$('#xp-d').value,about=$('#xp-about').value.trim();
- const theme=[...xpCul][0]||'';
+ const theme='traphouse';
  if(!name){toast('Give your experience a name.');return}
- if(!theme){toast('Pick at least one culture.');return}
  const API=xpApi();if(!API){toast('Experience service is still loading. Try again.');return}
  const msg=$('#xpmsg');if(msg)msg.textContent='Creating your experience…';
  try{
   const r=await API.create({title:name,theme,business:where,venue:where||'The Trap House',brief:about,sponsor:'',budget:0,starts:when?new Date(when).toISOString():null,status:'live',kind:xpKind});
   if(!r||r.ok===false)throw new Error(xpWhy(r&&r.why));
-  $('#xp-n').value=$('#xp-v').value=$('#xp-about').value='';$('#xp-d').value='';xpCul.clear();paintXpCultures();
+  $('#xp-n').value=$('#xp-v').value=$('#xp-about').value='';$('#xp-d').value='';
   if(msg)msg.textContent=(r.local?'Saved on this phone. The live API opens when the database update runs. Join code ':'Created and live for the crowd. Join code ')+r.code+'.';
   toast('Experience created.');paintXp();
  }catch(e){if(msg)msg.textContent=e.message||'Could not create it. Try again.';toast(e.message||'Could not create it.')}
@@ -1554,7 +1546,6 @@ document.addEventListener('click',async e=>{
   else if(a==='jabasend')await jabaSend();
   else if(a==='jaba'){JABA_CUR=b.dataset.id;ls.set('tt_jabaroom',JABA_CUR);paintTalk()}
   else if(a==='xpk'){xpKind=b.dataset.v;document.querySelectorAll('#xp-k button').forEach(x=>x.classList.toggle('on',x.dataset.v===xpKind))}
-  else if(a==='xpc'){const cid=b.dataset.id;if(xpCul.has(cid))xpCul.delete(cid);else xpCul.add(cid);paintXp()}
   else if(a==='xpwin'){const el=$('#xpspon');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
   else if(a==='xpcreate')xpCreate();
   else if(a==='campcreate')xpCampaign();

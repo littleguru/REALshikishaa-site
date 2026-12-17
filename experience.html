@@ -104,9 +104,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div id="studio">
   <section class="card" id="build">
     <h2>Start your own night</h2>
-    <p class="mute" style="margin:0 0 4px">Pick a vibe, name it and say what happens. No sign-in is needed. It goes live for the room right away and you get a join code to share.</p>
-    <div class="grid" id="themes" style="margin-top:12px"></div>
-    <label class="f" for="title">Name your night</label><input id="title" maxlength="70" placeholder="e.g. Gengetone Ground Zero · Vol. 3">
+    <p class="mute" style="margin:0 0 4px">Name it and say what happens. No sign-in is needed. It goes live for the room right away and you get a join code to share.</p>
+    <label class="f" for="title">Name your night</label><input id="title" maxlength="70" placeholder="e.g. Friday Night Live · Vol. 3">
     <label class="f" for="brief">What happens?</label><textarea id="brief" rows="3" maxlength="400" placeholder="e.g. Vote the next track, win a prize, meet your people."></textarea>
     <div class="two">
       <div><label class="f" for="venue">Where?</label><select id="venue"><option value="trap-house">The Trap House</option><option value="bg10">BG10</option><option value="other">Another room</option></select></div>
@@ -172,7 +171,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   const $ = s => document.querySelector(s);
   const esc = SHK.esc;
   const API = window.ShkExperienceAPI;
-  let THEMES = [], MINE = [], LIVE = [], PICKED = '', SPONSORS = [];
+  let THEMES = [], MINE = [], LIVE = [], PICKED = 'traphouse', SPONSORS = [];
 
   const SAMPLE_EXPS = [{
     id: 'sample-exp', title: 'Trap House Launch Night', theme: 'traphouse', theme_label: 'Trap House Culture',
@@ -197,7 +196,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
     return ({
       title_too_short: 'Give the experience a title of at least 3 characters.',
       title_too_long: 'Keep the title under 70 characters.',
-      unknown_theme: 'Pick a culture theme first.',
+      unknown_theme: 'Could not save the night type. Try again.',
       bad_device: 'Reload the page and try again.',
       enough: 'This phone has reached the limit.',
       name_too_short: 'Give your goal a name.',
@@ -291,26 +290,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
       + '<b>' + esc(t.label) + '</b><small>' + esc(t.audience || '') + '</small>'
       + '<p style="margin:6px 0 0;font-size:12px;color:#c7d0e2">' + esc(t.blurb || '') + '</p>'
       + '<div style="margin-top:8px"><span class="chip g">energy ' + Number(t.energy || 0) + '</span></div></article>').join('');
-    $('#themes').innerHTML = THEMES.map(t =>
-      '<article class="tcard' + (t.theme === PICKED ? ' on' : '') + '" data-theme="' + esc(t.theme) + '" style="--edge:' + esc((t.palette || '#b026ff').split(',')[0]) + ';cursor:pointer">'
-      + '<b>' + esc(t.label) + '</b><small>' + esc(t.audience || '') + '</small>'
-      + '<p style="margin:6px 0 0;font-size:12px;color:#c7d0e2">' + esc(t.blurb || '') + '</p>'
-      + '<div style="margin-top:8px"><span class="chip g">energy ' + Number(t.energy || 0) + '</span></div></article>').join('');
   }
-  $('#themes').addEventListener('click', e => {
-    const c = e.target.closest('[data-theme]'); if (!c) return;
-    PICKED = c.dataset.theme;
-    document.querySelectorAll('#themes .tcard').forEach(x => x.classList.toggle('on', x.dataset.theme === PICKED));
-    const t = THEMES.find(x => x.theme === PICKED);
-    if (t && !$('#title').value.trim()) $('#title').value = t.label;
-    if (t && !$('#audience').value.trim()) $('#audience').value = t.audience || '';
-  });
 
   /* ---------------- create: no account needed ---------------- */
   async function createExperience() {
     const title = $('#title').value.trim();
     if (title.length < 3) return status('#createStatus', 'Give the experience a title people will recognise.', true);
-    if (!PICKED) return status('#createStatus', 'Pick a culture theme first.', true);
     status('#createStatus', 'Creating…');
     try {
       const r = await API.create({
