@@ -171,7 +171,11 @@ body.phone-block>*:not(#phoneblock){display:none!important}
 <div id="phoneblock"><div><b>SHIKISHAA WALL</b><p>The wall is for the big screen in the venue. On your phone, scan the QR on the screen or open Shikishaa to request songs and vote.</p><a href="/">Open Shikishaa →</a></div></div>
 <script>
 (function(){
- var phone=/Android|iPhone|iPad|iPod|Windows Phone|Mobile/i.test(navigator.userAgent)||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600);
+ var ua=navigator.userAgent||'';
+ var coarse=matchMedia('(pointer:coarse)').matches||matchMedia('(hover:none)').matches;
+ var touch=(navigator.maxTouchPoints||0)>0;
+ var minSide=Math.min(screen.width,screen.height);
+ var phone=/Android|iPhone|iPad|iPod|Windows Phone|Mobile|Tablet|Silk|Kindle|Opera Mini|IEMobile|BlackBerry/i.test(ua)||minSide<600||((coarse||touch)&&minSide<1024);
  if(!phone)return;
  document.body.classList.add('phone-block');
  var b=document.getElementById('phoneblock'); if(b)b.classList.add('on');

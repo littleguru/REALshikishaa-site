@@ -19,7 +19,6 @@
     { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Request a song", "short_name": "Request", "url": "/?go=songs", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
-    { "name": "The club screen", "short_name": "Wall", "url": "/wall", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Request a song", "short_name": "Request", "url": "/?go=songs", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
   ]
 }
