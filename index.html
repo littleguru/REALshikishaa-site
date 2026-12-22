@@ -562,7 +562,9 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 const SUPABASE_URL='https://eygqsukulturxmbjhaxq.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_B6kaVm52eA4F7p8Nsu-tmw_K9cXrZVP';
 const SANDBOX=false;   /* real build: never runs in sandbox mode */
+/* Fallback roster only. The live roster comes from the database artist list, see setRoster(). */
 const WHO=['DJ','Baldcult','MWAOO AHUH','Mlami Official'],ART=WHO.slice(1);
+let ROSTER=ART.slice();
 /* the roster file uses its own slugs; the stage cards must open the same person */
 const PROF_SLUG={'Baldcult':'baldcult','MWAOO AHUH':'mwao','Mlami Official':'mlami-official'};
 const slug=n=>String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -576,7 +578,9 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
 const DEV=(()=>{let d=ls.get('tt_dev');if(!d||!/^[A-Za-z0-9_-]{8,64}$/.test(d)){d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);ls.set('tt_dev',d)}return d})();
-const voted=new Set((()=>{try{const a=JSON.parse(ls.get('tt_voted')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}})());
+/* Artist votes are remembered by artist name (N<name>), so a roster change cannot move a vote.
+   Old index keys (S<idx>) are dropped: they belonged to the old hard-coded names. */
+const voted=new Set((()=>{try{const a=JSON.parse(ls.get('tt_voted')||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string'&&!/^S\d+$/.test(x)):[]}catch(e){return[]}})());
 const saveVoted=()=>ls.set('tt_voted',JSON.stringify([...voted]));
 let tapLast=0,taps=[],loaded=false,reqs={},shouts={},celebs={},stage={},dj=false,role=null,found=[],pm='off',cfg={live:true,msg:''},ven={v:'The Trap House',a:'Nairobi',d:'DJ'},now=null,pulse=0,mainc=null,moments=[],djd=null,djTok=null,djRt=null,djTimer=null,pt,tt,fails=0,profFilled=false;
 let evs=[],nextEv=null,evInfo=null,stats={},youNo=null,heat=0,acts=0,tsongs=[],tarts=[],battle=null,qpoll=null,rx={},rxSeen=null,ciReq=false,ciIn=false,myHearts=new Set(),vbd=null,finrec=null,fino=null,finau=[],wallKey='',lastVb=0,lastFin=0,lastEv=0,lastAct=Date.now(),myRx={},CRATE=[];
@@ -599,7 +603,7 @@ async function rpc(name,args,ms){
  }finally{clearTimeout(t)}
 }
 /* ---- weak signal: guest actions are saved on the phone and re-sent automatically. Safe to repeat: every one is idempotent on the server. ---- */
-const QUEUEABLE=new Set(['submit_request','vote_request','vote_artist','submit_shout','submit_celebration','react_celebration','vote_battle','vote_poll']);
+const QUEUEABLE=new Set(['submit_request','vote_request','vote_artist','vote_artist_name','submit_shout','submit_celebration','react_celebration','vote_battle','vote_poll']);
 const isNet=e=>!e||!e.status||e.status>=500||e.status===429;
 const loadQ=()=>{try{return JSON.parse(ls.get('tt_q')||'[]')}catch(e){return[]}};
 const saveQ=q=>ls.set('tt_q',JSON.stringify(q.slice(-40)));
@@ -941,14 +945,22 @@ function npHtml(n){
  if(!n)return `<span class="artg" style="background:#121b30">🎧</span><div><div class="lbl">NOW PLAYING</div><h3>Waiting for the DJ</h3><p>The next track drops soon. Weka wimbo!</p></div>`;
  return `${n.cover?`<img class="art" src="${esc(n.cover)}" alt="">`:`<span class="artg" style="background:linear-gradient(135deg,hsl(${hue(n.title)} 70% 32%),hsl(${(hue(n.title)+60)%360} 70% 22%))">🎵</span>`}<div style="flex:1;min-width:0"><div class="lbl">NOW PLAYING</div><h3>${esc(n.title)}</h3><p>${esc(n.artist)}${n.bpm?' · '+Math.round(n.bpm)+' BPM':''}</p>${n.ded?`<p class="ded">💌 ${esc(n.ded)}</p>`:''}<div style="margin-top:8px">${EQ}</div></div>`;
 }
+/* Keep the artist roster in sync with the database. Shout-out targets, stage cards,
+   freestyle picks and set scoring all read this list, so they always name real artists. */
+function setRoster(){
+ const names=Object.values(stage).filter(x=>x&&x.name).sort((a,b)=>(a.idx||0)-(b.idx||0)).map(x=>x.name);
+ if(!names.length||names.join('|')===ROSTER.join('|'))return;
+ ROSTER=names;WHO.length=1;WHO.push(...names);fillTo();
+}
+function fillTo(){const el=$('#to');if(el)el.innerHTML=WHO.map(w=>`<option>${esc(w)}</option>`).join('')}
 function applyBoard(b){
  cfg={live:b.live!==false,msg:b.message||''};pm=b.payments_mode||'off';document.body.dataset.pm=pm;
  ven={v:b.venue||ven.v,a:b.area||ven.a,d:b.dj_name||ven.d};now=b.now||null;pulse=b.pulse||0;mainc=b.main||null;moments=b.moments||[];
  reqs={};(b.queue||[]).forEach(r=>{reqs[r.id]=r});
  celebs={};(b.celebs||[]).forEach(c=>{celebs[c.id]={name:c.name,occ:c.occ,n:c.n,g:c.g,h:c.h,t:c.t}});
  evInfo=b.event||null;nextEv=b.next||null;ciReq=!!b.checkin_required;ciIn=!!b.checked_in;stats=b.stats||{};youNo=b.you_no||null;heat=b.heat||0;acts=b.acts||0;tsongs=b.trending_songs||[];tarts=b.trending_artists||[];battle=b.battle||null;qpoll=b.poll||null;rx=b.rx||{};myHearts=new Set((b.my&&b.my.hearts)||[]);
- stage={};(b.stage||[]).forEach(s=>{stage['a'+s.i]={n:s.n}});
- if(b.my){(b.my.requests||[]).forEach(id=>voted.add(id));(b.my.artists||[]).forEach(i=>voted.add('S'+i));saveVoted()}
+ stage={};(b.stage||[]).forEach(s=>{stage['a'+s.i]={n:s.n,name:s.name,idx:s.i}});setRoster();
+ if(b.my){(b.my.requests||[]).forEach(id=>voted.add(id));(b.my.artists||[]).forEach(i=>{const se=stage['a'+i];if(se&&se.name)voted.add('N'+se.name)});saveVoted()}
  applySimVotes();paintPayMode();
 }
 function applyDj(d){
@@ -956,7 +968,7 @@ function applyDj(d){
  ven={v:d.venue,a:d.area,d:d.dj_name};now=d.now||null;heat=d.heat||0;acts=d.acts||0;battle=d.battle||null;qpoll=d.poll||null;ciReq=!!d.require_checkin;stats={online:d.online};youNo=null;
  reqs={};d.queue.forEach(r=>{reqs[r.id]=r});
  celebs={};d.celebs.forEach(c=>{celebs[c.id]={name:c.name,occ:c.occ,n:c.n,g:c.g,t:c.t,ok:c.ok}});
- stage={};d.stage.forEach(s=>{stage['a'+s.i]={n:s.n}});
+ stage={};d.stage.forEach(s=>{stage['a'+s.i]={n:s.n,name:s.name,idx:s.i}});setRoster();
  shouts={};d.shouts.forEach(s=>{shouts[s.id]=s});
  applySimVotes();paintPayMode();
 }
@@ -981,10 +993,12 @@ function render(){
  $('#np').innerHTML=`<div class="np" style="display:contents">${npHtml(now)}</div>`;
  $('#pulse').textContent=(pulse||0).toLocaleString();
  $('#qlist').innerHTML=L.length?L.map((r,i)=>`<div class="row${fresh(r.id)}"><div class="rk">${i+1}</div>${coverImg(r.cover,r.title)}<div class="mid"><b>${esc(r.title)}</b><small>${esc(r.artist)}</small>${r.ded?`<small class="ded">💌 ${esc(r.ded)}</small>`:''}</div>${bpmChip(r)}<button class="vote sm${voted.has(r.id)?' on':''}" data-a="vote" data-id="${esc(r.id)}" aria-label="Upvote this song">▲ ${r.v||0}</button><button class="pri sm" data-a="boost" data-id="${esc(r.id)}" aria-label="Boost this song for KSh 50 a vote">Boost</button></div>`).join(''):'<p class="mute">No requests yet. Be the first. Weka wimbo!</p>';
- const sn=i=>(stage['a'+i]||{}).n||0,ord=ART.map((_,i)=>i).sort((x,y)=>sn(y)-sn(x)),mxs=Math.max(1,sn(ord[0]));
-   $('#stg').innerHTML=ord.map((i,r)=>{const n=sn(i),f=voted.has('S'+i);return `<div class="ac${r===0&&n>0?' lead':''}" data-a="prof" data-i="${i}" role="link" tabindex="0" aria-label="Open the ${esc(ART[i])} profile">${avatar(ART[i],'')}<b>${esc(ART[i])}</b><small>${n} vote${n==1?'':'s'}${r===0&&n>0?' · 🔥 leading':''}</small><div class="bt"><button class="vote sm${f?' on':''}" data-a="svote" data-i="${i}">${f?'✓':'VOTE'}</button><button class="pri sm" data-a="stage" data-i="${i}" aria-label="Boost this artist for KSh 50 a vote">Boost</button><button class="sm k" data-a="atip" data-i="${i}" aria-label="Tip this artist with M-Pesa">❤</button></div>
-<div class="bt" style="margin-top:6px"><button class="sm" data-a="prof" data-i="${i}" style="flex:1">Profile →</button></div></div>`}).join('');
- $('#lb').innerHTML=ord.map((i,r)=>{const n=sn(i);return `<div class="row"><div class="rk">${r+1}</div><div class="mid"><b>${esc(ART[i])}</b><div class="heat"><i style="width:${Math.round(100*n/mxs)}%"></i></div></div><div class="hot"><b>${n}</b><small>votes</small></div></div>`}).join('');
+  /* Stage cards come from the database roster (name, index and count), never from a hard-coded list.
+    Each vote is sent by artist name, so it always lands on the artist the guest sees. */
+ const stg=Object.values(stage).filter(x=>x&&x.name).sort((a,b)=>((b.n||0)-(a.n||0))||((a.idx||0)-(b.idx||0))),mxs=Math.max(1,stg.length?stg[0].n:0);
+ $('#stg').innerHTML=stg.length?stg.map((se,r)=>{const n=se.n||0,nm=se.name,ix=se.idx!=null?se.idx:0,f=voted.has('N'+nm);return `<div class="ac${r===0&&n>0?' lead':''}" data-a="prof" data-name="${esc(nm)}" role="link" tabindex="0" aria-label="Open the ${esc(nm)} profile">${avatar(nm,'')}<b>${esc(nm)}</b><small>${n} vote${n==1?'':'s'}${r===0&&n>0?' · 🔥 leading':''}</small><div class="bt"><button class="vote sm${f?' on':''}" data-a="svote" data-name="${esc(nm)}" data-idx="${ix}">${f?'✓':'VOTE'}</button><button class="pri sm" data-a="stage" data-name="${esc(nm)}" data-idx="${ix}" aria-label="Boost ${esc(nm)} for KSh 50 a vote">Boost</button><button class="sm k" data-a="atip" data-name="${esc(nm)}" aria-label="Tip ${esc(nm)} with M-Pesa">❤</button></div>
+<div class="bt" style="margin-top:6px"><button class="sm" data-a="prof" data-name="${esc(nm)}" style="flex:1">Profile →</button></div></div>`}).join(''):'<p class="mute">The artist roster is loading. Refresh in a moment.</p>';
+ $('#lb').innerHTML=stg.map((se,r)=>{const n=se.n||0;return `<div class="row"><div class="rk">${r+1}</div><div class="mid"><b>${esc(se.name)}</b><div class="heat"><i style="width:${Math.round(100*n/mxs)}%"></i></div></div><div class="hot"><b>${n}</b><small>votes</small></div></div>`}).join('');
  $('#mainc').innerHTML=mainc?`${avatar(mainc.name,'lg')}<div style="flex:1;min-width:0"><div class="lbl">TONIGHT'S MAIN CHARACTER</div><h3>${esc(mainc.name)}</h3><p>${esc(mainc.occ)}</p><p class="gold">${mainc.h?mainc.h+' ❤ · ':''}${mainc.g?KES(mainc.g)+' in gifts · ':''}${mainc.n||0} gift${mainc.n==1?'':'s'}</p></div>`:`<div style="flex:1"><div class="lbl">TONIGHT'S MAIN CHARACTER</div><h3>Could be you</h3><p>Add a celebration and get gifted to the top.</p></div>`;
  $('#cel').innerHTML=Object.entries(celebs).sort((a,b)=>b[1].t-a[1].t).map(([id,c])=>`<div class="row cel${fresh('c'+id)}">${avatar(c.name,'')}<div class="mid"><b>${esc(c.name)}</b><small>${esc(c.occ)} · ${c.n||0} gift${c.n==1?'':'s'}${c.g?' · '+KES(c.g):''}</small></div><button class="heart sm${myHearts.has(id)?' on':''}" data-a="heart" data-id="${esc(id)}">❤ ${c.h||0}</button><button class="pri sm" data-a="gift" data-id="${esc(id)}">🎁</button></div>`).join('')||'<p class="mute">No celebrations yet. Be the first!</p>';
  $('#moments').innerHTML=moments.length?moments.map(m=>m.type==='shout'?`<div class="mom">${avatar(m.from||'S')}<div><p><b>${esc(m.from||'Someone')}</b> → ${esc(m.to)}</p><small>${esc(m.msg)}</small></div></div>`:`<div class="mom">${avatar(m.name)}<div><p><b>${esc(m.name)}</b> is celebrating 🎉</p><small>${esc(m.occ)}</small></div></div>`).join(''):'<p class="mute" style="margin:0">Shout-outs and celebrations show up here once the DJ approves them.</p>';
@@ -1121,12 +1135,12 @@ const simVotes=()=>{try{const a=JSON.parse(ls.get('tt_simv')||'[]');return Array
 const saveSimVotes=a=>ls.set('tt_simv',JSON.stringify(a.slice(-200)));
 function applySimVotes(){
  if(pm!=='off')return;
- const cut=Date.now()-12*36e5,ST=typeof ART!=='undefined'?ART:[];
+ const cut=Date.now()-12*36e5;
  simVotes().forEach(x=>{if(!(x.t>cut))return;
   if(x.k==='boost'){const r=reqs[x.r];if(r)r.v=(r.v||0)+(x.v||0)}
   /* a stage vote is stored with the artist's name too, so a roster change cannot hand it to
      whoever now sits at the old index; older entries without a name fall back to the index. */
-  else if(x.k==='stage'){const byName=x.n?ST.indexOf(x.n):-1,key='a'+(byName>=0?byName:x.r),s=stage[key]||(stage[key]={});s.n=(s.n||0)+(x.v||0)}});
+  else if(x.k==='stage'){const nm=String(x.n||'').toLowerCase();const e=(nm&&Object.values(stage).find(v=>v&&v.name&&v.name.toLowerCase()===nm))||stage['a'+x.r];if(e)e.n=(e.n||0)+(x.v||0)}});
 }
 /* how many demo votes this phone has put behind one item, for the DEMO chip */
 function simCount(k,ref){
@@ -1136,9 +1150,9 @@ function simCount(k,ref){
 }
 function demoCredit(spec,amt){
  if(!spec||(spec.kind!=='boost'&&spec.kind!=='stage'&&spec.kind!=='golden'))return;
- const votes=Math.max(1,Math.floor(amt/50)),a=simVotes(),ST=typeof ART!=='undefined'?ART:[];
+ const votes=Math.max(1,Math.floor(amt/50)),a=simVotes();
  const e={k:spec.kind,r:String(spec.ref==null?'':spec.ref),v:votes,t:Date.now()};
- if(spec.kind==='stage')e.n=ST[+spec.ref]||'';
+ if(spec.kind==='stage'){const se=Object.values(stage).find(v=>v&&String(v.idx)===String(spec.ref));e.n=spec.name||(se&&se.name)||''}
  a.push(e);saveSimVotes(a);
 }
 function pay(title,def,spec){
@@ -1611,12 +1625,13 @@ document.addEventListener('click',async e=>{
   else if(a==='goto'){const el=document.getElementById(b.dataset.to);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(a==='vote'){await vote(id);burst(e.clientX,e.clientY);cheer()}
   else if(a==='boost')pay('Boost this track · KSh 50 = +1 vote',50,{kind:'boost',ref:id});
-  else if(a==='svote'){const i=+b.dataset.i;if(voted.has('S'+i)){toast('You already voted for them. Boost with 💸 to lift them higher.');return}
-   voted.add('S'+i);saveVoted();(stage['a'+i]=stage['a'+i]||{}).n=((stage['a'+i]||{}).n||0)+1;render();
-   try{await rpcQ('vote_artist',{p_device:DEV,p_idx:i});burst(e.clientX,e.clientY);cheer()}catch(err){voted.delete('S'+i);saveVoted();toast(friendly(err))}}
-  else if(a==='stage'){const i=+b.dataset.i;pay('Boost '+ART[i]+' to the stage',50,{kind:'stage',ref:i})}
-  else if(a==='atip'){const i=+b.dataset.i;pay('Tip '+ART[i],100,{kind:'tip',payload:{artist:ART[i],to:ART[i]},after:()=>toast('Tip sent to '+ART[i]+'. 90% goes to the artist.')})}
-  else if(a==='prof'){const i=+b.dataset.i;location.href='/artist.html?a='+encodeURIComponent(PROF_SLUG[ART[i]]||slug(ART[i]))}
+  else if(a==='svote'){const nm=b.dataset.name;if(!nm)return;const key='N'+nm,se=Object.values(stage).find(v=>v&&v.name===nm);
+   if(voted.has(key)){toast('You already voted for '+nm+'. Boost with 💸 to lift them higher.');return}
+   voted.add(key);saveVoted();if(se)se.n=(se.n||0)+1;render();
+   try{await rpcQ('vote_artist_name',{p_device:DEV,p_artist:nm});burst(e.clientX,e.clientY);cheer()}catch(err){voted.delete(key);saveVoted();if(se)se.n=Math.max(0,(se.n||1)-1);render();toast(friendly(err))}}
+  else if(a==='stage'){const nm=b.dataset.name,ix=+b.dataset.idx;pay('Boost '+nm+' to the stage',50,{kind:'stage',ref:ix,name:nm})}
+  else if(a==='atip'){const nm=b.dataset.name;pay('Tip '+nm,100,{kind:'tip',payload:{artist:nm,to:nm},after:()=>toast('Tip sent to '+nm+'. 90% goes to the artist.')})}
+  else if(a==='prof'){const nm=b.dataset.name;location.href='/artist.html?a='+encodeURIComponent(PROF_SLUG[nm]||slug(nm))}
   else if(a==='gift')pay('Surprise them with a gift',100,{kind:'gift',ref:id});
   else if(a==='tip'){const msg=$('#tm').value.trim();if(rude(msg)){toast(KIND);return}pay('Tip the DJ',100,{kind:'tip',payload:{msg},after:()=>{$('#tm').value=''}})}
   else if(a==='celadd'){const name=$('#cn').value.trim();if(!name){toast('Add a name first.');return}if(!consent().wall){toast('Turn on wall display in Me → Privacy first.');tab('me');return}if(rude(name+' '+$('#co').value)){toast(KIND);return}
@@ -1703,7 +1718,7 @@ document.addEventListener('click',async e=>{
 });
 $('#lgp').addEventListener('keydown',e=>{if(e.key==='Enter')djLogin()});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter')search().catch(()=>{})});
-$('#to').innerHTML=WHO.map(w=>`<option>${esc(w)}</option>`).join('');
+fillTo();
 $('#from').value=ls.get('tt_name')||'';
 $('#csv').addEventListener('change',async e=>{
  const f=e.target.files[0];if(!f)return;
@@ -1733,7 +1748,9 @@ pingDb().then(()=>paintTonight()).catch(()=>{});
  if(qrq&&!SANDBOX){history.replaceState(null,'',location.pathname);rpc('qr_scan',{p_device:DEV}).then(()=>poll()).catch(()=>{})}
  const qtab=q.get('tab');if(qtab)tab(qtab);
  const bq=q.get('boost');
- if(bq){history.replaceState(null,'',location.pathname);setTimeout(()=>{tab('talk');const bi=ART.indexOf(bq);if(bi>=0)pay('Boost '+bq+' to the stage · KSh 50 = +1 vote',50,{kind:'stage',ref:bi});else toast('That artist is not on the roster yet.')},800)}
+ if(bq){history.replaceState(null,'',location.pathname);tab('talk');
+  const openBoost=n=>{const se=Object.values(stage).find(v=>v&&v.name&&v.name.toLowerCase()===bq.toLowerCase());if(se&&se.idx!=null){pay('Boost '+se.name+' to the stage · KSh 50 = +1 vote',50,{kind:'stage',ref:se.idx,name:se.name});return}if(n<25)setTimeout(()=>openBoost(n+1),400);else toast('That artist is not on the roster yet.')};
+  setTimeout(()=>openBoost(0),800)}
  const tipq=q.get('tip');
  if(tipq){history.replaceState(null,'',location.pathname);setTimeout(()=>pay('Tip '+tipq,100,{kind:'tip',payload:{artist:tipq,to:tipq},after:()=>toast('Tip sent to '+tipq+'. 90% goes to the artist.')}),800)}
  if(tk){history.replaceState(null,'',location.pathname);if(!SANDBOX)doCheckin(tk)}}
@@ -1748,8 +1765,9 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='msel')milesto
    room, the queue and payments keep working. */
 (() => {
  const $=s=>document.querySelector(s),esc=SHK.esc,KES=SHK.kes,DEV=SHK.DEV;
- const ART=(typeof WHO!=='undefined'?WHO:['DJ','Baldcult','MWAOO AHUH','Mlami Official']).filter(x=>x!=='DJ');
- let st={golden:null,freestyle:null,sets:[],awards:[]},gEnd=0,fEnd=0,picked=ART[0],busy=false;
+ /* Roster comes from the live stage list so freestyle and scoring always name real artists. */
+ const artists=()=>(typeof roster==='function'?roster():(typeof WHO!=='undefined'?WHO.filter(x=>x!=='DJ'):[]));
+ let st={golden:null,freestyle:null,sets:[],awards:[]},gEnd=0,fEnd=0,picked='',busy=false;
  const votedKey=id=>'tn_fs_'+id;
  const myScore=a=>SHK.lsGet('tn_score_'+a);
  function line(id,text){const el=$(id);if(el)el.innerHTML='<p class="mute" style="margin:0">'+esc(text)+'</p>'}
@@ -1774,17 +1792,17 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='msel')milesto
    +'<div style="font:800 10px system-ui;letter-spacing:1.6px;color:var(--p)">🎤 FREESTYLE · 3 WORDS FROM THE CROWD · <span id="tnfcd">'+SHK.left(f.seconds_left)+'</span></div>'
    +'<div class="chips" style="margin:8px 0">'+f.words.map(w=>'<span class="chip" style="font-weight:800">'+esc(w)+'</span>').join('')+'</div>'
    +'<p class="mute" style="margin:0 0 8px">Pick the best round:</p>'
-   +ART.map(a=>{const t=(f.tally||[]).find(x=>x.artist===a)||{votes:0};
+   +artists().map(a=>{const t=(f.tally||[]).find(x=>x.artist===a)||{votes:0};
      return '<button class="sm" data-tn="fsvote" data-artist="'+esc(a)+'"'+(voted?' disabled':'')+'>'+esc(a)+' · '+t.votes+'</button>'}).join(' ')
    +(voted?'<p class="mute" style="margin:8px 0 0">Your pick: <b>'+esc(voted)+'</b>. Winners are announced on the wall.</p>':'')+'</div>';
  }
  function paintScores(){
   const el=$('#tnscore');if(!el)return;
-  const sets=st.sets||[];
+  const sets=st.sets||[],A=artists();if(!A.includes(picked))picked=A[0]||'';
   el.innerHTML='<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px">'
    +'<div style="font:800 10px system-ui;letter-spacing:1.6px;color:var(--g)">🎚 SCORE THE SET · THE CROWD AS A&amp;R</div>'
    +'<p class="mute" style="margin:6px 0">How good was it? 1 to 5. The top-voted artist earns a Trap House slot and a path to signing.</p>'
-   +'<div class="chips" style="margin-bottom:6px">'+ART.map(a=>'<button class="sm'+(a===picked?' on':'')+'" data-tn="pick" data-artist="'+esc(a)+'">'+esc(a)+(myScore(a)?' ✓':'')+'</button>').join('')+'</div>'
+   +'<div class="chips" style="margin-bottom:6px">'+A.map(a=>'<button class="sm'+(a===picked?' on':'')+'" data-tn="pick" data-artist="'+esc(a)+'">'+esc(a)+(myScore(a)?' ✓':'')+'</button>').join('')+'</div>'
    +'<div class="chips">'+[1,2,3,4,5].map(n=>'<button class="sm" data-tn="score" data-n="'+n+'">'+n+' ★</button>').join('')+'</div>'
    +(sets.length?'<div style="margin-top:10px">'+sets.slice(0,5).map(s=>'<div class="row" style="padding:6px 0"><div class="mid"><b>'+esc(s.artist)+'</b><small>'+s.votes+' score'+(s.votes==1?'':'s')+'</small></div><span class="bpm">'+s.average+' ★</span></div>').join('')+'</div>':'<p class="mute" style="margin:8px 0 0">No set scored yet tonight.</p>')+'</div>';
  }

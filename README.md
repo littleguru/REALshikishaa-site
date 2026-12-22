@@ -37,7 +37,8 @@ Extensionless routes work on Cloudflare (static asset hosting serves `wall.html`
 - **Next event in Songs**: the next upcoming event sits at the top of the Songs tab with a countdown; the Events sheet lists all upcoming and live events
 - **Live room counters**: the app shows how many phones are in the room now, how many phones came in through the QR code, and your own place in the room (for example, “You are #6 in the room”)
 - **QR scan counting**: every QR code adds `?qr=1`. When a phone opens the site from a scan, `shk_qr_scan` records that phone once for the night.
-- **Test room (staff console)**: Night & Venue has a Room simulation control. It clears tonight's live data and fills the room with simulated people and songs. With 5 simulated people the real phone joins as #6. With 190 it checks how the room runs at scale. The `shk_sim_tick` cron keeps simulated people present and adds a few votes every minute. Use Clear test data (or `shk_sim_room(0)`) to stop it.
+- **Test room (staff console)**: Night & Venue has a Room simulation control. It clears tonight's live data and fills the room with simulated people and songs. With 5 simulated people the real phone joins as #6. With 190 it checks how the room runs at scale. The `shk_sim_tick` cron keeps simulated people present and adds a small vote drift (about 20 votes an hour). Simulated phones never count as QR scans (`qr = false`) and never set `sim` on real devices. Use Clear test data (or `shk_sim_room(0)`) to stop it.
+- **Artist roster**: the stage cards, leaderboard, shout-out targets, freestyle picks and set scoring read names from `shikishaa.artists` (sent in `shk_board.stage`). Guests vote by artist name through `shk_vote_artist_name(p_device, p_artist)`, so a vote always lands on the artist shown. `WHO` in `index.html` is only a fallback until the first board load.
 - **Wall milestones** priced by the club: a shout-out, a birthday or graduation spotlight, an anniversary, or a proposal / big moment with a photo, DJ announcement and a dedicated song
 - **Who's here**: switch the patron radar on and tell the room your vibe and where you are (90 minutes, opt-in)
 - **BPM** beside Deezer results: every track is looked up for its tempo. Deezer sends a tempo for many tracks. When it sends 0, the app measures the 30-second preview once in the browser and keeps the answer, so the DJ does not tap the beat. The booth tap stays as the last resort, and a tapped tempo is kept too.
@@ -81,7 +82,7 @@ Sign in with a Supabase email/password account to see finance, engagement, top t
 |---|---|
 | `SUPABASE_URL` | Project root only, e.g. `https://YOURREF.supabase.co` — **do not** append `/rest/v1` |
 | `SUPABASE_ANON_KEY` | Publishable/anon key. Public by design; RPCs and RLS protect data |
-| `WHO` | DJ and artist names for shout-outs and stage votes |
+| `WHO` | Fallback DJ and artist names; the live roster is loaded from `shikishaa.artists` on first board poll |
 | `THEMES` | Jaba room themes: name, palettes and the line that sells the room |
 
 RPC calls go to `SUPABASE_URL + /rest/v1/rpc/shk_*`. Auth is `SUPABASE_URL + /auth/v1`. A doubled `/rest/v1/rest/v1` path returns PostgREST `PGRST125`.
