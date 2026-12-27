@@ -2696,41 +2696,17 @@ revoke execute on function public.shk_sponsored_create(uuid,uuid,text,text,text,
 revoke execute on function public.shk_sponsor_draw(uuid) from anon;
 
 -- ---------------------------------------------------------------------------
--- 6. One launch experience and the real Coca-Cola prize offer.
---    No example offer. The Coca-Cola prize is a phone simulation: vibe to a
---    catchy song and drink a Coca-Cola. Nothing is charged.
+-- 6. One launch experience (no sponsor prize).
 -- ---------------------------------------------------------------------------
 insert into public.shk_experiences
   (venue_id, business, title, theme, brief, audience, sponsor, status, join_code, kind, is_sample, ends_at)
 select 'trap-house', 'The Trap House', 'Trap House Launch Night', 'traphouse',
        'The room picks the set. Vote for the next track and join the night from anywhere.',
-       '18–30 · Nairobi and abroad', 'Coca-Cola', 'live', 'LAUNCH', 'promoter', false,
+       '18–30 · Nairobi and abroad', '', 'live', 'LAUNCH', 'promoter', false,
        now() + interval '30 days'
 where not exists (select 1 from public.shk_experiences where join_code = 'LAUNCH');
-update public.shk_experiences set sponsor = 'Coca-Cola', is_sample = false, ends_at = now() + interval '30 days'
+update public.shk_experiences set sponsor = '', is_sample = false, ends_at = now() + interval '30 days'
  where join_code = 'LAUNCH';
-
-insert into public.shk_sponsors (slug, name, color, about, status)
-values ('coca-cola', 'Coca-Cola', '#f40009',
-        'Official launch sponsor. The prize is the Coca-Cola vibe simulation on the patron phone.', 'active')
-on conflict (slug) do update
-  set name = excluded.name, color = excluded.color, about = excluded.about, status = 'active';
-
-update public.shk_sponsored_experiences set status = 'closed'
- where sponsor_id in (select id from public.shk_sponsors where slug = 'coca-cola-example');
-
-insert into public.shk_sponsored_experiences
-  (experience_id, sponsor_id, title, action, prize, terms, status, is_sample, ends_at)
-select e.id, s.id,
-       'Vote the next track — win the Coca-Cola vibe', 'vote',
-       'Coca-Cola experience: vibe to a catchy song and drink a cold Coca-Cola.',
-       'Vote for a track to earn one entry. One entry per track. The winner opens the Coca-Cola vibe simulation on their phone.',
-       'live', false, now() + interval '60 days'
-from public.shk_experiences e, public.shk_sponsors s
-where e.join_code = 'LAUNCH' and s.slug = 'coca-cola'
-  and not exists (
-    select 1 from public.shk_sponsored_experiences x
-     where x.experience_id = e.id and x.sponsor_id = s.id and x.action = 'vote');
 
 -- ---------------------------------------------------------------------------
 -- 7. Probes (safe to run again)
@@ -2894,8 +2870,8 @@ begin
         'title', case when live_now then 'The room is live now' else 'Get ready for the next night' end,
         'body', case when top_title <> '' then 'Vote for ' || top_title || ' or request your own song. Every vote pushes it up the wall.' else 'Open Songs and request the first track of the night.' end),
       jsonb_build_object('role', rl, 'kind', 'tip', 'priority', 2,
-        'title', 'Win the Coca-Cola vibe',
-        'body', 'Vote for a track to earn a draw entry. The winner opens the Coca-Cola vibe simulation: a catchy song, a cold drink and good energy.'),
+        'title', 'Win a sponsor prize',
+        'body', 'Vote for a track to earn a draw entry. The winner opens the sponsor prize on their phone.'),
       jsonb_build_object('role', rl, 'kind', 'tip', 'priority', 3,
         'title', 'Bring your people',
         'body', 'Share the room link. The wall shows the live queue, the crowd pulse and the poster with the QR in rotation.')
@@ -2927,8 +2903,8 @@ begin
   elsif rl = 'brands' then
     return jsonb_build_array(
       jsonb_build_object('role', rl, 'kind', 'action', 'priority', 1,
-        'title', 'Coca-Cola prize is live',
-        'body', entries || ' draw entr' || case when entries = 1 then 'y' else 'ies' end || ' in the last 24 hours. The winner gets the Coca-Cola vibe simulation on their phone.'),
+        'title', 'Sponsor prize is live',
+        'body', entries || ' draw entr' || case when entries = 1 then 'y' else 'ies' end || ' in the last 24 hours. The winner gets the sponsor prize on their phone.'),
       jsonb_build_object('role', rl, 'kind', 'suggest', 'priority', 2,
         'title', 'Give the room a reason to act',
         'body', 'A clear action works best: vote for a track, join the experience, or request a song. The sponsor desk draws a winner from real entries.'),

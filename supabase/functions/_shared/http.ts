@@ -1,8 +1,8 @@
 // Shared CORS + JSON helpers for the Shikishaa edge functions.
 // Only the club app origins may call these functions from a browser.
 const ALLOWED = (Deno.env.get('APP_ORIGINS') ||
-  'https://shikishaa.trapshikishaa.workers.dev')
-  .split(',').map((s) => s.trim()).filter(Boolean);
+  'https://realshikishaa-site.trapshikishaa.workers.dev,https://shikishaa.trapshikishaa.workers.dev')
+  .split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean);
 
 export function cors(req: Request): Record<string, string> {
   const origin = req.headers.get('origin') || '';

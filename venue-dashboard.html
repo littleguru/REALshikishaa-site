@@ -24,6 +24,29 @@
 <section class="panel"><h2>Refunds</h2><p class="muted">A wall post the club turns down is queued for refund. Anything that fails three times is listed for a manual refund with phone, amount and receipt.</p><div id="refunds" class="muted">Sign in to load refunds.</div></section>
 <section class="panel"><h2>Wall posts waiting</h2><p class="muted">Paid milestones appear here for review. Approve to show it and pay the share; reject to refund the patron.</p><div id="wallQueue" class="muted">Sign in to load wall posts.</div><div class="status" id="wallStatus"></div></section>
 <section class="panel"><h2>Balances &amp; payouts</h2><p class="muted">Earned minus already paid out. Record a payout with its M-Pesa reference to clear it.</p><div id="balances" class="muted">Sign in to load balances.</div><div class="status" id="payoutStatus"></div></section>
+<section class="panel"><h2>M-Pesa · Buy Goods till <small>real money</small></h2>
+<p class="muted">Register your Buy Goods till number here. The checkout switches to live M-Pesa (<code>CustomerBuyGoodsOnline</code>) at once: real STK prompts and real money to that till. Daraja keys stay in Supabase secrets (<code>MPESA_KEY</code>, <code>MPESA_SECRET</code>, <code>MPESA_PASSKEY</code>, <code>MPESA_CALLBACK_SECRET</code>, <code>MPESA_ENV=production</code>).</p>
+<div class="grid"><input id="tillNo" inputmode="numeric" placeholder="Buy Goods till number, e.g. 5123456"><input id="tillBiz" placeholder="Business name on the till" value="The Trap House"></div>
+<button id="tillSave" class="primary">Register till &amp; go live</button>
+<div class="status" id="tillStatus"></div></section>
+<section class="panel"><h2>Hourly stakeholder payouts <small>every hour, by percentage</small></h2>
+<p class="muted">Every hour: delivered money is recognised, then one payout line is created for each stakeholder (artists, DJs, venue director, Shikishaa, the main character, brands and promoters). Lines with an M-Pesa number are paid by Safaricom B2C when the B2C secrets are set; otherwise send from M-Pesa and record the code here.</p>
+<div class="row"><span id="payoutState" class="muted">Sign in to load payouts.</span><div style="display:flex;gap:8px"><button id="payoutRun" class="primary">Run the hour now</button><button id="payoutRefresh">Refresh</button></div></div>
+<div class="status" id="hourlyStatus"></div>
+<div id="payoutBatches" class="muted"></div>
+<div id="providerPending"></div></section>
+<section class="panel"><h2>Stakeholders <small>who gets paid, and where</small></h2>
+<p class="muted">Add each person or business once. Payouts match the role and the name used in the ledger (for example artist <b>MWAOO AHUH</b>, the main character's name, a brand or a promoter).</p>
+<div class="grid">
+<select id="stRole" aria-label="Stakeholder role"><option value="artist">Artist</option><option value="dj">DJ</option><option value="venue">Venue director</option><option value="platform">Shikishaa</option><option value="mc">Main character (tipped patron)</option><option value="brand">Brand</option><option value="promoter">Promoter</option><option value="patron">Patron</option></select>
+<input id="stName" placeholder="Name"><input id="stSubject" placeholder="Ledger name (e.g. artist name)"><input id="stPhone" inputmode="tel" placeholder="M-Pesa number, e.g. 0712 345 678"></div>
+<button id="stSave" class="primary">Add stakeholder</button><div class="status" id="stStatus"></div><div id="stList" class="muted"></div>
+<div id="shareRules" class="muted" style="margin-top:10px"></div></section>
+<section class="panel"><h2>Fully autonomous night <small>nobody needs to be in the room</small></h2>
+<p class="muted">When this is on, Shikishaa opens the night at the open time, plays the crowd's top requests as “now playing”, opens the golden request and 3-word freestyle round, approves clean wall posts (optional), closes the night at the close time, recognises held money and runs the payout. Every step is logged. It also lives in <a href="/autonomy.html" style="color:var(--green)">the Autonomy console</a>.</p>
+<div class="grid"><input id="anOpen" placeholder="Open, e.g. 19:00" value="19:00"><input id="anClose" placeholder="Close, e.g. 04:00" value="04:00"><input id="anMin" type="number" min="1" max="15" value="4" aria-label="Minutes per track"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button id="anToggle" class="primary">…</button><button id="anSave">Save times</button></div>
+<div class="status" id="anStatus"></div><div id="anState" class="muted"></div></section>
 <section class="panel"><h2>Tonight's show <small>golden request · freestyle · champion</small></h2>
 <p class="muted">Stage the room. The club wall and every phone follow within seconds. The DJ keeps the final say on what plays.</p>
 <div class="grid">
@@ -48,6 +71,10 @@
 <button id="giveAward" class="primary">Announce the Trap House slot</button>
 <div class="status" id="showStatus"></div>
 </section>
+<section class="panel"><h2>Trap House experience <small>winner only</small></h2>
+<p class="muted">Draw one winner from the real draw entries for the Street Colaa prize. Only the winning phone unlocks the Trap House experience. A prize can be drawn once.</p>
+<div id="prizeList" class="muted">Sign in to load prize draws.</div>
+<div class="status" id="prizeStatus"></div></section>
 <section class="panel"><h2>Test run <small>no money</small></h2>
 <p class="muted">Prove the ledger before the doors open, without charging anyone. A test payment goes through the same <code>stk-push</code> function and the same ledger code as real money, lands as <b>held</b>, and you recognise it here to see the split land. Test rows are tagged, never count as earnings, and never appear in the night's totals. Clear them when you are done.</p>
 <div class="grid">
@@ -183,7 +210,26 @@ async function loadBalances(){
   b.innerHTML=list.map(x=>`<div class="row"><div><b>${esc(x.party)}${x.subject?' \u00b7 '+esc(x.subject):''}</b><div class="muted">earned KSh ${Number(x.earned).toLocaleString()} \u00b7 paid KSh ${Number(x.paid_out).toLocaleString()}</div></div><div style="display:flex;gap:8px;align-items:center"><b>KSh ${Number(x.available).toLocaleString()}</b>${x.available>0?`<button data-pay-party="${esc(x.party)}" data-pay-subject="${esc(x.subject)}" data-pay-amount="${x.available}">Record payout</button>`:''}</div></div>`).join('');
  }catch(e){b.textContent='Could not load balances: '+e.message}
 }
-async function loadDashboard(){loadMerch();loadMoney();loadAlerts();loadRefunds();loadWallQueue();loadBalances();loadTest();
+async function loadPrizes(){
+ const b=$('#prizeList');if(!b)return;
+ if(!accessToken){b.textContent='Sign in to load prize draws.';return}
+ try{
+  const list=await rpc('shk_sponsored_list',{p_device:''});
+  const arr=Array.isArray(list)?list:[];
+  b.innerHTML=arr.length?arr.map(s=>`<div class="row"><div><b>${esc(s.title)}</b><div class="muted">${esc(s.prize||'')} · ${Number(s.entries||0)} entries · ${s.open?'open':'closed'}</div><small>${esc(s.experience||'')} · ${esc(s.experience_code||'')}</small></div>${s.open?`<button class="primary" data-draw="${esc(s.id)}">Draw winner</button>`:'<span class="muted">closed</span>'}</div>`).join(''):'No prizes yet.';
+ }catch(e){b.textContent='Could not load prizes: '+e.message}
+}
+document.addEventListener('click',async e=>{
+ const d=e.target.closest('[data-draw]');if(!d)return;
+ if(!confirm('Draw one winner now? Only that phone will unlock the Trap House experience, and the draw closes.'))return;
+ const box=$('#prizeStatus');box.textContent='Drawing…';
+ try{
+  const r=await rpc('shk_sponsor_draw',{p_sponsored:d.dataset.draw});
+  box.textContent=r&&r.ok?'Winner drawn · reference '+(r.reference||'')+'. Only the winning phone unlocks the Trap House experience.':'Could not draw: '+((r&&r.why)||'unknown');
+  await loadPrizes();
+ }catch(err){box.textContent='Could not draw: '+err.message}
+});
+async function loadDashboard(){loadMerch();loadMoney();loadAlerts();loadRefunds();loadWallQueue();loadBalances();loadTest();loadMpesa();loadPayouts();loadStakeholders();loadNight();loadPrizes();
 try{const d=await rpc('shk_venue_director_board');if(!['venue','owner'].includes(d.role))throw new Error('This account is not authorised for venue management.');$('#login').classList.add('hide');$('#dashboard').classList.remove('hide');$('#logout').classList.remove('hide');$('#venueTitle').textContent=d.venue||'Venue overview';$('#venueSub').textContent=`${d.area||''} · ${d.live?'Event live':'No live event'} · Night ${d.night}`;
 currentRole=d.role||currentRole;loadAiInbox();
 $('#metrics').innerHTML=metric('Known devices',d.attendance.known_devices)+metric('Currently online',d.attendance.online)+metric('Door check-ins',d.attendance.checked_in)+metric('Song requests',d.engagement.requests);
@@ -312,5 +358,84 @@ $('#giveAward').onclick=async()=>{
  }catch(e){$('#showStatus').textContent=e.message}
 };
 $('#refresh').addEventListener('click',loadTest);
+/* ---- live till, hourly payouts, stakeholders, autonomous night ---- */
+let nightState=null;
+async function loadMpesa(){
+ const s=$('#tillStatus');if(!s||!accessToken)return;
+ try{const c=await rpc('shk_mpesa_config_get');
+  if(c.till)$('#tillNo').value=c.till;if(c.business)$('#tillBiz').value=c.business;
+  s.style.color=c.live?'#39ff14':'';
+  s.textContent=c.live?('Live ✓ till '+c.till+' · payments mode live · real M-Pesa is on.'):(c.registered?('Till '+c.till+' is saved, but payments mode is '+(c.payments_mode||'off')+'. Tap Register till & go live.'):'No till registered yet. M-Pesa is not live.');
+ }catch(e){s.textContent=e.message}
+}
+async function loadPayouts(){
+ const b=$('#payoutBatches'),st=$('#payoutState');if(!b||!accessToken)return;
+ try{const list=await rpc('shk_payout_batches_list',{p_limit:8});
+  if(!Array.isArray(list)||!list.length){b.textContent='No payout run yet. The first run is at the top of the hour, or tap Run the hour now.';if(st)st.textContent='Hourly payout: waiting for the first run.'}
+  else{const last=list[0];if(st)st.textContent='Last batch '+new Date(last.bucket).toLocaleString()+' · '+last.status+' · KSh '+Number(last.total||0).toLocaleString()+' · '+(last.lines||0)+' line(s).';
+   b.innerHTML=list.map(x=>`<div class="row" style="display:block"><div><b>${new Date(x.bucket).toLocaleString()} · ${esc(x.status)} · KSh ${Number(x.total||0).toLocaleString()}</b><div class="muted">${x.lines||0} line(s) · trigger ${esc(x.trigger||'')}</div>${(x.items||[]).map(l=>`<div class="row"><div><b>${esc(l.beneficiary||l.party)}</b><div class="muted">${esc(l.party)}${l.subject?' · '+esc(l.subject):''} · KSh ${Number(l.amount).toLocaleString()} · ${esc(l.status)}${l.msisdn?' · '+esc(l.msisdn):' · no M-Pesa number'}${l.ref?' · '+esc(l.ref):''}${l.error?' · '+esc(l.error):''}</div></div>${l.status==='queued'?`<button data-line="${esc(l.id)}" data-amt="${l.amount}">Send &amp; record</button>`:''}</div>`).join('')}</div></div>`).join('');}
+ }catch(e){b.textContent='Could not load payouts: '+e.message}
+ try{const pend=await rpc('shk_provider_intents_pending',{p_limit:10});const box=$('#providerPending');
+  box.innerHTML=(Array.isArray(pend)&&pend.length)?'<h3>Card / bank / PayPal checkouts waiting</h3>'+pend.map(p=>`<div class="row"><div><b>KSh ${Number(p.amount).toLocaleString()} · ${esc(p.method)} · ${esc(p.kind)}</b><div class="muted">${esc(p.checkout)}</div></div><button data-provider-confirm="${esc(p.checkout)}" data-amt="${p.amount}">Confirm received</button></div>`).join(''):'';
+ }catch(e){}
+}
+async function loadStakeholders(){
+ const b=$('#stList');if(!b||!accessToken)return;
+ try{const list=await rpc('shk_stakeholder_list');
+  b.innerHTML=Array.isArray(list)&&list.length?list.map(x=>`<div class="row"><div><b>${esc(x.name||x.subject||x.role)} <small>${esc(x.role)}</small></b><div class="muted">${esc(x.subject)}${x.msisdn?' · '+esc(x.msisdn):' · no M-Pesa number'}${x.active?'':' · paused'}</div></div><button class="danger" data-st-del="${esc(x.id)}">Remove</button></div>`).join(''):'No stakeholders yet. Add the DJ, artists, the main character, the venue, Shikishaa, brands and promoters.';
+ }catch(e){b.textContent='Could not load stakeholders: '+e.message}
+ try{const rules=await rpc('shk_share_rules_list');const el=$('#shareRules');
+  if(Array.isArray(rules))el.innerHTML='<b>Split by money kind (%)</b>'+rules.map(r=>`<div class="row"><div><b>${esc(r.kind)}</b><div class="muted">artist ${r.artist} · DJ ${r.dj} · venue ${r.venue} · Shikishaa ${r.shikishaa} · main character ${r.mc} · brand ${r.brand} · promoter ${r.promoter}</div></div></div>`).join('');
+ }catch(e){}
+}
+async function loadNight(){
+ if(!accessToken)return;
+ try{const s=await rpc('shk_autonomy_night_state');nightState=s;
+  $('#anToggle').textContent=s.autonomous?'Pause autonomous night':'Turn on autonomous night';
+  $('#anToggle').className=s.autonomous?'danger':'primary';
+  $('#anOpen').value=s.open_time||'19:00';$('#anClose').value=s.close_time||'04:00';$('#anMin').value=s.track_minutes||4;
+  $('#anState').textContent='Autonomous: '+(s.autonomous?'ON':'OFF')+' · now '+s.local_time+' ('+s.tz+') · '+(s.in_window?'inside':'outside')+' the night window · room '+(s.live?'LIVE':'closed')+' · payments '+s.payments_mode+(s.last_payout?' · last payout '+s.last_payout.status+' KSh '+Number(s.last_payout.total||0).toLocaleString():'');
+ }catch(e){const st=$('#anStatus');if(st)st.textContent=e.message}
+}
+$('#tillSave').onclick=async()=>{const till=$('#tillNo').value.replace(/\D/g,''),biz=$('#tillBiz').value.trim(),s=$('#tillStatus');
+ if(!till){s.textContent='Enter the Buy Goods till number.';return}
+ s.textContent='Registering the till…';
+ try{const r=await rpc('shk_mpesa_register_till',{p_till:till,p_business:biz||'Shikishaa',p_shortcode:''});
+  if(!r||r.ok===false){s.textContent=r.message||r.why||'Could not register the till.';return}
+  s.style.color='#39ff14';s.textContent='Till '+r.till+' registered. Payments are live: real M-Pesa prompts now go to the till. '+(r.next||'');await loadMpesa();loadMoney();
+ }catch(e){s.textContent=e.message}
+};
+$('#payoutRun').onclick=async()=>{const s=$('#hourlyStatus');s.textContent='Running the hour…';
+ try{const r=await rpc('shk_hourly_payout_now');s.textContent='Batch created: '+(r.lines||0)+' line(s), KSh '+Number(r.total_kes||0).toLocaleString()+', '+(r.recognised||0)+' payment(s) recognised.';await loadPayouts();loadBalances();loadMoney()}
+ catch(e){s.textContent=e.message}
+};
+$('#payoutRefresh').onclick=()=>{loadPayouts();loadBalances()};
+$('#stSave').onclick=async()=>{const s=$('#stStatus');const name=$('#stName').value.trim();
+ if(!name){s.textContent='Enter a name.';return}
+ try{const r=await rpc('shk_stakeholder_save',{p_role:$('#stRole').value,p_name:name,p_subject:$('#stSubject').value.trim()||name,p_msisdn:$('#stPhone').value.trim(),p_till:'',p_active:true,p_id:null});
+  if(!r||r.ok===false){s.textContent=r.message||r.why||'Could not save.';return}
+  s.textContent='Saved '+name+'. Payouts for this role will go to '+(($('#stPhone').value.trim())||'the dashboard (no number yet)')+'.';
+  $('#stName').value=$('#stSubject').value=$('#stPhone').value='';await loadStakeholders();
+ }catch(e){s.textContent=e.message}
+};
+$('#anToggle').onclick=async()=>{const s=$('#anStatus');
+ try{
+  if(nightState&&nightState.autonomous){const r=await rpc('shk_autonomy_night_set',{p_autonomous:false});nightState=r;s.textContent='Autonomous night paused. The room stays as it is.';await loadNight();return}
+  const answer=prompt('Shikishaa will open and close the night by itself, play the crowd queue, stage the show and run the hourly payout.\n\nType RUN THE NIGHT to switch it on:');
+  if(answer===null)return;
+  const r=await rpc('shk_autonomy_night_set',{p_autonomous:true,p_open:$('#anOpen').value.trim(),p_close:$('#anClose').value.trim(),p_track_minutes:Number($('#anMin').value)||4,p_confirm:answer.trim().toUpperCase()});
+  if(r&&r.ok===false){s.textContent=r.message||r.why||'Could not switch it on.';return}
+  nightState=r;s.textContent='Autonomous night is ON. Nobody needs to be in the room.';await loadNight();
+ }catch(e){s.textContent=e.message}
+};
+$('#anSave').onclick=async()=>{const s=$('#anStatus');try{const r=await rpc('shk_autonomy_night_set',{p_open:$('#anOpen').value.trim(),p_close:$('#anClose').value.trim(),p_track_minutes:Number($('#anMin').value)||4});if(r&&r.ok===false){s.textContent=r.message||r.why||'Could not save.';return}s.textContent='Times saved.';nightState=r;await loadNight()}catch(e){s.textContent=e.message}};
+document.addEventListener('click',async e=>{
+ const l=e.target.closest('[data-line]');
+ if(l){const ref=prompt('Payout of KSh '+Number(l.dataset.amt||0).toLocaleString()+'. Send it from M-Pesa, then paste the M-Pesa code:');if(ref===null)return;if(!ref.trim()){alert('Enter the M-Pesa code so the payout can be cleared.');return}try{await rpc('shk_payout_line_record',{p_line:l.dataset.line,p_ref:ref.trim()});$('#hourlyStatus').textContent='Payout recorded.';loadPayouts();loadBalances()}catch(err){$('#hourlyStatus').textContent=err.message}return}
+ const d=e.target.closest('[data-st-del]');
+ if(d){if(!confirm('Remove this stakeholder? Past payouts are kept.'))return;try{await rpc('shk_stakeholder_delete',{p_id:d.dataset.stDel});loadStakeholders()}catch(err){$('#stStatus').textContent=err.message}return}
+ const c=e.target.closest('[data-provider-confirm]');
+ if(c){const ref=prompt('Card / bank / PayPal checkout '+c.dataset.providerConfirm+' for KSh '+Number(c.dataset.amt||0).toLocaleString()+'.\n\nPaste the bank or provider receipt code:');if(!ref||!ref.trim())return;try{await rpc('shk_provider_payment_confirm',{p_checkout:c.dataset.providerConfirm,p_receipt:ref.trim()});$('#hourlyStatus').textContent='Payment confirmed and recorded as held.';loadPayouts();loadMoney()}catch(err){$('#hourlyStatus').textContent=err.message}}
+});
 if(accessToken){loadDashboard();loadTest()}else{loadTest()}
 </script></body></html>

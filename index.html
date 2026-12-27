@@ -4,7 +4,7 @@
 <title>Shikishaa</title>
 <meta name="robots" content="noindex,nofollow">
 <style>
-:root{--bg:#070a12;--bg2:#0b1020;--card:#0d1424;--card2:#121b30;--line:#1c2742;--tx:#f4f6fb;--mute:#8b95ad;--g:#39ff14;--p:#b026ff;--k:#ff2e93;--c:#00e5ff;--y:#ffd400;--imp:Impact,'Arial Black',sans-serif}
+:root{color-scheme:dark;--bg:#070a12;--bg2:#0b1020;--card:#0d1424;--card2:#121b30;--line:#1c2742;--tx:#f4f6fb;--mute:#8b95ad;--g:#39ff14;--p:#b026ff;--k:#ff2e93;--c:#00e5ff;--y:#ffd400;--imp:Impact,'Arial Black',sans-serif}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:104px;overflow-x:hidden}
@@ -19,7 +19,16 @@ button.pri,button.on{background:var(--g);color:#031000;border-color:var(--g)}
 button.pri{box-shadow:0 0 18px rgba(57,255,20,.30)}
 button.k{background:var(--k);border-color:var(--k);color:#18000b}
 button.wide{width:100%;margin-top:6px}button.sm{padding:8px 11px;font-size:13px}
+.instbtn{background:var(--g);color:#031000;border-color:var(--g);box-shadow:0 0 16px rgba(57,255,20,.45);font-weight:800;white-space:nowrap}
+.ibanner{display:flex;align-items:center;gap:10px;margin:10px 12px 0;padding:11px 12px;border-radius:14px;background:linear-gradient(90deg,rgba(57,255,20,.18),rgba(176,38,255,.18));border:1px solid rgba(57,255,20,.55);box-shadow:0 0 22px -10px var(--g);font-size:13px;line-height:1.3}
+.ibanner span{flex:1;min-width:0}
+.ibanner .ibclose{background:transparent;border:0;color:var(--mute);font-size:22px;padding:0 4px;line-height:1}
+#ihelp{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:140;padding:20px}
+.ihelpbox{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center}
+.ihelpbox p{font-size:14px;line-height:1.5}
 input,select,textarea{width:100%;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;margin:6px 0}
+select option{background-color:#0b1020;color:#f4f6fb}
+#to option,.ac b,#lb .mid b{text-transform:uppercase}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px rgba(57,255,20,.14)}
 .card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0;position:relative}
 .card.g{border-color:rgba(57,255,20,.45);box-shadow:0 0 22px -8px var(--g)}
@@ -27,8 +36,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g);box-s
 .card.p{border-color:rgba(176,38,255,.5);box-shadow:0 0 22px -8px var(--p)}
 .card h2:first-child{margin-top:0}
 /* header + hero */
-.top{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:#070a12ee;position:sticky;top:0;z-index:30;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.brand{display:flex;align-items:center;gap:9px;flex:1}.brand svg,.brand img{width:38px;height:38px;flex:none}
+.top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:#070a12ee;position:sticky;top:0;z-index:30;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.brand{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+.top #live,.top #roomlive{margin-left:auto}.brand svg,.brand img{width:38px;height:38px;flex:none}
 .brand b{font:900 21px var(--imp);letter-spacing:1px}.brand b span{color:var(--g)}
 .brand b{animation:glow 2.4s ease-in-out infinite alternate}
 @keyframes glow{from{text-shadow:0 0 4px rgba(57,255,20,.2)}to{text-shadow:0 0 14px rgba(57,255,20,.8),0 0 28px rgba(176,38,255,.5)}}
@@ -75,11 +85,11 @@ main{padding:0 14px;max-width:560px;margin:0 auto}
 .pulse{display:flex;align-items:center;justify-content:space-between;gap:12px}.pulse small{display:block;letter-spacing:.8px;font-weight:800;font-size:11px}
 .pulse b{display:block;font:900 40px var(--imp);color:var(--k);text-shadow:0 0 18px rgba(255,46,147,.5);line-height:1.05}
 /* artists */
-.artists{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.ac{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.artists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ac{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center;min-width:0}
 .ac.lead{border-color:var(--g);box-shadow:0 0 18px -6px var(--g)}
 .ac .av{width:60px;height:60px;font-size:26px;margin-bottom:6px}.ac b{display:block}.ac small{display:block;margin-bottom:8px}
-.ac .bt{display:flex;gap:6px}.ac .bt button{flex:1;padding:9px 6px}
+.ac .bt{display:flex;gap:6px;flex-wrap:wrap}.ac .bt button{flex:1;padding:9px 6px}
 /* celebrate */
 .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
 .quick button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;font-size:12px;border-radius:16px;background:var(--card)}.quick button i{font-style:normal;font-size:24px}
@@ -113,8 +123,21 @@ details{background:var(--card);border:1px solid var(--line);border-radius:14px;p
 .spin{width:54px;height:54px;border-radius:50%;border:5px solid var(--line);border-top-color:#12b24f;margin:8px auto 14px;animation:rot2 .9s linear infinite}@keyframes rot2{to{transform:rotate(360deg)}}
 .tick{width:64px;height:64px;border-radius:50%;background:#12b24f;color:#fff;font-size:36px;display:grid;place-items:center;margin:4px auto 10px;animation:pop .4s cubic-bezier(.3,1.6,.5,1)}.tick.bad{background:#c0392b}@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
 .rc{margin:12px 0;border:1px dashed var(--line);border-radius:12px;padding:10px}.rc div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:14px}.rc span{color:var(--mute)}#rcc{font-family:monospace;letter-spacing:1px;color:var(--g)}
-/* payment buttons are always available: live, test (sim) or the rehearsal checkout */
-body[data-pm=off] #t-tipdj{display:none!important}
+/* checkout: order summary, payment methods, secure line */
+.ck-sum{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.ck-item{min-width:0}.ck-item b{display:block;font-size:14px}.ck-item small{color:var(--mute);font-size:12px}.ck-total{text-align:right;flex:none}.ck-total small{display:block;color:var(--mute);font-size:10px;letter-spacing:.8px;text-transform:uppercase}.ck-total b{font-size:18px;color:var(--g)}
+.ck-label{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--mute);text-transform:uppercase;margin:10px 0 6px}
+.ck-methods{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:10px}
+.ck-m{display:flex;align-items:center;gap:8px;text-align:left;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-weight:700;font-size:13px}
+.ck-m i{font-style:normal;font-size:18px;width:22px;text-align:center;flex:none}.ck-m b{display:block}.ck-m span{display:block;font-weight:600;font-size:10px;color:var(--mute);line-height:1.25;margin-top:1px}
+.ck-m.on{border-color:var(--g);box-shadow:0 0 0 1px var(--g) inset;background:#0e1d16;color:var(--tx)}
+.ck-m:disabled{opacity:.45;cursor:not-allowed}
+.ck-tag{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:6px;font-size:9px;font-weight:800;letter-spacing:.6px;vertical-align:middle;background:#0e3b23;color:#4be08b;border:1px solid #1c6b40}
+.ck-tag.sim{background:#3a2c10;color:#f5c451;border-color:#6b511c}
+.ck-manual{background:#0b1a2a;border:1px solid #1f3b5c;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:8px;line-height:1.55;text-align:left}.ck-manual span{color:var(--mute);display:inline-block;min-width:110px}.ck-manual b{color:var(--g)}
+.ck-secure{text-align:center;font-size:11px;color:var(--mute);margin-top:8px}
+.shophero{width:100%;border-radius:16px;border:1px solid var(--line);display:block;margin-bottom:10px;background:#000}
+/* payment buttons are always available: real M-Pesa STK, PayPal, bank transfer, or the test mode */
 /* ===== DJ / owner console ===== */
 .con{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh}.cc{min-width:0}
 .rxbar{display:flex;gap:8px;margin:-4px 0 12px}.rxbar button{flex:1;font-size:22px;padding:9px 0;background:var(--card)}
@@ -259,8 +282,9 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 </style></head><body><div id="patron">
 <header class="top">
 <div class="brand"><img src="/brand/shikishaa-mark-v3.svg" alt="Shikishaa" width="38" height="38"><b>SHIKI<span>SHAA</span></b></div>
-<span id="live" class="live off">CLOSED</span><span id="roomlive" class="chip" hidden>👥 0 in the room</span><button id="inst" class="sm" hidden>Install</button>
+<button id="inst" class="instbtn sm" hidden>Install</button><span id="live" class="live off">CLOSED</span><span id="roomlive" class="chip" hidden>👥 0 in the room</span>
 </header>
+<div id="ibanner" class="ibanner" hidden><span>📲 <b>Get the Shikishaa app</b> — one tap to open, vote and pay.</span><button id="ibannerInst" class="pri sm">Install</button><button id="ibannerX" class="ibclose" aria-label="Close">×</button></div>
 <section id="hero">
 <div id="floor" aria-hidden="true"></div>
 <div class="venue"><div class="vl"><h1 id="vname">THE TRAP HOUSE</h1><p id="varea">📍 Nairobi</p><p class="sw">Karibu! Weka wimbo, piga kura, sherehekea. 🇰🇪</p><button class="sm" data-a="evopen" style="margin-top:8px">📅 Events</button></div>
@@ -309,9 +333,9 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <div id="hanglist"></div></section>
 <section class="card k mc" id="mainc"></section>
 <h2>Sherehe Tonight <small>Celebrating tonight</small></h2><div id="cel"><div class="sk"></div><div class="sk"></div></div>
-<details id="cform"><summary>Put us on the screen</summary><p class="priv">Your name or photo appears on the venue screen only if you tick wall display in Me → Privacy.</p><input id="cn" placeholder="Name" maxlength="30"><input id="co" placeholder="Occasion (birthday, promotion…)" maxlength="40"><button class="pri wide" data-a="celadd">Add celebration</button></details>
+<details id="cform"><summary>Put us on the screen</summary><p class="priv">Your name or photo appears on the venue screen only if you tick wall display in Me → Privacy.</p><input id="cn" placeholder="Name" maxlength="30"><input id="co" placeholder="Occasion (birthday, promotion…)" maxlength="40"><label class="priv" for="cphoto" style="display:block;margin-top:8px">Photo (optional)</label><input id="cphoto" type="file" accept="image/*" capture="environment"><button class="pri wide" data-a="celadd">Add celebration</button></details>
 <h2>Recent Moments</h2><div id="moments" class="card"></div>
-<section class="card"><h2>Rooms <small>Independent venues, shared identity</small></h2><div id="connectv"></div><button class="wide" data-a="leavev">Change venue</button></section>
+<section class="card"><h2>Rooms <small>Independent venues, shared identity</small></h2><div id="connectv"></div><a class="wide" href="/digital-room.html" style="display:block;text-align:center;margin-top:8px">🌍 Digital room · join from anywhere</a><button class="wide" data-a="leavev">Change venue</button></section>
 <h2>Nani Anapanda Stage? <small>Who hits the stage next?</small></h2> <p class="mute" style="margin:0 0 10px">One free vote per artist. Every KSh 50 adds a vote.</p>
 <div id="trenda" class="trend"></div>
 <div id="stg" class="artists"><div class="sk"></div><div class="sk"></div></div>
@@ -335,13 +359,14 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <input id="gfriend" placeholder="Friend’s name" maxlength="30">
 <select id="gvenue"></select>
 <input id="gamt" type="number" inputmode="numeric" min="50" value="300" placeholder="KSh">
-<button class="pri wide" data-a="giftshot">Purchase simulated gift</button>
+<button class="pri wide" data-a="giftshot">Send gift</button>
 <div id="giftl"></div></details>
 </div>
 <div class="tab" id="p-talk" hidden>
 <section class="card g" id="t-tipdj"><h2>Mpe Tip <small>Tip the DJ in this room</small></h2><input id="tm" placeholder="Message (optional)" maxlength="100"><button class="pri wide" data-a="tip">Tip with <span class="mp">M-PESA</span></button></section>
 <details class="card fold" id="t-shout"><summary>Salamu <small>Send a shout-out</small></summary>
-<select id="to"></select>
+<label class="priv" for="to" style="display:block">Shout out to</label>
+<select id="to" aria-label="Shout out to"></select>
 <textarea id="msg" rows="3" maxlength="100" placeholder="Your message (100 characters)"></textarea>
 <input id="from" placeholder="Your name (optional)" maxlength="30">
 <p class="priv" style="margin:10px 0 6px">Where should it go?</p>
@@ -362,19 +387,19 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <button class="wide" data-a="artmsg">Send artist message</button>
 <div id="amsgl"></div></section>
 <section class="card g" id="t-jaba"><h2>Jaba conversations <small>One room · every theme</small></h2>
-<p class="priv">One Jaba for the whole app. Pick a theme below. Everyone sees the same conversation.</p>
+<p class="priv">One Jaba for the whole room. Pick a theme below. Everyone sees the same conversation.</p>
 <div class="chips" id="jabachips"></div>
 <div id="jabal"></div>
 <input id="jaba-in" placeholder="Say something in this Jaba room" maxlength="140">
 <button class="pri wide" data-a="jabasend">Send</button>
 <p class="priv">Report abuse from Me. AI may flag likely abuse for a human moderator. It never transfers money or publishes for you.</p>
 <a class="wide" href="/roster.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:12px">Discover artists ↗</a>
-<a class="wide" href="/community.html" style="display:block;text-align:center;text-decoration:none;color:var(--mute);font-weight:700;padding:10px;border:1px solid var(--line);border-radius:12px;margin-top:8px">Q&amp;As · Store · Challenges · Tell us about your art ↗</a>
+<a class="wide" href="/?tip=DJ&amt=100" style="display:block;text-align:center;text-decoration:none;color:var(--mute);font-weight:700;padding:10px;border:1px solid var(--line);border-radius:12px;margin-top:8px">Tip the DJ · opens checkout ↗</a>
 </section>
 </div>
 <div class="tab" id="p-shop" hidden>
 <section class="card"><h2>The Shop <small>Art &amp; merch from tonight’s artists</small></h2>
-<p class="mute" style="margin:0 0 10px">Own a piece of the night. Money goes straight to the artist: 90% artist, 10% Shikishaa. Pay with M-Pesa, pick up at the door.</p>
+<p class="mute" style="margin:0 0 10px">Own a piece of the night. Money goes straight to the artist: 90% artist, 10% Shikishaa. Pay with M-Pesa, PayPal or bank transfer, pick up at the door.</p>
 <div class="chips" id="shopchips" style="margin-bottom:10px"></div>
 <div id="shoplist" class="shopgrid"></div>
 <p class="mute" id="shopmsg" style="margin-top:10px"></p>
@@ -399,7 +424,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <div id="xp-live" class="xpcards"><p class="mute" style="margin:8px 0 0">Loading what is live…</p></div>
 </section>
 <section class="card k" id="xpspon"><h2>Win prizes <small>Vote · join · win</small></h2>
-<p class="priv" style="margin:0 0 4px">Sponsors put up prizes for the room. Do the action on your phone and get a draw entry. No account needed.</p>
+<p class="priv" style="margin:0 0 4px">Prizes are by The Trap House. Do the action on your phone and get a draw entry. No account needed. Only the winner opens the Trap House experience.</p>
 <div id="xp-splist" class="xpcards"><p class="mute" style="margin:8px 0 0">Loading prizes…</p></div>
 </section>
 <section class="card" id="xpstart"><h2>Start your own night <small>No sign-in needed</small></h2>
@@ -427,6 +452,16 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <a class="wide" href="/roster.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:8px">Discover artists ↗</a>
 </div>
 <div class="tab" id="p-me" hidden>
+<details class="card fold" id="t-guide"><summary>Guide <small>How to use Shikishaa</small></summary>
+<p class="priv">1. 🎵 Songs: search a song, request it, vote free or boost with M-Pesa.</p>
+<p class="priv">2. 📊 Pulse: vote for the artist to hit the stage next.</p>
+<p class="priv">3. 💬 Chat: tip the DJ, send a shout-out, chat to artists.</p>
+<p class="priv">4. 🛍 Shop: buy artist merch, collect at the door.</p>
+<p class="priv">5. ✨ Create: start a night or set a goal for it.</p>
+<p class="priv">6. 🙋 Me: save your name, set privacy, top up your wallet.</p>
+<p class="priv">7. 📅 Events: see upcoming shows and join.</p>
+<p class="priv">Tap a tab at the bottom to move around. The DJ reads shout-outs to the booth for free.</p>
+</details>
 <section class="card"><h2>You</h2>
 <small class="mute">Display name / nickname — optional. Used for shout-outs and gifts.</small>
 <input id="myname" maxlength="30" placeholder="Your name">
@@ -451,7 +486,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 </section>
 <section class="card"><h2>Tickets</h2><div id="tixl"></div></section>
 <section class="card"><h2>Your night</h2><div id="myact"><p class="mute">Open a live room to load activity.</p></div></section>
-<section class="card"><h2>Staff</h2><p class="mute">DJ booth and venue tools. Audience never sees Pro revenue here.</p><button class="wide" data-a="dj">DJ / venue console</button></section>
+<section class="card"><h2>Staff</h2><p class="mute">DJ booth and venue tools.</p><button class="wide" data-a="dj">DJ / venue console</button></section>
 </div>
 </main>
 </section>
@@ -521,16 +556,22 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <div class="btnrow" style="margin:6px 0"><input id="sim-n" type="number" inputmode="numeric" min="0" max="500" value="5" style="max-width:96px" aria-label="Simulated people"><button class="pri sm" data-a="simroom">Simulate room</button><button class="sm" data-a="simstop">Clear test data</button></div>
 <h3>Rekordbox &amp; Serato DJ Pro sync</h3><p class="mute" id="crateinfo" style="margin:0"></p>
 <label class="priv" for="csv" style="display:block;margin-top:6px">Import a crate or playlist</label>
-<input type="file" id="csv" accept=".csv,.txt,.tsv,.xml,.m3u,.m3u8">
-<p class="mute" style="margin:0;font-size:12px">Import Rekordbox XML, Serato CSV/M3U or Traktor CSV. Guests search it first, with your BPMs. Loaded tracks are remembered on this device for export.</p>
+<input type="file" id="csv" accept=".csv,.txt,.tsv,.xml,.m3u,.m3u8,.crate">
+<p class="mute" style="margin:0;font-size:12px">Import Rekordbox XML, a real Serato <b>.crate</b> file, Serato CSV/M3U or Traktor CSV. Guests search it first, with your BPMs. Loaded tracks are remembered on this device for export.</p>
 <div class="btnrow" style="margin-top:8px;flex-wrap:wrap">
+<button class="sm pri" data-a="serato-link">🔗 Link Serato folder (auto-sync)</button>
+<button class="sm" data-a="exp-crate-serato-crate">Crate → Serato .crate</button>
+<button class="sm" data-a="exp-queue-serato-crate">Queue → Serato .crate</button>
+<button class="sm" data-a="serato-pack">Serato pack (.zip)</button>
 <button class="sm" data-a="exp-crate-rb">Crate → Rekordbox XML</button>
 <button class="sm" data-a="exp-crate-serato">Crate → Serato M3U</button>
 <button class="sm" data-a="exp-queue-rb">Queue → Rekordbox XML</button>
 <button class="sm" data-a="exp-queue-serato">Queue → Serato M3U</button>
 <button class="sm" data-a="exp-queue-csv">Queue → CSV</button>
 </div>
-<p class="mute" style="margin:6px 0 0;font-size:12px">Save the file, then import it into Rekordbox (File → Import → rekordbox xml) or drag the .m3u / CSV into Serato DJ Pro to make a crate. Your queue becomes a setlist in the app you already use.</p>
+<label class="priv" for="seratoPrefix" style="display:block;margin-top:8px">Music folder inside your Serato library (for tracks without a file path)</label>
+<input id="seratoPrefix" value="Music" placeholder="Music or Music/Shikishaa" autocomplete="off">
+<p class="mute" id="seratostat" style="margin:6px 0 0;font-size:12px">Serato link: not yet. On the DJ laptop (Chrome or Edge), tap <b>Link Serato folder</b> and pick your <b>Music</b> or <b>_Serato_</b> folder once. Shikishaa then keeps <b>Subcrates/Shikishaa.crate</b> and <b>Subcrates/Shikishaa Queue.crate</b> in step with your crate and the crowd queue. Re-open the crate in Serato to see the change. Without the link, download the .crate or the .zip pack and drop it into Music/_Serato_/Subcrates.</p>
 <button class="wide" id="seedb" data-a="seed" hidden>Load demo data</button>
 <button class="wide" id="demor" data-a="demorole" hidden>Demo: view as venue manager</button></section>
 </div>
@@ -542,28 +583,38 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <div id="ko" hidden><div style="width:100%;max-width:460px"><h2 id="kot">Shikishaa is taking a break</h2><p class="mute" id="kom"></p><div id="kcd"></div><div id="kin" hidden><p class="mute">Scan the QR on the club screen to join the night, or type the code shown under it.</p><input id="kcode" placeholder="Door code" autocomplete="off" maxlength="10"><button class="pri wide" data-a="kcheck">Join the night</button></div><div class="evs" id="kev"></div></div></div>
 <div id="ev" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Events"><div class="sh"><b>Events</b><button class="sm" data-a="evclose">Close</button></div><div class="scroll" id="evl"></div></div></div>
 <div id="lg" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="DJ sign in"><div class="mph" style="background:#1c2742"><span class="mpl">DJ LOGIN</span><span class="sec">🔒 Booth only</span></div><div><input id="lge" type="email" autocomplete="username" placeholder="DJ email"><input id="lgp" type="password" autocomplete="current-password" placeholder="Password"><p id="lgm" class="mute" style="text-align:center;min-height:20px;margin:4px 0 10px"></p><div class="pbtns"><button data-a="lgcancel">Cancel</button><button class="mpb" data-a="lgin">Sign in</button></div></div></div></div>
-<div id="pm" hidden data-s="form"><div class="sheet" role="dialog" aria-modal="true" aria-label="M-Pesa payment">
-<div class="mph"><span class="mpl">M-PESA</span><span class="sec" id="psec">🔒 Secure payment</span></div>
-<div class="pf"><div class="pt" id="pt"></div><div class="amt"><small>KSh</small><input id="pa" type="number" inputmode="numeric" min="1" aria-label="Amount in KSh"></div>
-<p id="pv" class="mute" style="margin:2px 0 10px;text-align:center;min-height:18px"></p>
+<div id="pm" hidden data-s="form"><div class="sheet" role="dialog" aria-modal="true" aria-label="Checkout">
+<div class="mph"><span class="mpl">CHECKOUT</span><span class="sec" id="psec">🔒 Secure payment</span></div>
+<div class="pf">
+<div class="ck-sum"><div class="ck-item"><b id="pt"></b><small id="psub">Secure checkout</small></div><div class="ck-total"><small>Total</small><b id="ptot">KSh 0</b></div></div>
+<div class="amt"><small>KSh</small><input id="pa" type="number" inputmode="numeric" min="1" aria-label="Amount in KSh"></div>
+<p id="pv" class="mute" style="margin:2px 0 8px;text-align:center;min-height:18px"></p>
 <div class="chips" style="justify-content:center"><button data-a="chip" data-v="50">50</button><button data-a="chip" data-v="100">100</button><button data-a="chip" data-v="200">200</button><button data-a="chip" data-v="500">500</button><button data-a="chip" data-v="1000">1000</button></div>
-<input id="pph" type="tel" placeholder="M-Pesa number, e.g. 0712 345 678" autocomplete="tel"><p id="ps" class="mute" style="margin:4px 0 10px;text-align:center"></p>
-<div class="pbtns"><button data-a="paycancel">Cancel</button><button id="pg" class="mpb" data-a="paygo">Pay with M-PESA</button></div></div>
-<div class="pw"><div class="spin"></div><b id="pwt2">Check your phone</b><p class="mute" id="pwmsg">Enter your M-Pesa PIN to pay <b id="pwa"></b>.</p><small class="mute" id="pwt"></small><div class="pbtns" style="margin-top:12px"><button data-a="paycancel">Cancel</button></div></div>
-<div class="po"><div class="tick">✓</div><b style="font-size:20px" id="pctitle">Payment received</b><div class="rc"><div><span>Amount</span><b id="rca"></b></div><div><span>For</span><b id="rcp"></b></div><div><span id="rclab">M-Pesa code</span><b id="rcc"></b></div><div><span>Paid from</span><b id="rcn"></b></div><div><span>Time</span><b id="rct"></b></div></div><div class="pbtns"><button class="mpb" data-a="paydone">Done</button></div></div>
+<div class="ck-label">Choose how to pay</div>
+<div class="ck-methods" id="pch"></div>
+<div id="pphwrap"><input id="pph" type="tel" placeholder="M-Pesa number, e.g. 0712 345 678" autocomplete="tel"><p id="pphnote" class="priv" style="margin:4px 0 6px;text-align:center">We send an M-Pesa payment prompt to this phone. Enter your M-Pesa PIN to pay.</p></div>
+<div id="pmanual" class="ck-manual" hidden></div>
+<p id="ps" class="mute" style="margin:4px 0 10px;text-align:center"></p>
+<div class="pbtns"><button data-a="paycancel">Cancel</button><button id="pg" class="mpb" data-a="paygo">Pay with M-Pesa</button></div>
+<div class="ck-secure">🔒 Encrypted checkout · every receipt is unique · nothing is charged twice</div>
+</div>
+<div class="pw"><div class="spin"></div><b id="pwt2">Check your phone</b><p class="mute" id="pwmsg">Enter your M-Pesa PIN to pay <b id="pwa"></b>.</p><small class="mute" id="pwt"></small><div id="pwmanual"></div><div class="pbtns" style="margin-top:12px"><button data-a="paycancel">Close</button></div></div>
+<div class="po"><div class="tick">✓</div><b style="font-size:20px" id="pctitle">Payment received</b><div class="rc"><div><span>Amount</span><b id="rca"></b></div><div><span>For</span><b id="rcp"></b></div><div><span id="rclab">M-Pesa code</span><b id="rcc"></b></div><div><span>Paid with</span><b id="rcm"></b></div><div><span>Paid from</span><b id="rcn"></b></div><div><span>Time</span><b id="rct"></b></div></div><div class="pbtns"><button class="mpb" data-a="paydone">Done</button></div></div>
 <div class="pe"><div class="tick bad">!</div><b id="pem"></b><div class="pbtns" style="margin-top:14px"><button data-a="paydone">Close</button><button class="mpb" data-a="payretry">Try again</button></div></div>
 </div></div>
 <p id="toast" hidden></p>
+<div id="ihelp" hidden><div class="ihelpbox"><h3>Install Shikishaa</h3><p id="ihelptxt"></p><button class="pri wide" id="ihelpclose">Got it</button></div></div>
 <script src="/tonight.js"></script>
 <script src="/experience-api.js"></script>
-<script src="/coke-vibe.js"></script>
+<script src="/street-colaa.js"></script>
 <script>
 /* ===== config: project root only — never put /rest/v1 on this URL ===== */
 const SUPABASE_URL='https://eygqsukulturxmbjhaxq.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_B6kaVm52eA4F7p8Nsu-tmw_K9cXrZVP';
 const SANDBOX=false;   /* real build: never runs in sandbox mode */
 /* Fallback roster only. The live roster comes from the database artist list, see setRoster(). */
-const WHO=['DJ','Baldcult','MWAOO AHUH','Mlami Official'],ART=WHO.slice(1);
+const FALLBACK_ROSTER=['Baldcult','MWAOO AHUH','Mlami Official'];
+const WHO=['DJ',...FALLBACK_ROSTER],ART=FALLBACK_ROSTER.slice();
 let ROSTER=ART.slice();
 /* the roster file uses its own slugs; the stage cards must open the same person */
 const PROF_SLUG={'Baldcult':'baldcult','MWAOO AHUH':'mwao','Mlami Official':'mlami-official'};
@@ -591,6 +642,12 @@ const FRIENDLY={site_off:'The night is not live right now.',rude:KIND,slow_down:
 const friendly=e=>FRIENDLY[e&&e.message]||'Something went wrong. Try again.';
 function apiHeaders(){
  return{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+(djTok||SUPABASE_ANON_KEY)};
+}
+/* Edge Function calls: send the publishable key in apikey, and only send Authorization with a real user JWT. */
+function fnHeaders(){
+ const h={'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY};
+ if(djTok)h.Authorization='Bearer '+djTok;
+ return h;
 }
 async function rpc(name,args,ms){
  if(SANDBOX)return sbx(name,args||{});
@@ -697,7 +754,7 @@ function giftShot(){
  if(!to){toast('Add your friend’s name.');return}
  if(amt<50){toast('Gifts start at KSh 50.');return}
  const vname=(VENUES.find(v=>v.id===vid)||{}).name||vid;
- if(pm==='off'){toast('Gifts open with real M-Pesa. Choose a shout-out or tip for now.');return}
+ if(pm==='off'&&!realMethodsOn()){toast('Gifts open with PayPal, bank transfer or live M-Pesa. Choose a shout-out or tip for now.');return}
  pay('Gift for '+to+' · '+vname,amt,{kind:'gift',ref:vid,payload:{to,artist:'',venue:vid},after:()=>{
   const row=postTx({kind:'gift',amount:amt,note:'Shot for '+to,venue:vid});if(!row)return;
   const n=ledger();n.gifts.push({id:row.id,to,venue:vid,amount:amt,redeemed:false,code:'SHOT-'+row.id.slice(-5).toUpperCase()});saveNet(n);paintConnect();toast('Gift held for '+vname+'. The venue must confirm redemption.')}})}
@@ -719,7 +776,7 @@ function paintConnect(){
  $('#giftl').innerHTML=n.gifts.slice().reverse().map(g=>`<div class="row"><div class="mid"><b>${KES(g.amount)} for ${esc(g.to)}</b><small>${esc(g.code)} · ${esc((VENUES.find(v=>v.id===g.venue)||{}).name||'')} · ${g.redeemed?'used':'unredeemed'}</small></div>${g.redeemed?'':'<button class="sm" data-a="redeemg" data-id="'+esc(g.id)+'">Venue confirm</button>'}</div>`).join('');
 }
 /* ---- shows: the sample show is a placeholder until the club adds its own. ---- */
-const SAMPLE_SHOWS=[{id:'sample-1',name:'The Trap House · Launch Night',date:'Tue 15 Dec',time:'7PM – late',venue:'Alfakher, Nairobi',line:['Baldcult','MWAOO AHUH','Mlami Official'],ticket:'KSh 500 at the door · free to scan',sample:true}];
+const SAMPLE_SHOWS=[{id:'sample-1',name:'The Trap House · Launch Night',date:'Tue 15 Dec',time:'7PM – late',venue:'Alfakher, Nairobi',line:['DJ Vicky','DJ Tendo','DJ Shiv','DJ Bash'],ticket:'Free at the door',sample:true}];
 function paintShows(){
  const el=$('#showlist');if(!el)return;
  el.innerHTML=SAMPLE_SHOWS.map(s=>`<div class="row" style="align-items:flex-start"><div class="mid"><b>${esc(s.name)}</b><small>${esc(s.date)} · ${esc(s.time)} · ${esc(s.venue)}</small><small class="mute">${esc(s.line.join(' · '))}</small><small style="color:var(--g)">${esc(s.ticket)}</small></div><span class="chip">${s.sample?'SAMPLE':esc(s.date)}</span></div>`).join('')
@@ -767,7 +824,7 @@ async function hangToggle(){
   toast('You are on the radar. Karibu!');hangLoad()}
  paintHang();
 }
-/* ---- one Jaba: the same themed conversation for the whole app ----
+/* ---- one Jaba: the same themed conversation for the whole room ----
    The rooms come from the database (shk_jaba_rooms_list). If the database cannot
    answer, the themes themselves stand in, so the tab is never empty. */
 let JABA_ROOMS=null,JABA_CUR=ls.get('tt_jabaroom')||'';
@@ -840,7 +897,7 @@ const xpGoalName=id=>({participation:'more people join',revenue:'more sales',awa
 const xpKpiName=id=>({entries:'people taking part',spend:'sales (KSh)',votes:'votes',shares:'shares',returns:'return visits'}[id]||id||'people taking part');
 function xpJoinCard(x){
  const live=x.status==='live';
- return `<div class="xpcard" style="--edge:${esc(((x.palette||'#b026ff').split(',')[0]))}"><div class="toprow"><b>${esc(x.title)}</b>${live?'<span class="live" style="font-size:10px;padding:4px 8px">LIVE</span>':''}${x.is_sample?'<span class="chip">SAMPLE</span>':''}</div><small>${esc(x.theme_label||xpCulName(x.theme))}${x.venue?' · '+esc(x.venue):''}${x.sponsor?' · prize by '+esc(x.sponsor):''}</small>${x.brief?`<p style="margin:6px 0 0">${esc(x.brief)}</p>`:''}<div class="chips"><span class="chip">👥 <b>${Number(x.people||0)}</b> joined</span><span class="chip">code <b>${esc(x.code||'')}</b></span></div><button class="pri sm" data-a="xpjoin" data-code="${esc(x.code||'')}">Join · one tap</button></div>`;
+ return `<div class="xpcard" style="--edge:${esc(((x.palette||'#b026ff').split(',')[0]))}"><div class="toprow"><b>${esc(x.title)}</b>${live?'<span class="live" style="font-size:10px;padding:4px 8px">LIVE</span>':''}${x.is_sample?'<span class="chip">SAMPLE</span>':''}</div><small>${esc(x.theme_label||xpCulName(x.theme))}${x.venue?' · '+esc(x.venue):''}${x.sponsor?' · prizes by The Trap House':''}</small>${x.brief?`<p style="margin:6px 0 0">${esc(x.brief)}</p>`:''}<div class="chips"><span class="chip">👥 <b>${Number(x.people||0)}</b> joined</span><span class="chip">code <b>${esc(x.code||'')}</b></span></div><button class="pri sm" data-a="xpjoin" data-code="${esc(x.code||'')}">Join · one tap</button></div>`;
 }
 function paintXpLists(){
  const opts=[...xpMine,...xpLive].filter((x,i,a)=>x.id&&a.findIndex(y=>y.id===x.id)===i);
@@ -851,7 +908,7 @@ function paintXpLists(){
 function paintSponsors(){
  const box=$('#xp-splist');if(!box)return;
  const label={vote:'Vote for the next track',join:'Join the experience',request:'Request a song',boost:'Boost a track',share:'Share the night',score:'Score the set'};
- box.innerHTML=xpSponsors.length?xpSponsors.map(s=>`<div class="xpcard" style="--edge:${esc(s.sponsor_color||'#ff2e93')}"><div class="toprow"><b>${esc(s.title)}</b>${s.open===false?'<span class="chip">CLOSED</span>':''}</div><small>Sponsored by <b>${esc(s.sponsor)}</b></small>${s.prize?`<p style="margin:6px 0 0"><b>Prize:</b> ${esc(s.prize)}</p>`:''}<div class="chips"><span class="chip">${esc(label[s.action]||s.action||'Take part')}</span><span class="chip">🎟 <b>${Number(s.my_entries||0)}</b> your entries</span><span class="chip">${Number(s.entries||0)} entries so far</span></div>${s.terms?`<small style="margin-top:6px">${esc(s.terms)}</small>`:''}${s.action==='vote'?`<small style="color:var(--g);margin-top:6px">Vote on a song in Songs to enter the draw.</small>`:s.action==='join'&&s.open!==false?`<button class="sm pri" data-a="spenter" data-id="${esc(s.id)}" data-code="${esc(s.experience_code||'')}">Join and enter draw</button>`:`<small style="color:var(--g);margin-top:6px">Do this action in the room to enter.</small>`}${/coca/i.test(s.sponsor||'')?`<button class="sm pri" data-a="cokevibe" data-code="${esc(s.experience_code||'')}" data-prize="${esc(s.prize||'')}" style="margin-top:8px">🥤 Open the Coca-Cola vibe</button>`:''}</div>`).join(''):'<p class="mute" style="margin:8px 0 0">No sponsored experiences are open right now.</p>';
+ box.innerHTML=xpSponsors.length?xpSponsors.map(s=>`<div class="xpcard" style="--edge:${esc(s.sponsor_color||'#ff2e93')}"><div class="toprow"><b>${esc(s.title)}</b>${s.open===false&&!s.won?'<span class="chip">CLOSED</span>':''}</div><small>Prizes by <b>The Trap House</b></small>${s.prize?`<p style="margin:6px 0 0"><b>Prize:</b> ${esc(s.prize)}</p>`:''}<div class="chips"><span class="chip">${esc(label[s.action]||s.action||'Take part')}</span><span class="chip">🎟 <b>${Number(s.my_entries||0)}</b> your entries</span><span class="chip">${Number(s.entries||0)} entries so far</span></div>${s.terms?`<small style="margin-top:6px">${esc(s.terms)}</small>`:''}${s.action==='vote'?`<small style="color:var(--g);margin-top:6px">Vote on a song in Songs to enter the draw.</small>`:s.action==='join'&&s.open!==false?`<button class="sm pri" data-a="spenter" data-id="${esc(s.id)}" data-code="${esc(s.experience_code||'')}">Join and enter draw</button>`:`<small style="color:var(--g);margin-top:6px">Do this action in the room to enter.</small>`}${s.won?`<button class="sm pri" data-a="colaaopen" data-id="${esc(s.id)}" data-code="${esc(s.experience_code||'')}" data-prize="${esc(s.prize||'')}" style="margin-top:8px">🥤 Open your Trap House experience</button>`:`<small style="color:var(--mute);margin-top:6px">Only the winner can open the Trap House experience.</small>`}</div>`).join(''):'<p class="mute" style="margin:8px 0 0">No sponsored experiences are open right now.</p>';
 }
 function paintXp(){
  const API=xpApi();if(!API)return;
@@ -903,7 +960,7 @@ async function enterSponsors(action,ref){
   if(!s||s.action!==action||s.open===false)continue;
   try{const r=await API.enterSponsor(s.id,action,ref);if(r&&r.ok&&r.entered)best={s,r}}catch(e){}
  }
- if(best){toast('Draw entry added: '+best.s.sponsor+' · '+best.r.entries+' entr'+(best.r.entries==1?'y':'ies'));paintSponsors()}
+ if(best){toast('Draw entry added · '+best.r.entries+' entr'+(best.r.entries==1?'y':'ies'));paintSponsors()}
 }
 async function xpEnterJoin(b){
  const code=b.dataset.code;if(code)await xpJoin(code);
@@ -947,19 +1004,31 @@ function npHtml(n){
 }
 /* Keep the artist roster in sync with the database. Shout-out targets, stage cards,
    freestyle picks and set scoring all read this list, so they always name real artists. */
+/* Only these three artists are on Shikishaa. Old stage rows with other names are hidden. */
+const APPROVED_ARTISTS=['MWAOO AHUH','Baldcult','Mlami Official'];
+const artistCanon=n=>{const l=String(n||'').trim().toLowerCase();if(!l)return '';if(l==='mwaoo'||l==='mwaoo ahuh')return 'MWAOO AHUH';if(l==='baldcult')return 'Baldcult';if(l==='mlami'||l==='mlami official')return 'Mlami Official';return ''};
 function setRoster(){
- const names=Object.values(stage).filter(x=>x&&x.name).sort((a,b)=>(a.idx||0)-(b.idx||0)).map(x=>x.name);
- if(!names.length||names.join('|')===ROSTER.join('|'))return;
- ROSTER=names;WHO.length=1;WHO.push(...names);fillTo();
+ const names=Object.values(stage).filter(x=>x&&x.name).sort((a,b)=>(a.idx||0)-(b.idx||0)).map(x=>artistCanon(x.name)).filter(Boolean);
+ const list=[...new Set(names)];
+ APPROVED_ARTISTS.forEach(n=>{if(!list.includes(n))list.push(n)});
+ ROSTER=list;
+ WHO.length=1;WHO.push(...ROSTER);
+ fillTo();
 }
-function fillTo(){const el=$('#to');if(el)el.innerHTML=WHO.map(w=>`<option>${esc(w)}</option>`).join('')}
+/* Shout-out targets: the DJ plus the live artist roster (or the fallback list). */
+function fillTo(){
+ const el=$('#to');if(!el)return;
+ const cur=el.value,list=[...new Set(['DJ',...(ROSTER.length?ROSTER:FALLBACK_ROSTER)])];
+ el.innerHTML=list.map(w=>`<option value="${esc(w)}">${esc(w)}</option>`).join('');
+ if(cur&&list.includes(cur))el.value=cur;
+}
 function applyBoard(b){
  cfg={live:b.live!==false,msg:b.message||''};pm=b.payments_mode||'off';document.body.dataset.pm=pm;
  ven={v:b.venue||ven.v,a:b.area||ven.a,d:b.dj_name||ven.d};now=b.now||null;pulse=b.pulse||0;mainc=b.main||null;moments=b.moments||[];
  reqs={};(b.queue||[]).forEach(r=>{reqs[r.id]=r});
  celebs={};(b.celebs||[]).forEach(c=>{celebs[c.id]={name:c.name,occ:c.occ,n:c.n,g:c.g,h:c.h,t:c.t}});
  evInfo=b.event||null;nextEv=b.next||null;ciReq=!!b.checkin_required;ciIn=!!b.checked_in;stats=b.stats||{};youNo=b.you_no||null;heat=b.heat||0;acts=b.acts||0;tsongs=b.trending_songs||[];tarts=b.trending_artists||[];battle=b.battle||null;qpoll=b.poll||null;rx=b.rx||{};myHearts=new Set((b.my&&b.my.hearts)||[]);
- stage={};(b.stage||[]).forEach(s=>{stage['a'+s.i]={n:s.n,name:s.name,idx:s.i}});setRoster();
+ stage={};(b.stage||[]).forEach(s=>{const nm=artistCanon(s.name);if(!nm)return;stage['a'+s.i]={n:s.n,name:nm,idx:s.i}});setRoster();
  if(b.my){(b.my.requests||[]).forEach(id=>voted.add(id));(b.my.artists||[]).forEach(i=>{const se=stage['a'+i];if(se&&se.name)voted.add('N'+se.name)});saveVoted()}
  applySimVotes();paintPayMode();
 }
@@ -968,13 +1037,13 @@ function applyDj(d){
  ven={v:d.venue,a:d.area,d:d.dj_name};now=d.now||null;heat=d.heat||0;acts=d.acts||0;battle=d.battle||null;qpoll=d.poll||null;ciReq=!!d.require_checkin;stats={online:d.online};youNo=null;
  reqs={};d.queue.forEach(r=>{reqs[r.id]=r});
  celebs={};d.celebs.forEach(c=>{celebs[c.id]={name:c.name,occ:c.occ,n:c.n,g:c.g,t:c.t,ok:c.ok}});
- stage={};d.stage.forEach(s=>{stage['a'+s.i]={n:s.n,name:s.name,idx:s.i}});setRoster();
+ stage={};d.stage.forEach(s=>{const nm=artistCanon(s.name);if(!nm)return;stage['a'+s.i]={n:s.n,name:nm,idx:s.i}});setRoster();
  shouts={};d.shouts.forEach(s=>{shouts[s.id]=s});
  applySimVotes();paintPayMode();
 }
 function paintPayMode(){
  const el=$('#paymode');if(!el)return;
- const msg=pm==='live'?'':pm==='sim'?'Payments: test mode. The checkout is simulated and no real money moves.':'Payments: rehearsal checkout. Everything works end to end, but nothing is charged and paid totals do not move.';
+ const msg=!MPESA_SIMULATED?'':pm==='live'?'':pm==='sim'?'Payments: test mode. The checkout is simulated and no real money moves.':'Payments: rehearsal checkout. Everything works end to end, but nothing is charged and paid totals do not move.';
  el.textContent=msg;el.hidden=!msg;
 }
 function setHead(){
@@ -999,7 +1068,7 @@ function render(){
  $('#stg').innerHTML=stg.length?stg.map((se,r)=>{const n=se.n||0,nm=se.name,ix=se.idx!=null?se.idx:0,f=voted.has('N'+nm);return `<div class="ac${r===0&&n>0?' lead':''}" data-a="prof" data-name="${esc(nm)}" role="link" tabindex="0" aria-label="Open the ${esc(nm)} profile">${avatar(nm,'')}<b>${esc(nm)}</b><small>${n} vote${n==1?'':'s'}${r===0&&n>0?' · 🔥 leading':''}</small><div class="bt"><button class="vote sm${f?' on':''}" data-a="svote" data-name="${esc(nm)}" data-idx="${ix}">${f?'✓':'VOTE'}</button><button class="pri sm" data-a="stage" data-name="${esc(nm)}" data-idx="${ix}" aria-label="Boost ${esc(nm)} for KSh 50 a vote">Boost</button><button class="sm k" data-a="atip" data-name="${esc(nm)}" aria-label="Tip ${esc(nm)} with M-Pesa">❤</button></div>
 <div class="bt" style="margin-top:6px"><button class="sm" data-a="prof" data-name="${esc(nm)}" style="flex:1">Profile →</button></div></div>`}).join(''):'<p class="mute">The artist roster is loading. Refresh in a moment.</p>';
  $('#lb').innerHTML=stg.map((se,r)=>{const n=se.n||0;return `<div class="row"><div class="rk">${r+1}</div><div class="mid"><b>${esc(se.name)}</b><div class="heat"><i style="width:${Math.round(100*n/mxs)}%"></i></div></div><div class="hot"><b>${n}</b><small>votes</small></div></div>`}).join('');
- $('#mainc').innerHTML=mainc?`${avatar(mainc.name,'lg')}<div style="flex:1;min-width:0"><div class="lbl">TONIGHT'S MAIN CHARACTER</div><h3>${esc(mainc.name)}</h3><p>${esc(mainc.occ)}</p><p class="gold">${mainc.h?mainc.h+' ❤ · ':''}${mainc.g?KES(mainc.g)+' in gifts · ':''}${mainc.n||0} gift${mainc.n==1?'':'s'}</p></div>`:`<div style="flex:1"><div class="lbl">TONIGHT'S MAIN CHARACTER</div><h3>Could be you</h3><p>Add a celebration and get gifted to the top.</p></div>`;
+ $('#mainc').innerHTML=mainc?`${avatar(mainc.name,'lg')}<div style="flex:1;min-width:0"><div class="lbl">TONIGHT'S MAIN CHARACTER</div><h3>${esc(mainc.name)}</h3><p>${esc(mainc.occ)}</p><p class="gold">${mainc.h?mainc.h+' ❤ · ':''}${mainc.g?KES(mainc.g)+' in gifts · ':''}${mainc.n||0} gift${mainc.n==1?'':'s'}</p><button class="pri sm" data-a="tipmain" data-name="${esc(mainc.name)}" style="margin-top:8px">Tip ${esc(mainc.name)} with M-Pesa</button></div>`:`<div style="flex:1"><div class="lbl">TONIGHT'S MAIN CHARACTER</div><h3>Could be you</h3><p>Add a celebration and get gifted to the top.</p></div>`;
  $('#cel').innerHTML=Object.entries(celebs).sort((a,b)=>b[1].t-a[1].t).map(([id,c])=>`<div class="row cel${fresh('c'+id)}">${avatar(c.name,'')}<div class="mid"><b>${esc(c.name)}</b><small>${esc(c.occ)} · ${c.n||0} gift${c.n==1?'':'s'}${c.g?' · '+KES(c.g):''}</small></div><button class="heart sm${myHearts.has(id)?' on':''}" data-a="heart" data-id="${esc(id)}">❤ ${c.h||0}</button><button class="pri sm" data-a="gift" data-id="${esc(id)}">🎁</button></div>`).join('')||'<p class="mute">No celebrations yet. Be the first!</p>';
  $('#moments').innerHTML=moments.length?moments.map(m=>m.type==='shout'?`<div class="mom">${avatar(m.from||'S')}<div><p><b>${esc(m.from||'Someone')}</b> → ${esc(m.to)}</p><small>${esc(m.msg)}</small></div></div>`:`<div class="mom">${avatar(m.name)}<div><p><b>${esc(m.name)}</b> is celebrating 🎉</p><small>${esc(m.occ)}</small></div></div>`).join(''):'<p class="mute" style="margin:0">Shout-outs and celebrations show up here once the DJ approves them.</p>';
  if(!dj||!djd)return;
@@ -1051,7 +1120,7 @@ async function poll(){
   if(dj)applyDj(await rpc('dj_board'));
   else if(useLocalRoom()){applyBoard(localBoard());loaded=true;fails=0;$('#off').hidden=true;render();applyKill();bg();pt=setTimeout(poll,5000);return}
   else applyBoard(await rpc('board',{p_device:DEV}));
-  loaded=true;fails=0;$('#off').hidden=true;render();applyKill();bg();loadAiInbox();
+  loaded=true;fails=0;$('#off').hidden=true;render();applyKill();bg();loadAiInbox();if(typeof seratoQueueSoon==='function')seratoQueueSoon();
  }catch(e){
   if(dj&&e.status&&(e.status===401||e.status===403)){await refreshDj()}
   fails++;const o=$('#off'),qn=loadQ().length;o.textContent=(fails>2?'Guest features are paused: no connection. The night carries on without the app.':'Weak signal. Retrying…')+(qn?` ${qn} action${qn==1?'':'s'} saved, sending when signal returns.`:'');o.hidden=false;
@@ -1091,7 +1160,7 @@ async function restoreDj(){
 let sig={stop:false},ptitle='',pspec=null,ptimer=null;
 const psleep=ms=>new Promise(r=>setTimeout(r,ms)),pst=x=>{$('#pm').dataset.s=x};
 async function stkLive(phone,amount,spec,sg){
- const r=await fetch(SUPABASE_URL+'/functions/v1/stk-push',{method:'POST',headers:apiHeaders(),body:JSON.stringify({device:DEV,phone,amount,kind:spec.kind,ref:String(spec.ref==null?'':spec.ref),payload:spec.payload||{}})});
+ const r=await fetch(SUPABASE_URL+'/functions/v1/stk-push',{method:'POST',headers:fnHeaders(),body:JSON.stringify({device:DEV,phone,amount,kind:spec.kind,ref:String(spec.ref==null?'':spec.ref),payload:spec.payload||{}})});
  const d=await r.json().catch(()=>({}));if(!r.ok||!d.checkout_id)throw new Error(d.error||'pay');
  if(d.test)throw new Error('test_mode');
  for(let i=0;i<30&&!sg.stop;i++){await psleep(3000);if(sg.stop)break;
@@ -1104,11 +1173,14 @@ async function stkLive(phone,amount,spec,sg){
 function payHint(){
  const v=Math.round(+$('#pa').value)||0,k=pspec&&pspec.kind,el=$('#pv');if(!el)return;
  const votes=Math.max(1,Math.floor(v/50));
- el.textContent=k==='boost'||k==='stage'||k==='golden'?(v>=50?`KSh 50 = 1 vote · this adds +${votes} vote${votes===1?'':'s'}`:'Minimum KSh 50 adds +1 vote')
-  :k==='tip'?'Tip goes to the artist · 90% artist, 10% Shikishaa'
-  :k==='shout'?'Paid shout-outs are read first on the wall · 90% to the recipient'
+ el.textContent=k==='boost'||k==='stage'||k==='golden'?(v>=50?`KSh 50 = 1 vote · this adds +${votes} vote${votes===1?'':'s'} · 60% venue, 20% DJ, 20% Shikishaa`:'Minimum KSh 50 adds +1 vote · 60% venue, 20% DJ, 20% Shikishaa')
+  :k==='tip'?'Tip goes to the artist · 90% to the artist, 10% to Shikishaa'
+  :k==='tipdj'?'Tip goes to the DJ · 90% to the DJ, 10% to Shikishaa'
+  :k==='tipmc'?'Tip goes to the main character · 90% to them, 10% to Shikishaa'
+  :k==='tippatron'?'Gift goes to the patron celebrating · 90% to them, 10% to Shikishaa'
+  :k==='shout'?'Shout-out tip goes to the DJ · 90% to the DJ, 10% to Shikishaa'
   :k==='merch'?'90% to the artist · collect at the door'
-  :k==='gift'?(v<50?'Gifts start at KSh 50':'Gift for your friend · 90% to the venue, 10% to Shikishaa')
+  :k==='gift'?(v<50?'Gifts start at KSh 50':'Gift a shot · 90% to the venue, 10% to Shikishaa')
   :k==='wall'?(pspec&&pspec.wallLabel?pspec.wallLabel+' · reviewed before it shows · refunded if the club turns it down':'')
   :'';
 }
@@ -1155,54 +1227,219 @@ function demoCredit(spec,amt){
  if(spec.kind==='stage'){const se=Object.values(stage).find(v=>v&&String(v.idx)===String(spec.ref));e.n=spec.name||(se&&se.name)||''}
  a.push(e);saveSimVotes(a);
 }
-function pay(title,def,spec){
- ptitle=title;pspec=spec;$('#pt').textContent=title;$('#pa').value=def;$('#pph').value=ls.get('tt_ph')||'';
- const demo=pm!=='live';
- $('#psec').textContent=demo?'SIMULATION · no money moves':'🔒 Secure payment';
- $('#pg').textContent=demo?'Simulate payment':'Pay with M-PESA';
- $('#ps').textContent=demo?'Demo checkout: the flow is real, the money is not. Nothing is charged.':'';
- payHint();pst('form');$('#pm').hidden=false;
+/* ---- checkout methods: M-Pesa STK (real), PayPal (real), bank transfer (real) ---- */
+const PAY_LABEL={mpesa:'M-Pesa',paypal:'PayPal',bank:'Bank transfer'};
+const PAY_ICON={mpesa:'📱',paypal:'🅿️',bank:'🏦'};
+const PAY_BASE=[{id:'mpesa',enabled:true,label:'M-Pesa',note:'Prompt to your phone · enter your M-Pesa PIN'},{id:'paypal',enabled:false,label:'PayPal',note:'Not switched on yet'},{id:'bank',enabled:false,label:'Bank transfer',note:'Not switched on yet'}];
+/* M-Pesa sends a real STK prompt to the patron's phone. PayPal and bank transfer are real too.
+   Set MPESA_SIMULATED=true only for a rehearsal with no real money. */
+const REAL_PAY={paypal:1,bank:1};
+const MPESA_SIMULATED=false;
+const isRealPay=m=>!!REAL_PAY[m];
+const PAY_HOW={
+ paypal:'You pay on PayPal’s secure page, then come back here for your receipt.',
+ bank:'You get the bank account details and a reference. The club confirms the transfer before your item is released.'
+};
+const PAY_GO={mpesa:'Pay with M-Pesa',paypal:'Pay with PayPal',bank:'Show bank transfer details'};
+let PAY_CH=null,PAY_ERR=false,payProbeAt=0,payMethod='mpesa';
+async function loadChannels(force){
+ if(PAY_CH&&!force&&Date.now()-payProbeAt<60000){paintMethods();return}
+ try{const r=await fetch(SUPABASE_URL+'/functions/v1/checkout-create',{method:'POST',headers:fnHeaders(),body:JSON.stringify({probe:true})});const d=await r.json().catch(()=>({}));if(r.ok&&Array.isArray(d.channels)){PAY_CH=d.channels;PAY_ERR=false}else{PAY_CH=null;PAY_ERR=true}}catch(e){PAY_CH=null;PAY_ERR=true}
+ payProbeAt=Date.now();paintMethods();
 }
-function payclose(){if($('#pm').dataset.s==='wait')toast('Cancelled. If you already paid, you’ll get an M-Pesa SMS.');sig.stop=true;clearInterval(ptimer);$('#pm').hidden=true}
+function methodList(){
+ const base=PAY_BASE.map(x=>({...x}));
+ if(PAY_CH)PAY_CH.forEach(c=>{const b=base.find(x=>x.id===c.id);if(b){b.enabled=!!c.enabled;b.note=c.note||b.note}});
+ else base.forEach(b=>{if(b.id!=='mpesa'){b.note=PAY_ERR?'Not available right now':'Checking availability…'}});
+ const mp=base.find(x=>x.id==='mpesa');
+ if(mp){mp.enabled=true;mp.note=MPESA_SIMULATED?'Simulated for now · no real money moves':'Prompt to your phone · enter your M-Pesa PIN'}
+ return ['mpesa','paypal','bank'].map(id=>base.find(x=>x.id===id)).filter(Boolean);
+}
+function realMethodsOn(){return !MPESA_SIMULATED||!!(PAY_CH&&PAY_CH.some(c=>isRealPay(c.id)&&c.enabled))}
+function paintMethods(){
+ const el=$('#pch');if(!el)return;
+ const list=methodList();
+ if(!list.find(x=>x.id===payMethod&&x.enabled))payMethod='mpesa';
+ el.innerHTML=list.map(m=>{const real=m.enabled&&(isRealPay(m.id)||(m.id==='mpesa'&&!MPESA_SIMULATED)),tag=real?'<em class="ck-tag">REAL</em>':(m.enabled&&m.id==='mpesa'?'<em class="ck-tag sim">SIMULATED</em>':'');
+  return `<button type="button" class="ck-m${payMethod===m.id?' on':''}" data-a="paymethod" data-m="${m.id}" ${m.enabled?'':'disabled'}><i>${PAY_ICON[m.id]||'💰'}</i><div><b>${esc(m.label)}${tag}</b><span>${esc(m.note||'')}</span></div></button>`}).join('');
+ const wrap=$('#pphwrap');if(wrap)wrap.hidden=payMethod!=='mpesa';
+ const note=$('#pphnote');if(note)note.textContent=MPESA_SIMULATED?'M-Pesa is simulated for now. No prompt is sent and no real money moves.':'We send an M-Pesa payment prompt to this phone. Enter your M-Pesa PIN to pay.';
+ const man=$('#pmanual');
+ if(man){const how=payMethod==='mpesa'?'':(PAY_HOW[payMethod]||'');man.hidden=!how;man.innerHTML=how?`<b>${esc(PAY_LABEL[payMethod]||'Pay')}</b> · ${esc(how)}`:''}
+ const sub=$('#psub');if(sub)sub.textContent=payMethod==='mpesa'?(MPESA_SIMULATED?'M-Pesa · simulated checkout':'M-Pesa · STK push to your phone'):payMethod==='paypal'?'PayPal · secure checkout':payMethod==='bank'?'Bank transfer · pay by bank':'Secure checkout';
+ const btn=$('#pg');
+ if(btn)btn.textContent=payMethod==='mpesa'&&MPESA_SIMULATED?'Simulate M-Pesa payment':(PAY_GO[payMethod]||'Continue');
+}
+function payTotals(){const el=$('#ptot');if(el)el.textContent=KES(Math.round(+$('#pa').value)||0)}
+function finishPaid(code,amt,method,fromTxt,title){
+ const isLive=isRealPay(method)||(method==='mpesa'&&!MPESA_SIMULATED);
+ $('#pctitle').textContent=isLive?'Payment received':'Demo complete — nothing charged';
+ $('#rclab').textContent=method==='mpesa'||method==='demo'?(isLive?'M-Pesa code':'Reference'):((PAY_LABEL[method]||'Payment')+' reference');
+ $('#rca').textContent=KES(amt);$('#rcp').textContent=title||ptitle;$('#rcc').textContent=code;
+ const rm=$('#rcm');if(rm)rm.textContent=isLive?(PAY_LABEL[method]||method):'Rehearsal (no money)';
+ $('#rcn').textContent=fromTxt||(isLive?'—':'Simulated (no number sent)');
+ $('#rct').textContent=new Date().toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'});
+ pst('ok');
+}
+function pay(title,def,spec){
+ ptitle=title;pspec=spec;payMethod='mpesa';$('#pt').textContent=title;$('#pa').value=def;$('#pph').value=ls.get('tt_ph')||'';
+ $('#psec').textContent='🔒 Secure payment';
+ $('#ps').textContent='';
+ $('#pwmanual').innerHTML='';payHint();paintMethods();payTotals();pst('form');$('#pm').hidden=false;
+ loadChannels(false);
+}
+function payclose(){if($('#pm').dataset.s==='wait')toast('Cancelled. If you already paid, you’ll get a receipt or an M-Pesa SMS.');sig.stop=true;clearInterval(ptimer);$('#pm').hidden=true}
+function savePend(pend){try{ls.set('tt_pay_pending',JSON.stringify(pend))}catch(e){}}
+function clearPend(){try{ls.set('tt_pay_pending','');ls.set('tt_pay_manual','')}catch(e){}}
+function bankDetailsHtml(ins,checkoutId,amt){
+ ins=ins||{};
+ return `<div class="ck-manual" style="margin-top:10px"><div><span>Bank</span><b>${esc(ins.bank_name||'')}</b></div><div><span>Account name</span><b>${esc(ins.account_name||'')}</b></div><div><span>Account number</span><b>${esc(ins.account_number||'')}</b></div>${ins.branch?`<div><span>Branch</span><b>${esc(ins.branch)}</b></div>`:''}<div><span>Amount</span><b>${KES(ins.amount_kes||amt||0)}</b></div><div><span>Reference</span><b>${esc(ins.reference||checkoutId)}</b></div><p class="priv" style="margin:6px 0 0">${esc(ins.note||'')}</p></div>`;
+}
+function applyStatusMeta(pend,st){
+ if(!pend||!st)return;
+ if((!pend.amount||pend.amount<=0)&&Number(st.amount)>0)pend.amount=Number(st.amount);
+ if(!pend.kind&&st.kind)pend.kind=st.kind;
+ if(!pend.ref&&st.ref)pend.ref=String(st.ref);
+ if(!pend.method&&st.method)pend.method=st.method;
+ if((!pend.title||pend.title==='Shikishaa payment')&&st.title)pend.title=st.title;
+ if(st.instructions)pend.instructions=st.instructions;
+ pendSpecFor(pend);
+}
+function showBankPending(checkout,pend){
+ payMethod='bank';pst('wait');
+ const spin=$('#pm .spin');if(spin)spin.style.display='none';
+ $('#pwt2').textContent='Send the bank transfer';
+ $('#pwmsg').textContent='Send the transfer with the reference below. Your receipt shows here after the club confirms the money arrived.';
+ $('#pwt').textContent='';
+ const details=(pend&&pend.instructions)?bankDetailsHtml(pend.instructions,checkout,pend&&pend.amount):`<p class="priv" style="margin:0">Use reference <b>${esc(checkout)}</b> for your bank transfer. Your receipt shows here after the club confirms the money arrived.</p>`;
+ $('#pwmanual').innerHTML=details+`<button class="pri wide" data-a="paycheck" data-c="${esc(checkout)}" style="margin-top:10px">I have sent the transfer · Check payment</button>`;
+}
+async function providerStatus(checkout){
+ try{const r=await fetch(SUPABASE_URL+'/functions/v1/checkout-status',{method:'POST',headers:fnHeaders(),body:JSON.stringify({checkout})});const d=await r.json().catch(()=>({}));return d&&typeof d==='object'?d:{status:'unknown'}}catch(e){return {status:'unknown'}}
+}
+function pendSpecFor(pend){
+ ptitle=(pend&&pend.title)||'Shikishaa payment';
+ pspec={kind:(pend&&pend.kind)||'default',ref:(pend&&pend.ref)||'',payload:(pend&&pend.payload)||{},after:pend&&pend.kind==='merch'?()=>{const o=myOrders().find(x=>x.id===pend.ref);if(o&&o.status!=='paid'){o.status='paid';saveOrder(o)}}:null};
+}
+function paidSuccess(checkout,method,amount,receipt,fromTxt){
+ const real=isRealPay(method)||(method==='mpesa'&&!MPESA_SIMULATED);
+ try{pspec&&pspec.after&&pspec.after(method)}catch(e){}
+ finishPaid(receipt||checkout,amount||0,method,fromTxt||(real?'Secure online checkout':''),ptitle);
+ clearPend();
+ if(!real&&pm==='off'){applySimVotes();render()}
+ burst(innerWidth/2,innerHeight/3);cheer();navigator.vibrate&&navigator.vibrate([30,40,30]);poll();
+}
+async function checkBankPayment(checkout,btn){
+ let pend=null;try{pend=JSON.parse(ls.get('tt_pay_pending')||'null')}catch(e){}
+ if(!pend||pend.checkout!==checkout)pend={checkout,method:'bank',title:ptitle,amount:Math.round(+$('#pa').value)||0};
+ if(btn){btn.disabled=true;btn.textContent='Checking payment…'}
+ let paid=null,last=null;
+ for(let i=0;i<20;i++){
+  last=await providerStatus(checkout);
+  applyStatusMeta(pend,last);
+  if(last.status==='paid'){paid=last;break}
+  if(!['pending','unknown'].includes(last.status))break;
+  if(i<19)await psleep(3000);
+  if($('#pm').hidden){if(btn){btn.disabled=false;btn.textContent='I have sent the transfer · Check payment'}return}
+ }
+ if(paid){savePend(pend);paidSuccess(checkout,paid.method||pend.method||'bank',pend.amount||0,paid.receipt||checkout,'Bank transfer');return}
+ if(btn){btn.disabled=false;btn.textContent='I have sent the transfer · Check payment'}
+ const done=last&&!['pending','unknown'].includes(last.status);
+ toast(done?'The payment did not complete. Nothing was charged.':'The club has not confirmed the transfer yet. If you just sent it, wait a minute and tap check again.');
+ if(done){pst('err');$('#pem').textContent='The payment did not complete. Nothing was charged.'}
+}
 async function paygo(){
  const amt=Math.round(+$('#pa').value),ph=$('#pph').value.replace(/[\s+-]/g,''),ps=$('#ps');
  if(!(amt>=1)){ps.textContent='Enter an amount.';return}
  if(pspec&&pspec.kind==='gift'&&amt<50){ps.textContent='Gifts start at KSh 50.';return}
- const demo=pm!=='live';
- if(!demo&&!/^(0[17]\d{8}|254[17]\d{8})$/.test(ph)){ps.textContent='Enter a valid Safaricom number.';return}
- if(!demo){$('#pwt2').textContent='Check your phone';$('#pwmsg').innerHTML='Enter your M-Pesa PIN to pay <b id="pwa"></b>.';const w=$('#pwa');if(w)w.textContent=KES(amt)}
- else{$('#pwt2').textContent='Simulating the M-Pesa prompt';$('#pwmsg').textContent='Rehearsal only. No phone buzzes and no money moves.'}
+ payTotals();
+ const real=isRealPay(payMethod),stk=payMethod==='mpesa'&&!MPESA_SIMULATED;
+ if(stk&&!/^(0[17]\d{8}|254[17]\d{8})$/.test(ph)){ps.textContent='Enter a valid Safaricom number.';return}
  sig={stop:false};const sg=sig;pst('wait');
- let sec=0;$('#pwt').textContent='Waiting…';clearInterval(ptimer);ptimer=setInterval(()=>{sec++;$('#pwt').textContent='Waiting… '+sec+'s'},1000);
- let code;
+ const spin=$('#pm .spin');if(spin)spin.style.display='';
+ $('#pwmanual').innerHTML='';$('#pwt').textContent='';
+ let code,usedMethod=real||stk?payMethod:'demo',usedFrom='',sec=0;
  try{
+  if(real){
+   $('#pwt2').textContent='Opening secure checkout…';
+   $('#pwmsg').textContent='You will return here after paying with '+(PAY_LABEL[payMethod]||'the provider')+'.';
+   const r=await fetch(SUPABASE_URL+'/functions/v1/checkout-create',{method:'POST',headers:fnHeaders(),body:JSON.stringify({device:DEV,kind:pspec.kind,ref:String(pspec.ref==null?'':pspec.ref),amount:amt,payload:pspec.payload||{},method:payMethod})});
+   const d=await r.json().catch(()=>({}));
+   if(!r.ok||d.error){const why=d.error;throw new Error(why==='method_not_configured'||why==='method_not_configured_for_paypal'?'method_off':why==='test_mode_on'?'test_mode':why==='wall_price_mismatch'?'wall_price_mismatch':why==='bad_wall_post'?'bad_wall_post':'provider_failed')}
+   const pend={checkout:d.checkout_id,method:payMethod,title:ptitle,amount:amt,kind:pspec.kind,ref:String(pspec.ref==null?'':pspec.ref),payload:pspec.payload||{},manual:!!d.manual,instructions:d.instructions||null,at:Date.now()};
+   if(d.manual){savePend(pend);clearInterval(ptimer);showBankPending(d.checkout_id,pend);return}
+   if(d.redirect){savePend(pend);location.href=d.redirect;return}
+   throw new Error('provider_failed');
+  }
+  else if(stk){
+   $('#pwt2').textContent='Prompt sent to your phone';
+   $('#pwmsg').textContent='Enter your M-Pesa PIN on your phone to pay '+KES(amt)+'.';
+   $('#pwt').textContent='Waiting for M-Pesa…';clearInterval(ptimer);ptimer=setInterval(()=>{sec++;$('#pwt').textContent='Waiting for M-Pesa… '+sec+'s'},1000);
+   code=await stkLive(ph,amt,pspec,sg);
+   usedMethod='mpesa';usedFrom=ph;
+  }
+  else{
+  if(pm==='sim'){$('#pwt2').textContent='Simulating the M-Pesa prompt';$('#pwmsg').textContent='Test mode. No phone buzzes and no real money moves.'}
+  else{$('#pwt2').textContent='Simulating the M-Pesa prompt';$('#pwmsg').textContent='M-Pesa is simulated for now. No phone buzzes and no real money moves.'}
+  $('#pwt').textContent='Waiting…';clearInterval(ptimer);ptimer=setInterval(()=>{sec++;$('#pwt').textContent='Waiting… '+sec+'s'},1000);
   if(pm==='sim'){await psleep(2200);if(sg.stop)throw new Error('stopped');const r=await rpc('pay_sim',{p_device:DEV,p_kind:pspec.kind,p_ref:String(pspec.ref==null?'':pspec.ref),p_amount:amt,p_payload:pspec.payload||{}});code=r.receipt}
-  else if(pm==='live'){ls.set('tt_ph',ph);code=await stkLive(ph,amt,pspec,sg)}
-  else{await psleep(1800);if(sg.stop)throw new Error('stopped');code='SIM'+Date.now().toString(36).slice(-6).toUpperCase();demoCredit(pspec,amt)}
+  else{await psleep(1800);if(sg.stop)throw new Error('stopped');code='SIM'+Date.now().toString(36).slice(-6).toUpperCase();demoCredit(pspec,amt);usedMethod='demo'}
+  }
  }catch(e){clearInterval(ptimer);if(sg.stop)return;
   const m=e.message;$('#pem').textContent=
    m==='cancelled'?'You cancelled the M-Pesa prompt. Nothing was charged.'
    :m==='timeout'?'No answer from M-Pesa. If money left your account you’ll get an SMS — don’t pay twice.'
    :m==='expired'?'The M-Pesa prompt timed out. Nothing was charged.'
    :m==='failed'?'The prompt did not go through. Nothing was charged.'
+   :m==='stopped'?'Checkout closed. Nothing was charged.'
    :m==='insufficient_funds'?'Not enough money in M-Pesa. Top up and try again.'
    :m==='wrong_pin'?'Wrong M-Pesa PIN. Nothing was charged.'
    :m==='too_many_prompts'?'You already have a prompt open. Enter your PIN on it, or wait 10 minutes.'
    :m==='gift_min_50'?'Gifts start at KSh 50.'
    :m==='wall_price_mismatch'?'That wall price changed. Close and start again.'
    :m==='bad_wall_post'?'That wall post expired. Start it again.'
-   :m==='test_mode'?'Test mode: no M-Pesa prompt was sent and nothing was charged.'
-   :(m==='money_not_configured'||m==='daraja_auth'||m==='stk_failed'||m==='payment_service')?'M-Pesa is not switched on yet tonight. Nothing was charged.'
+   :m==='method_off'?'That payment method is not switched on yet. Choose another method.'
+   :m==='provider_failed'?'The secure checkout could not start. Nothing was charged.'
+   :(m==='test_mode'||m==='test_mode_on')?'Test mode: no payment was sent and nothing was charged.'
+   :(m==='money_not_configured'||m==='daraja_auth'||m==='stk_failed'||m==='payment_service')?'M-Pesa is not switched on yet. Nothing was charged.'
    :FRIENDLY[m]?FRIENDLY[m]:'Payment failed. You were not charged.';pst('err');return}
  clearInterval(ptimer);
  /* after() runs in every mode: a rehearsal must still close the form and say what happened,
     otherwise a demo looks broken. Handlers that would record money check the mode themselves. */
- try{pspec.after&&pspec.after()}catch(e){}
- $('#pctitle').textContent=pm==='live'?'Payment received':'Demo complete — nothing charged';
- $('#rclab').textContent=pm==='live'?'M-Pesa code':'Reference';
- $('#rca').textContent=KES(amt);$('#rcp').textContent=ptitle;$('#rcc').textContent=code;$('#rcn').textContent=pm==='live'?ph.slice(0,4)+' *** '+ph.slice(-3):'Simulated (no number sent)';$('#rct').textContent=new Date().toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'});
- if(pm==='off'){applySimVotes();render()}
- pst('ok');burst(innerWidth/2,innerHeight/3);cheer();navigator.vibrate&&navigator.vibrate([30,40,30]);poll();
+ try{pspec.after&&pspec.after(usedMethod)}catch(e){}
+ finishPaid(code,amt,usedMethod,usedFrom,ptitle);
+ if(usedMethod==='demo'){applySimVotes();render()}
+ burst(innerWidth/2,innerHeight/3);cheer();navigator.vibrate&&navigator.vibrate([30,40,30]);poll();
+}
+/* back from PayPal or a bank checkout: confirm with the provider, then show the receipt */
+async function resumeCheckout(checkout,method,cancelled){
+ let pend=null;try{pend=JSON.parse(ls.get('tt_pay_pending')||'null')}catch(e){}
+ if(!pend||pend.checkout!==checkout)pend={checkout,method,title:'Shikishaa payment',amount:0};
+ pendSpecFor(pend);
+ payMethod=method||pend.method||'paypal';
+ $('#pt').textContent=ptitle;$('#ptot').textContent=KES(pend.amount||0);$('#psub').textContent=(PAY_LABEL[payMethod]||'Secure checkout')+' · secure checkout';$('#psec').textContent='🔒 Secure payment';
+ $('#pm').hidden=false;pst('wait');$('#pwmanual').innerHTML='';$('#pwt').textContent='';
+ const spin=$('#pm .spin');if(spin)spin.style.display='';
+ if(cancelled){pst('err');$('#pem').textContent='Payment was cancelled. Nothing was charged.';clearPend();return}
+ $('#pwt2').textContent='Confirming your payment…';$('#pwmsg').textContent='Please wait. Do not close this page.';
+ let paid=null,last=null;
+ for(let i=0;i<40;i++){
+  last=await providerStatus(checkout);
+  if(last&&typeof last==='object'){applyStatusMeta(pend,last);$('#pt').textContent=ptitle;$('#ptot').textContent=KES(pend.amount||0)}
+  if(last.status==='paid'){paid=last;break}
+  if(last.manual){savePend(pend);showBankPending(checkout,pend);return}
+  if(!['pending','unknown'].includes(last.status))break;
+  await psleep(3000);
+ }
+ if(paid){
+  applyStatusMeta(pend,paid);
+  const m=paid.method||method||pend.method||'paypal';
+  paidSuccess(checkout,m,pend.amount||0,paid.receipt||checkout,isRealPay(m)?(PAY_LABEL[m]||'Secure online checkout'):'');
+ }else if(last&&!['pending','unknown'].includes(last.status)){
+  pst('err');$('#pem').textContent='The payment did not complete. Nothing was charged.';
+ }else{
+  pst('err');$('#pem').textContent='We have not seen the payment yet. If money left your account, you will get a receipt — check your orders in a moment.';
+ }
 }
 
 /* ---- the shop: artist art & merch, paid with M-Pesa ----
@@ -1233,13 +1470,15 @@ function paintShop(){
  if(!list)return;
  const all=shopItems.length?shopItems:LOCAL_MERCH;
  const items=all.filter(p=>shopPick==='all'||String(p.seller||'').toLowerCase().includes(shopPick.toLowerCase()));
- list.innerHTML=items.length?items.map(p=>`<div class="shopitem">
+ const heroKey=shopPick!=='all'?['baldcult','mwaoo'].find(k=>shopPick.toLowerCase().includes(k)):'';
+ const hero=heroKey?`<img class="shophero" src="/artists/merch-artists.jpg" alt="${esc(shopPick)} with the merchandise" loading="lazy" onerror="this.onerror=null;this.src='/artists/merch-artists.svg'">`:'';
+ list.innerHTML=hero+(items.length?items.map(p=>`<div class="shopitem">
    ${p.img?`<img src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy" onerror="this.style.display='none'">`:''}
    <div class="by">${avatar(p.seller||'?')}<span>${esc(p.seller||'Artist')}</span></div>
    <b>${esc(p.title)}</b><small>${esc(p.category||'Merch')}</small>
    <div class="pr">${KES(p.price_kes)}</div>
-   <button class="pri sm" data-a="shopbuy" data-id="${esc(p.id)}">${p.local?'Ask at the door':'Buy · M-Pesa'}</button></div>`).join('')
-  :'<p class="mute">The rail is empty right now. Artists can put work up at the door — check the community page.</p>';
+   <button class="pri sm" data-a="shopbuy" data-id="${esc(p.id)}">${p.local?'Ask at the door':'Buy now'}</button></div>`).join('')
+  :'<p class="mute">The rail is empty right now. Artists can put work up at the door — check the community page.</p>');
  if(shopItems!==null&&!shopItems.length&&msg&&!msg.textContent)msg.textContent='Showing the artists’ own pieces. Tap one at the door to buy.';
  if(msg&&!items.length)msg.textContent='';
 }
@@ -1251,8 +1490,8 @@ async function shopBuy(id){
   const o=await rpc('store_order_create',{p_product:p.id,p_device:DEV,p_name:nm,p_quantity:1});
   const order={id:o.order_id,title:p.title,seller:p.seller,total:o.total_kes,status:'awaiting payment',t:Date.now()};
   saveOrder(order);
-  if(pm==='off'){toast('Order held — payments open at the door. Show this order.');$('#shopmsg').textContent='Order '+String(o.order_id).slice(-6).toUpperCase()+' held for '+KES(o.total_kes)+'. Payments are off, so nothing was charged.';return}
-  pay('Merch · '+p.title,o.total_kes,{kind:'merch',ref:o.order_id,payload:{product:p.id,title:p.title,seller:p.seller||''},after:()=>{if(pm==='live'||pm==='sim'){order.status='paid';saveOrder(order);toast('Paid. Show your order at the merch table.')}else{toast('Demo order. Nothing was charged, so it is not marked paid.')}}});
+  if(pm==='off'&&!realMethodsOn()){toast('Order held — payments open at the door. Show this order.');$('#shopmsg').textContent='Order '+String(o.order_id).slice(-6).toUpperCase()+' held for '+KES(o.total_kes)+'. Payments are off, so nothing was charged.';return}
+  pay('Merch · '+p.title,o.total_kes,{kind:'merch',ref:o.order_id,payload:{product:p.id,title:p.title,seller:p.seller||''},after:(m)=>{if(isRealPay(m)||(m==='mpesa'&&!MPESA_SIMULATED)||pm==='sim'){order.status='paid';saveOrder(order);toast('Paid. Show your order at the merch table.')}else{toast('Demo order. Nothing was charged, so it is not marked paid.')}}});
  }catch(e){$('#shopmsg').textContent=friendly(e)}
 }
 /* ---- guest actions ---- */
@@ -1380,8 +1619,136 @@ function toSeratoCsv(items){
 function toM3u(items){
  return '#EXTM3U\n'+items.map(x=>`#EXTINF:-1,${x.a?x.a+' - ':''}${x.t}${x.b?' ('+x.b+' BPM)':''}\n${x.a?x.a+' - ':''}${x.t}.mp3`).join('\n')+'\n';
 }
-function downloadText(name,text,mime){
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime||'text/plain'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},500);
+function downloadText(name,text,mime){downloadBlob(name,new Blob([text],{type:mime||'text/plain'}))}
+function downloadBlob(name,blob){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},800);
+}
+/* ---- Serato DJ Pro, fully linked: binary .crate reader + writer, Serato zip pack,
+   and a live folder link that keeps the crates updated from the crowd queue ---- */
+function seratoTags(buf,start,end){
+ const out=[];let o=start;
+ while(o+8<=end){
+  const tag=String.fromCharCode(buf[o],buf[o+1],buf[o+2],buf[o+3]);
+  const len=((buf[o+4]<<24)|(buf[o+5]<<16)|(buf[o+6]<<8)|buf[o+7])>>>0;o+=8;
+  if(o+len>end)break;
+  out.push({tag,start:o,len});o+=len;
+ }
+ return out;
+}
+function seratoUtf16(buf,start,len){let r='';for(let i=start;i+1<start+len;i+=2)r+=String.fromCharCode((buf[i]<<8)|buf[i+1]);return r}
+function parseSeratoCrate(buf){
+ const paths=[];
+ seratoTags(buf,0,buf.length).forEach(t=>{
+  if(t.tag==='otrk')seratoTags(buf,t.start,t.start+t.len).forEach(x=>{if(x.tag==='ptrk')paths.push(seratoUtf16(buf,x.start,x.len))});
+ });
+ return paths.map(p=>{
+  const base=String(p).split('/').pop()||'';const bn=base.replace(/\.[a-z0-9]{2,5}$/i,'');const m=bn.split(' - ');
+  const a=m.length>1?m[0].trim():'';const t=(m.length>1?m.slice(1).join(' - '):bn).trim();
+  return{t,a,b:0,p:String(p).replace(/^\/+/,'')};
+ }).filter(x=>x.t);
+}
+function seratoText(tag,str){
+ const s=String(str==null?'':str),len=s.length*2,u=new Uint8Array(8+len);
+ for(let i=0;i<4;i++)u[i]=tag.charCodeAt(i);
+ u[4]=(len>>>24)&255;u[5]=(len>>>16)&255;u[6]=(len>>>8)&255;u[7]=len&255;
+ for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);u[8+i*2]=(c>>8)&255;u[9+i*2]=c&255}
+ return u;
+}
+function seratoU32(tag,n){
+ const u=new Uint8Array(12);for(let i=0;i<4;i++)u[i]=tag.charCodeAt(i);
+ u[7]=4;u[8]=(n>>>24)&255;u[9]=(n>>>16)&255;u[10]=(n>>>8)&255;u[11]=n&255;return u;
+}
+function seratoObj(tag,parts){
+ const len=parts.reduce((s,p)=>s+p.length,0),out=new Uint8Array(8+len);
+ for(let i=0;i<4;i++)out[i]=tag.charCodeAt(i);
+ out[4]=(len>>>24)&255;out[5]=(len>>>16)&255;out[6]=(len>>>8)&255;out[7]=len&255;
+ let o=8;parts.forEach(p=>{out.set(p,o);o+=p.length});return out;
+}
+function seratoPrefix(){const el=document.getElementById('seratoPrefix');return (el&&el.value.trim()?el.value.trim():'Music').replace(/^\/+|\/+$/g,'')}
+function seratoPath(items,i){
+ const x=items[i];if(x.p)return String(x.p).replace(/^\/+/,'');
+ const ext=(x.ext||'mp3').replace(/^\./,'');
+ return seratoPrefix()+'/'+(x.a?x.a+' - ':'')+x.t+'.'+ext;
+}
+function toSeratoCrate(items){
+ const ovct=name=>seratoObj('ovct',[seratoText('tvcn',name),seratoU32('tvcw',0)]);
+ const parts=[
+  seratoText('vrsn','1.0/Serato ScratchLive Crate'),
+  seratoObj('osrt',[seratoText('tvcn','song'),seratoU32('brev',0)]),
+  ovct('song'),ovct('artist'),ovct('bpm'),ovct('playCount')
+ ];
+ items.forEach((x,i)=>parts.push(seratoObj('otrk',[seratoText('ptrk',seratoPath(items,i))])));
+ const total=parts.reduce((s,p)=>s+p.length,0),out=new Uint8Array(total);let o=0;
+ parts.forEach(p=>{out.set(p,o);o+=p.length});return out;
+}
+function crc32(u8){
+ let c,crc=0xFFFFFFFF;
+ for(let i=0;i<u8.length;i++){c=(crc^u8[i])&255;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;crc=(crc>>>8)^c}
+ return (crc^0xFFFFFFFF)>>>0;
+}
+function zipStore(files){
+ const enc=new TextEncoder(),chunks=[],central=[];let offset=0;
+ const dt=0,d=((new Date().getFullYear()-1980)<<9)|((new Date().getMonth()+1)<<5)|new Date().getDate();
+ files.forEach(f=>{
+  const name=enc.encode(f.name),data=f.data,crc=crc32(data);
+  const lh=new Uint8Array(30+name.length),dv=new DataView(lh.buffer);
+  dv.setUint32(0,0x04034b50,true);dv.setUint16(4,20,true);dv.setUint16(6,0x0800,true);dv.setUint16(8,0,true);dv.setUint16(10,dt,true);dv.setUint16(12,d,true);dv.setUint32(14,crc,true);dv.setUint32(18,data.length,true);dv.setUint32(22,data.length,true);dv.setUint16(26,name.length,true);dv.setUint16(28,0,true);lh.set(name,30);
+  chunks.push(lh,data);
+  const ch=new Uint8Array(46+name.length),cv=new DataView(ch.buffer);
+  cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);cv.setUint16(12,dt,true);cv.setUint16(14,d,true);cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,name.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);cv.setUint16(34,0,true);cv.setUint16(36,0,true);cv.setUint32(38,0,true);cv.setUint32(42,offset,true);ch.set(name,46);
+  central.push(ch);offset+=lh.length+data.length;
+ });
+ const cdSize=central.reduce((s,c)=>s+c.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);
+ ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,cdSize,true);ev.setUint32(16,offset,true);
+ return new Blob([...chunks,...central,end],{type:'application/zip'});
+}
+function seratoQueue(){return ranked().map(r=>({t:r.title||'',a:r.artist||'',b:Math.round(r.bpm||0)}))}
+function seratoPackBlob(){
+ const enc=new TextEncoder(),crate=crateItems(),queue=seratoQueue();
+ const readme='SHIKISHAA × SERATO DJ PRO\r\n\r\n1. Close Serato DJ Pro (optional but safest).\r\n2. Copy the _Serato_ folder in this zip into the folder that holds your music (usually Music/). If you already have Music/_Serato_, copy Subcrates\\Shikishaa.crate and Subcrates\\Shikishaa Queue.crate into Music/_Serato_/Subcrates/.\r\n3. Open Serato DJ Pro. Shikishaa and Shikishaa Queue appear as crates in the crate list.\r\n\r\nTracks whose file path was in a Serato crate you imported keep their exact path. Tracks without a path use the prefix "'+seratoPrefix()+'" (change it above and export again if your music lives elsewhere).\r\n\r\nLive link: in Chrome or Edge tap "Link Serato folder" in the DJ console and pick Music or _Serato_ once. Shikishaa then rewrites the two crates whenever the crowd queue changes.\r\n';
+ return zipStore([
+  {name:'_Serato_/Subcrates/Shikishaa.crate',data:toSeratoCrate(crate)},
+  {name:'_Serato_/Subcrates/Shikishaa Queue.crate',data:toSeratoCrate(queue)},
+  {name:'Shikishaa.m3u8',data:enc.encode(toM3u(queue.length?queue:crate))},
+  {name:'SERATO-README.txt',data:enc.encode(readme)}
+ ]);
+}
+let seratoDir=null,seratoSyncT=null;
+function seratoIdbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('shk_serato',1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('handles')}catch(e){}};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function seratoIdbSet(v){const db=await seratoIdbOpen();return new Promise((res,rej)=>{const tx=db.transaction('handles','readwrite');tx.objectStore('handles').put(v,'dir');tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error)})}
+async function seratoIdbGet(){try{const db=await seratoIdbOpen();return await new Promise(res=>{const tx=db.transaction('handles','readonly');const rq=tx.objectStore('handles').get('dir');rq.onsuccess=()=>res(rq.result||null);rq.onerror=()=>res(null)})}catch(e){return null}}
+async function seratoResolveSub(dir){
+ if(String(dir.name||'').toLowerCase()==='subcrates')return dir;
+ try{const s=await dir.getDirectoryHandle('_Serato_');return await s.getDirectoryHandle('Subcrates',{create:true})}catch(e){}
+ try{return await dir.getDirectoryHandle('Subcrates')}catch(e){}
+ const s=await dir.getDirectoryHandle('_Serato_',{create:true});return await s.getDirectoryHandle('Subcrates',{create:true});
+}
+async function seratoLink(){
+ if(!window.showDirectoryPicker){toast('Auto-sync needs Chrome or Edge on the DJ laptop. Use Queue → Serato .crate or the Serato pack (.zip).');return}
+ try{
+  const root=await window.showDirectoryPicker({id:'serato',mode:'readwrite'});
+  seratoDir=await seratoResolveSub(root);
+  try{await seratoIdbSet(seratoDir)}catch(e){}
+  await seratoWrite(false);
+ }catch(e){if(e&&e.name!=='AbortError')toast('Could not link that folder: '+(e.message||e.name))}
+}
+async function seratoWrite(silent){
+ if(!seratoDir)return false;
+ try{
+  const enc=new TextEncoder(),crate=crateItems(),queue=seratoQueue();
+  const put=async(name,data)=>{const fh=await seratoDir.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(data);await w.close()};
+  await put('Shikishaa.crate',toSeratoCrate(crate));
+  await put('Shikishaa Queue.crate',toSeratoCrate(queue));
+  await put('Shikishaa.m3u8',enc.encode(toM3u(queue.length?queue:crate)));
+  const st=$('#seratostat');
+  if(st)st.textContent='Serato linked ✓ '+new Date().toLocaleTimeString('en-KE',{hour:'numeric',minute:'2-digit',second:'2-digit'})+' · Shikishaa.crate ('+crate.length+' tracks) and Shikishaa Queue.crate ('+queue.length+' tracks) updated. Re-open the crate in Serato to see the change.';
+  if(!silent)toast('Serato crates written. Re-open the crate in Serato.');
+  return true;
+ }catch(e){const st=$('#seratostat');if(st)st.textContent='Serato write failed: '+(e.message||e.name)+'. Tap Link Serato folder again.';return false}
+}
+function seratoQueueSoon(){if(!seratoDir)return;clearTimeout(seratoSyncT);seratoSyncT=setTimeout(()=>seratoWrite(true),4000)}
+async function seratoRestore(){
+ try{const h=await seratoIdbGet();if(!h)return;let perm=await h.queryPermission({mode:'readwrite'});if(perm!=='granted')perm=await h.requestPermission({mode:'readwrite'});if(perm!=='granted')return;seratoDir=h;await seratoWrite(true)}catch(e){}
 }
 function cast(){
  const fallback=()=>{window.open(wallUrl(),'shikishaa_wall');toast('Drag that window to the club screen, then double-click it for full screen.')};
@@ -1566,7 +1933,7 @@ document.addEventListener('click',async e=>{
   else if(a==='campcreate')xpCampaign();
   else if(a==='xpjoin')xpJoin(b.dataset.code);
   else if(a==='spenter')xpEnterJoin(b);
-  else if(a==='cokevibe'){if(window.CokeVibe)CokeVibe.play({code:b.dataset.code,prize:b.dataset.prize});return}
+  else if(a==='colaaopen'){if(window.StreetColaa)StreetColaa.play({sponsored:b.dataset.id,code:b.dataset.code,prize:b.dataset.prize});return}
   else if(a==='xptoggle')xpToggle(b.dataset.id,b.dataset.to);
   else if(a==='redeemg')redeemGift(b.dataset.id);
   else if(a==='redeemt')redeemTicket(b.dataset.id);
@@ -1603,6 +1970,7 @@ addEventListener('unhandledrejection',e=>reportErr('promise',(e.reason&&e.reason
 addEventListener('online',()=>{flushQ();poll()});
 setInterval(()=>{if(!$('#ko').hidden)renderOverlay();tickBattle();if(dj&&Date.now()-lastAct>6*36e5)djOut(true)},1000);
 $('#myname').addEventListener('input',e=>{const v=e.target.value.trim();ls.set('tt_name',v);$('#from').value=v});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='pa'){payHint();payTotals()}});
 $('#kcode').addEventListener('keydown',e=>{if(e.key==='Enter')doCheckin($('#kcode').value)});
 
 document.addEventListener('click',async e=>{
@@ -1612,6 +1980,10 @@ document.addEventListener('click',async e=>{
  const a=b.dataset.a,id=b.dataset.id;
  try{
   if(a==='search')await search();
+  else if(a==='serato-link'){await seratoLink()}
+  else if(a==='serato-pack'){const c=crateItems(),q=seratoQueue();if(!c.length&&!q.length){toast('Load a crate or wait for a request first.');return}downloadBlob('shikishaa-serato-pack.zip',seratoPackBlob());toast('Serato pack saved. Unzip it into Music, then open Serato DJ Pro.')}
+  else if(a==='exp-crate-serato-crate'||a==='exp-queue-serato-crate'){const it=a==='exp-crate-serato-crate'?crateItems():seratoQueue();if(!it.length){toast(a==='exp-crate-serato-crate'?'Load a crate or queue first.':'The queue is empty.');return}
+   downloadBlob(a==='exp-crate-serato-crate'?'Shikishaa.crate':'Shikishaa Queue.crate',new Blob([toSeratoCrate(it)],{type:'application/octet-stream'}));toast('Serato crate saved. Drop it into Music/_Serato_/Subcrates, or use Link Serato folder.')}
   else if(a==='exp-crate-rb'||a==='exp-crate-serato'){const it=crateItems();if(!it.length){toast('Load a crate or queue first.');return}
    if(a==='exp-crate-rb'){downloadText('shikishaa-crate-rekordbox.xml',toRekordboxXml(it),'application/xml');toast('Rekordbox XML saved. Import it in Rekordbox.')}
    else{downloadText('shikishaa-crate-serato.m3u8',toM3u(it),'audio/x-mpegurl');toast('Serato playlist saved. Drag it into Serato DJ Pro.')}}
@@ -1632,13 +2004,16 @@ document.addEventListener('click',async e=>{
   else if(a==='stage'){const nm=b.dataset.name,ix=+b.dataset.idx;pay('Boost '+nm+' to the stage',50,{kind:'stage',ref:ix,name:nm})}
   else if(a==='atip'){const nm=b.dataset.name;pay('Tip '+nm,100,{kind:'tip',payload:{artist:nm,to:nm},after:()=>toast('Tip sent to '+nm+'. 90% goes to the artist.')})}
   else if(a==='prof'){const nm=b.dataset.name;location.href='/artist.html?a='+encodeURIComponent(PROF_SLUG[nm]||slug(nm))}
-  else if(a==='gift')pay('Surprise them with a gift',100,{kind:'gift',ref:id});
-  else if(a==='tip'){const msg=$('#tm').value.trim();if(rude(msg)){toast(KIND);return}pay('Tip the DJ',100,{kind:'tip',payload:{msg},after:()=>{$('#tm').value=''}})}
+  else if(a==='gift'){const c=celebs[id],nm=(c&&c.name)||'Patron';pay('Gift for '+nm,100,{kind:'tippatron',ref:id,payload:{to:nm,celebrating:true},after:()=>toast('Gift sent to '+nm+'. 90% goes to them.')})}
+  else if(a==='tip'){const msg=$('#tm').value.trim();if(rude(msg)){toast(KIND);return}pay('Tip the DJ',100,{kind:'tipdj',payload:{to:'DJ',msg},after:()=>{$('#tm').value='';toast('Tip sent to the DJ. 90% goes to the DJ.')}})}
+  else if(a==='tipmain'){const nm=b.dataset.name||'Main character';pay('Tip '+nm,100,{kind:'tipmc',payload:{to:nm,artist:nm,mc:true,msg:'For '+nm},after:()=>toast('Tip sent to '+nm+'. 90% goes to them.')})}
   else if(a==='celadd'){const name=$('#cn').value.trim();if(!name){toast('Add a name first.');return}if(!consent().wall){toast('Turn on wall display in Me → Privacy first.');tab('me');return}if(rude(name+' '+$('#co').value)){toast(KIND);return}
    try{const r=await rpcQ('submit_celebration',{p_device:DEV,p_name:name,p_occ:$('#co').value.trim(),p_idem:newIdem()});$('#cn').value=$('#co').value='';toast(r.queued?'Saved. Sending when your signal returns.':'You’re on the screen! 🎉');burst(e.clientX,e.clientY);cheer()}catch(err){toast(friendly(err))}}
-  else if(a==='chip'){$('#pa').value=b.dataset.v;payHint()}
+  else if(a==='chip'){$('#pa').value=b.dataset.v;payHint();payTotals()}
+  else if(a==='paymethod'){if(b.disabled)return;payMethod=b.dataset.m||'mpesa';$('#ps').textContent='';paintMethods();payHint()}
   else if(a==='paycancel'||a==='paydone')payclose();
   else if(a==='payretry')pst('form');
+  else if(a==='paycheck')await checkBankPayment(b.dataset.c||'',b);
   else if(a==='paygo')await paygo();
   else if(a==='hang')await hangToggle();
   else if(a==='hangvibe'){hangVibe=b.dataset.v;ls.set('tt_hangvibe',hangVibe);paintHang();
@@ -1666,7 +2041,7 @@ document.addEventListener('click',async e=>{
     }catch(err){toast(friendly(err))}
     return;
    }
-   if(tip>0)pay('Tip with your shout-out',tip,{kind:'shout',payload:{to,msg,from},after:()=>{$('#msg').value=$('#st').value=''}});
+   if(tip>0){const isDj=to==='DJ'||/^dj(\s|$)/i.test(to);pay('Tip with your shout-out',tip,isDj?{kind:'shout',payload:{to,msg,from},after:()=>{$('#msg').value=$('#st').value=''}}:{kind:'tip',payload:{to,msg,from,artist:to},after:()=>{$('#msg').value=$('#st').value=''}})}
    else{try{const r=await rpcQ('submit_shout',{p_device:DEV,p_to:to,p_msg:msg,p_from:from,p_idem:newIdem()});$('#msg').value=$('#st').value='';toast(r.queued?'Saved. Sending when your signal returns.':'Shout-out sent to the booth.');burst(e.clientX,e.clientY);cheer()}catch(err){toast(friendly(err))}}
   }
   /* ---- staff ---- */
@@ -1718,23 +2093,39 @@ document.addEventListener('click',async e=>{
 });
 $('#lgp').addEventListener('keydown',e=>{if(e.key==='Enter')djLogin()});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter')search().catch(()=>{})});
-fillTo();
+setRoster();
 $('#from').value=ls.get('tt_name')||'';
 $('#csv').addEventListener('change',async e=>{
  const f=e.target.files[0];if(!f)return;
- try{const txt=await f.text(),nm=(f.name||'').toLowerCase();
-  const items=nm.endsWith('.xml')?parseRekordboxXml(txt):(/\.m3u8?$/.test(nm)?parseM3u(txt):parseCsv(txt));
-  if(!items.length){toast('Could not read that file. Import a Rekordbox XML, Serato CSV/M3U or CSV with a title column.');return}
+ try{const nm=(f.name||'').toLowerCase();let items,txt='';
+  if(/\.crate$/.test(nm)){items=parseSeratoCrate(new Uint8Array(await f.arrayBuffer()))}
+  else{txt=await f.text();items=nm.endsWith('.xml')?parseRekordboxXml(txt):(/\.m3u8?$/.test(nm)?parseM3u(txt):parseCsv(txt))}
+  if(!items.length){toast('Could not read that file. Import a Rekordbox XML, a Serato .crate / CSV / M3U, or a CSV with a title column.');return}
   CRATE=items;try{ls.set('tt_crate',JSON.stringify(items.slice(0,2000)))}catch(err){}
-  const n=await rpc('dj_load_crate',{p_items:items});toast(n+' tracks loaded. Guests now search your crate.');render()}
+  const n=await rpc('dj_load_crate',{p_items:items.map(x=>({t:x.t,a:x.a,b:x.b||0}))});toast(n+' tracks loaded. Guests now search your crate.');render();if(seratoDir)seratoWrite(true)}
  catch(err){toast('Upload failed. Try again.')}
  e.target.value='';poll();
 });
 
 $('#floor').innerHTML=scene();
 if(SANDBOX){$('#demo').innerHTML='Sandbox demo: everything you do stays on your own device.';$('#demo').hidden=false}
-let ip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#inst').hidden=false});
-$('#inst').onclick=async()=>{if(ip){ip.prompt();await ip.userChoice;ip=null;$('#inst').hidden=true}};
+let ip=null,instInstalled=false;
+const instOff=()=>instInstalled||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function instUI(){$('#inst').hidden=instOff();$('#ibanner').hidden=instOff()||localStorage.getItem('shk_inst_dismiss')==='1'}
+function instHelp(){
+ const ua=navigator.userAgent||'';
+ const ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document);
+ $('#ihelptxt').textContent=ios?'Tap the Share button in Safari, then choose “Add to Home Screen”, then tap Add.':'Open your browser menu (⋮), tap “Install app” or “Add to Home screen”, then confirm.';
+ $('#ihelp').hidden=false;
+}
+async function installApp(){if(ip){try{ip.prompt();await ip.userChoice}catch(e){}ip=null;instUI();return}instHelp()}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;instUI()});
+addEventListener('appinstalled',()=>{ip=null;instInstalled=true;localStorage.setItem('shk_inst_dismiss','1');instUI()});
+$('#inst').onclick=installApp;$('#ibannerInst').onclick=installApp;
+$('#ibannerX').onclick=()=>{localStorage.setItem('shk_inst_dismiss','1');$('#ibanner').hidden=true};
+$('#ihelpclose').onclick=()=>{$('#ihelp').hidden=true};
+$('#ihelp').onclick=e=>{if(e.target.id==='ihelp')$('#ihelp').hidden=true};
+instUI();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 addEventListener('online',()=>poll());
 $('#cn').value=ls.get('tt_name')||'';
@@ -1752,10 +2143,14 @@ pingDb().then(()=>paintTonight()).catch(()=>{});
   const openBoost=n=>{const se=Object.values(stage).find(v=>v&&v.name&&v.name.toLowerCase()===bq.toLowerCase());if(se&&se.idx!=null){pay('Boost '+se.name+' to the stage · KSh 50 = +1 vote',50,{kind:'stage',ref:se.idx,name:se.name});return}if(n<25)setTimeout(()=>openBoost(n+1),400);else toast('That artist is not on the roster yet.')};
   setTimeout(()=>openBoost(0),800)}
  const tipq=q.get('tip');
- if(tipq){history.replaceState(null,'',location.pathname);setTimeout(()=>pay('Tip '+tipq,100,{kind:'tip',payload:{artist:tipq,to:tipq},after:()=>toast('Tip sent to '+tipq+'. 90% goes to the artist.')}),800)}
+ if(tipq){const amt=Number(q.get('amt'))||100,isDj=q.get('as')==='dj'||/^dj(\s|$)/i.test(tipq);history.replaceState(null,'',location.pathname);setTimeout(()=>pay('Tip '+tipq,amt,{kind:isDj?'tipdj':'tip',payload:isDj?{to:tipq,dj:true,venue:q.get('venue')||'trap house'}:{artist:tipq,to:tipq,venue:q.get('venue')||'trap house'},after:()=>toast('Tip sent to '+tipq+'. 90% goes to '+(isDj?'the DJ':'the artist')+'.')}),800)}
+ const cq=q.get('checkout');
+ if(cq){history.replaceState(null,'',location.pathname);setTimeout(()=>resumeCheckout(cq,q.get('method')||'card',q.get('cancelled')==='1'),600)}
  if(tk){history.replaceState(null,'',location.pathname);if(!SANDBOX)doCheckin(tk)}}
 restoreDj();
+if(typeof seratoRestore==='function')seratoRestore();
 loadMilestones();
+loadChannels(false);
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='msel')milestoneHint()});
 
 </script>
@@ -1767,6 +2162,8 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='msel')milesto
  const $=s=>document.querySelector(s),esc=SHK.esc,KES=SHK.kes,DEV=SHK.DEV;
  /* Roster comes from the live stage list so freestyle and scoring always name real artists. */
  const artists=()=>(typeof roster==='function'?roster():(typeof WHO!=='undefined'?WHO.filter(x=>x!=='DJ'):[]));
+ /* Placeholder DJ line-up shown in Score the set until real DJ sets are booked. */
+ const SET_DJS=['DJ Vicky','DJ Tendo','DJ Shiv','DJ Bash'];
  let st={golden:null,freestyle:null,sets:[],awards:[]},gEnd=0,fEnd=0,picked='',busy=false;
  const votedKey=id=>'tn_fs_'+id;
  const myScore=a=>SHK.lsGet('tn_score_'+a);
@@ -1798,10 +2195,11 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='msel')milesto
  }
  function paintScores(){
   const el=$('#tnscore');if(!el)return;
-  const sets=st.sets||[],A=artists();if(!A.includes(picked))picked=A[0]||'';
+  /* DJ line-up for scoring and shows. */
+  const A=SET_DJS, sets=(st.sets||[]).filter(s=>A.includes(s.artist));if(!A.includes(picked))picked=A[0]||'';
   el.innerHTML='<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px">'
    +'<div style="font:800 10px system-ui;letter-spacing:1.6px;color:var(--g)">🎚 SCORE THE SET · THE CROWD AS A&amp;R</div>'
-   +'<p class="mute" style="margin:6px 0">How good was it? 1 to 5. The top-voted artist earns a Trap House slot and a path to signing.</p>'
+   +'<p class="mute" style="margin:6px 0">How good was it? 1 to 5. The top-voted DJ earns a Trap House slot and a path to signing.</p>'
    +'<div class="chips" style="margin-bottom:6px">'+A.map(a=>'<button class="sm'+(a===picked?' on':'')+'" data-tn="pick" data-artist="'+esc(a)+'">'+esc(a)+(myScore(a)?' ✓':'')+'</button>').join('')+'</div>'
    +'<div class="chips">'+[1,2,3,4,5].map(n=>'<button class="sm" data-tn="score" data-n="'+n+'">'+n+' ★</button>').join('')+'</div>'
    +(sets.length?'<div style="margin-top:10px">'+sets.slice(0,5).map(s=>'<div class="row" style="padding:6px 0"><div class="mid"><b>'+esc(s.artist)+'</b><small>'+s.votes+' score'+(s.votes==1?'':'s')+'</small></div><span class="bpm">'+s.average+' ★</span></div>').join('')+'</div>':'<p class="mute" style="margin:8px 0 0">No set scored yet tonight.</p>')+'</div>';
@@ -1809,7 +2207,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='msel')milesto
  function paintAwards(){
   const el=$('#tnaward');if(!el)return;
   const a=(st.awards||[])[0];
-  el.innerHTML=a?'<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px"><div style="font:800 10px system-ui;letter-spacing:1.6px;color:var(--y)">🏆 CROWD CHAMPION</div><p style="margin:6px 0 0"><b style="font-size:17px">'+esc(a.artist)+'</b> — Trap House slot and a path to signing.</p></div>':'';
+  el.innerHTML=a?'<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px"><div style="font:800 10px system-ui;letter-spacing:1.6px;color:var(--y)">🏆 CROWD CHAMPION</div><p style="margin:6px 0 0"><b style="font-size:17px">'+esc(a.artist)+'</b> — Trap House slot and a path to signing.</p><p class="priv" style="margin:6px 0 0">Street Colaa · winners only.</p></div>':'';
  }
  function paint(){paintGolden();paintFreestyle();paintScores();paintAwards()}
 

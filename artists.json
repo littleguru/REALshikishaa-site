@@ -46,6 +46,7 @@
           "date": "2026-10-02"
         }
       ],
+      "merch_photo": "/artists/merch-artists.jpg",
       "merch": [
         {
           "id": "baldcult-tee-black",
@@ -109,6 +110,7 @@
           "date": "2026-04-28"
         }
       ],
+      "merch_photo": "/artists/merch-artists.jpg",
       "merch": [
         {
           "id": "mwao-tee-white",

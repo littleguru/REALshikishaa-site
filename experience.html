@@ -73,7 +73,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <section class="hero">
   <span class="kicker">Experiences · for the crowd</span>
   <h1>The room picks the <em>night</em>.</h1>
-  <p class="lede">See what is live and join with one tap. Start your own night or set a goal for it. No account and no sign-in. Sponsors add prizes to the same night.</p>
+  <p class="lede">See what is live and join with one tap. Start your own night or set a goal for it. No account and no sign-in. Prizes are by The Trap House.</p>
   <div class="hero-cta"><a href="#build">Start your own night</a><a href="/">Back to the room</a></div>
 </section>
 
@@ -84,8 +84,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </section>
 
 <section class="card" id="sponsorCard">
-  <div class="row" style="border:0;padding-top:0"><h2 style="margin:0">Win with sponsors</h2><span class="chip y">Vote · join · win</span></div>
-  <p class="mute" style="margin:0 0 4px">Companies add prizes to an experience. Do the action on your phone and earn a draw entry.</p>
+  <div class="row" style="border:0;padding-top:0"><h2 style="margin:0">Win prizes</h2><span class="chip y">Vote · join · win</span></div>
+  <p class="mute" style="margin:0 0 4px">Prizes are by The Trap House. Do the action on your phone and earn a draw entry. Only the winner opens the Trap House experience.</p>
   <div class="grid" id="sponsorList" style="margin-top:10px"><p class="mute" style="margin:0">Loading sponsored experiences…</p></div>
 </section>
 
@@ -127,7 +127,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
     <h2>Set a goal for your night</h2>
     <p class="mute" style="margin:0">Want more people to join, vote or come back? Pick a goal and a number. We count it for you. No sign-in needed.</p>
     <div class="two" style="margin-top:10px">
-      <div><label class="f" for="cExp">Your night</label><select id="cExp"></select></div>
+      <div><label class="f" for="cExp">Your night</label><input id="cExp" maxlength="70" placeholder="Name of the night" list="cExpList" autocomplete="off"><datalist id="cExpList"></datalist></div>
       <div><label class="f" for="cName">Goal name</label><input id="cName" maxlength="60" placeholder="e.g. First 100 join free shot"></div>
     </div>
     <div class="two">
@@ -165,7 +165,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </div>
 <script src="/tonight.js"></script>
 <script src="/experience-api.js"></script>
-<script src="/coke-vibe.js"></script>
+<script src="/street-colaa.js"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
@@ -175,14 +175,14 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
   const SAMPLE_EXPS = [{
     id: 'sample-exp', title: 'Trap House Launch Night', theme: 'traphouse', theme_label: 'Trap House Culture',
-    venue: 'The Trap House', business: 'The Trap House', sponsor: 'Coca-Cola',
+    venue: 'The Trap House',       business: 'The Trap House', sponsor: '',
     brief: 'Vote for the next track and join the night from anywhere. The room picks the set.',
     people: 0, code: 'LAUNCH', palette: '#b026ff,#39ff14', status: 'live', is_sample: true, local: true
   }];
   const SHOWS = [{
     id: 'sample-show', name: 'The Trap House · Launch Night', day: 'Tue 15 Dec', time: '7PM until late',
-    venue: 'Alfakher, Nairobi', artists: ['Baldcult', 'MWAOO AHUH', 'Mlami Official'],
-    door: 'KSh 500 at the door', theme: 'Trap House Culture', sample: true
+    venue: 'Alfakher, Nairobi', artists: ['DJ Vicky', 'DJ Tendo', 'DJ Shiv', 'DJ Bash'],
+    door: 'Free at the door', theme: 'Trap House Culture', sample: true
   }];
 
   function status(el, msg, bad) {
@@ -215,7 +215,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
       + '<small>' + esc(e.theme_label || e.theme || 'Trap House Culture') + ' · ' + esc(e.venue || 'The Trap House') + '</small>'
       + (e.brief ? '<p style="margin:8px 0 6px;font-size:13px">' + esc(e.brief) + '</p>' : '')
       + '<div style="margin-top:6px"><span class="chip g">👥 ' + Number(e.people || 0) + ' joined</span>'
-      + (e.sponsor ? '<span class="chip y">prize by ' + esc(e.sponsor) + '</span>' : '')
+      + (e.sponsor ? '<span class="chip y">prizes by The Trap House</span>' : '')
       + '<span class="chip">code ' + esc(e.code || '') + '</span></div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
       + (e.status === 'live' ? '<button class="pri sm" data-join="' + esc(e.code) + '">Join · one tap</button>' : '')
@@ -257,8 +257,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
     const el = $('#sponsorList'); if (!el) return;
     const label = { vote: 'Vote for the next track', join: 'Join the experience', request: 'Request a song', boost: 'Boost a track', share: 'Share the night', score: 'Score the set' };
     el.innerHTML = SPONSORS.length ? SPONSORS.map(s => '<article class="tcard" style="--edge:' + esc(s.sponsor_color || '#ff2e93') + '">'
-      + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>' + esc(s.title) + '</b>' + (s.open === false ? '<span class="chip">CLOSED</span>' : '') + '</div>'
-      + '<small>Sponsored by ' + esc(s.sponsor) + '</small>'
+      + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>' + esc(s.title) + '</b>' + (s.open === false && !s.won ? '<span class="chip">CLOSED</span>' : '') + '</div>'
+      + '<small>Prizes by The Trap House</small>'
       + (s.prize ? '<p style="margin:8px 0 4px;font-size:13px"><b>Prize:</b> ' + esc(s.prize) + '</p>' : '')
       + '<div><span class="chip g">' + esc(label[s.action] || s.action || 'Take part') + '</span>'
       + '<span class="chip">🎟 ' + Number(s.my_entries || 0) + ' your entries</span><span class="chip">' + Number(s.entries || 0) + ' total</span></div>'
@@ -268,7 +268,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
         : s.action === 'join' && s.open !== false
           ? '<div style="margin-top:10px"><button class="pri sm" data-spjoin="' + esc(s.id) + '" data-code="' + esc(s.experience_code || '') + '">Join and enter draw</button></div>'
           : '<p class="mute" style="margin:8px 0 0;font-size:12px;color:var(--g)">Do this action in the room to enter.</p>')
-      + (/coca/i.test(s.sponsor || '') ? '<div style="margin-top:10px"><button class="pri sm" data-coke="' + esc(s.experience_code || '') + '" data-prize="' + esc(s.prize || '') + '">🥤 Open the Coca-Cola vibe</button></div>' : '')
+      + (s.won
+        ? '<div style="margin-top:10px"><button class="pri sm" data-colaa="' + esc(s.id) + '" data-code="' + esc(s.experience_code || '') + '" data-prize="' + esc(s.prize || '') + '">🥤 Open your Trap House experience</button></div>'
+        : '<p class="mute" style="margin:8px 0 0;font-size:12px">Only the winner can open the Trap House experience. Enter the draw to win it.</p>')
       + '</article>').join('') : '<p class="mute" style="margin:0">No sponsored experiences are open right now.</p>';
   }
   async function loadSponsored() {
@@ -321,8 +323,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
   function fillSelects() {
     const opts = [...MINE, ...LIVE].filter((x, i, a) => x.id && a.findIndex(y => y.id === x.id) === i);
     const html = opts.length ? opts.map(e => '<option value="' + esc(e.id) + '">' + esc(e.title) + (e.code ? ' · ' + esc(e.code) : '') + '</option>').join('') : '<option value="">Create an experience first</option>';
-    const cExp = $('#cExp'), statsExp = $('#statsExp');
-    if (cExp) { const cur = cExp.value; cExp.innerHTML = html; if (cur && opts.some(x => x.id === cur)) cExp.value = cur; }
+    const cExp = $('#cExp'), statsExp = $('#statsExp'), cExpList = $('#cExpList');
+    if (cExpList) cExpList.innerHTML = opts.map(e => '<option value="' + esc(e.title) + '"></option>').join('');
+    if (cExp && !cExp.value.trim() && opts.length) cExp.value = opts[0].title || '';
     if (statsExp) { const cur = statsExp.value; statsExp.innerHTML = html; if (cur && opts.some(x => x.id === cur)) statsExp.value = cur; }
   }
   async function loadMine() {
@@ -367,21 +370,24 @@ button:disabled{opacity:.45;cursor:not-allowed}
   });
 
   $('#createCampaign').addEventListener('click', async () => {
-    const id = $('#cExp').value;
-    if (!id) return status('#campaignStatus', 'Start or pick a night first.', true);
+    const typed = $('#cExp').value.trim();
+    if (!typed) return status('#campaignStatus', 'Start or pick a night first.', true);
+    const pool = [...MINE, ...LIVE].filter(x => x && x.id);
+    const match = pool.find(x => String(x.title || '').trim().toLowerCase() === typed.toLowerCase())
+      || pool.find(x => String(x.code || '').toLowerCase() === typed.toLowerCase());
+    if (!match) return status('#campaignStatus', 'Pick your night from the list. Start a night first if it is new.', true);
     if ($('#cName').value.trim().length < 2) return status('#campaignStatus', 'Give your goal a name.', true);
     status('#campaignStatus', 'Saving…');
     try {
-      const opt = $('#cExp').selectedOptions && $('#cExp').selectedOptions[0];
       const r = await API.campaign({
-        experience: id, experienceTitle: opt ? opt.textContent.split(' · ')[0] : '',
+        experience: match.id, experienceTitle: typed || match.title || '',
         name: $('#cName').value.trim(), objective: $('#cObj').value, kpi: $('#cKpi').value,
         target: Number($('#cTarget').value) || 0, budget: Number($('#cBudget').value) || 0
       });
       if (!r || r.ok === false) throw new Error(whyMsg(r && r.why));
       status('#campaignStatus', r.local ? 'Saved on this phone. The live API opens when the database update runs.' : 'Goal started for your night.');
       $('#cName').value = '';
-      await loadMyCampaigns(); loadStats(id);
+      await loadMyCampaigns(); loadStats(match.id);
     } catch (err) { status('#campaignStatus', err.message, true); }
   });
 
@@ -448,8 +454,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
   /* ---------------- joining from the browser ---------------- */
   document.addEventListener('click', async e => {
-    const ck = e.target.closest('[data-coke]');
-    if (ck) { if (window.CokeVibe) CokeVibe.play({ code: ck.dataset.coke || 'LAUNCH', prize: ck.dataset.prize || '' }); return; }
+    const cl = e.target.closest('[data-colaa]');
+    if (cl) { if (window.StreetColaa) StreetColaa.play({ sponsored: cl.dataset.colaa, code: cl.dataset.code || 'LAUNCH', prize: cl.dataset.prize || '' }); return; }
     const j = e.target.closest('[data-join]');
     if (j) {
       try {

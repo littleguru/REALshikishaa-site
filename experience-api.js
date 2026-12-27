@@ -20,6 +20,16 @@
     return !!e && (e.code === 'PGRST202' || e.status === 404 ||
       /could not find the function|schema cache|function .* does not exist/i.test(String(e.message || '')));
   }
+  /* Old prize text may still say Coca-Cola in the database. Always show Street Colaa. */
+  function brand(s) { return String(s == null ? '' : s).replace(/coca[\s-]?cola/gi, 'Street Colaa'); }
+  function brandFields(o) {
+    if (!o || typeof o !== 'object') return o;
+    var c = Object.assign({}, o);
+    ['sponsor', 'title', 'prize', 'terms', 'brief', 'experience'].forEach(function (k) {
+      if (typeof c[k] === 'string') c[k] = brand(c[k]);
+    });
+    return c;
+  }
 
   var FALLBACK_THEMES = [
     { theme: 'traphouse', label: 'Trap House Culture', blurb: 'The room Shikishaa was built in: drill, trap and dancehall, heavy low end, dark lights.', audience: '18–28 · Nairobi club crowd', energy: 92, palette: '#b026ff,#39ff14' },
@@ -42,7 +52,7 @@
     return {
       id: 'sample-exp', title: 'Trap House Launch Night', theme: 'traphouse', theme_label: 'Trap House Culture',
       blurb: 'The room picks the set.', palette: '#b026ff,#39ff14',       venue: 'The Trap House',
-      business: 'The Trap House', sponsor: 'Coca-Cola',
+      business: 'The Trap House', sponsor: '',
       brief: 'Vote for the next track and join the night from anywhere.', status: 'live', code: 'LAUNCH',
       kind: 'promoter', is_sample: false, people: 0, campaigns: 0, local: true
     };
@@ -71,7 +81,7 @@
     var en = localEntries();
     return list.map(function (s) {
       var refs = en[s.id] || [];
-      return Object.assign({}, s, { my_entries: refs.length, entries: (s.entries || 0) + refs.length });
+      return brandFields(Object.assign({}, s, { won: !!s.won, my_entries: refs.length, entries: (s.entries || 0) + refs.length }));
     });
   }
 
@@ -96,7 +106,7 @@
     listLive: function () {
       return call('shk_experiences_live', {}, function () {
         return localExps().filter(function (x) { return x.status === 'live'; }).concat(sampleExp());
-      }).then(function (d) { return Array.isArray(d) && d.length ? d : [sampleExp()]; });
+      }).then(function (d) { return (Array.isArray(d) && d.length ? d : [sampleExp()]).map(brandFields); });
     },
     create: function (data) {
       data = data || {};
@@ -197,7 +207,18 @@
     },
     sponsored: function () {
       return call('shk_sponsored_list', { p_device: dev() }, function () { return localSponsors(); })
-        .then(function (d) { return Array.isArray(d) ? d : localSponsors(); });
+        .then(function (d) {
+          return (Array.isArray(d) ? d : localSponsors()).map(function (x) {
+            var y = brandFields(x || {});
+            y.won = !!(x && x.won);
+            return y;
+          });
+        });
+    },
+    myWin: function (sponsoredId) {
+      return call('shk_sponsored_my_win', { p_sponsored: sponsoredId, p_device: dev() }, function () {
+        return { ok: true, won: false, local: true };
+      }).then(function (d) { return d && d.won ? d : { ok: true, won: false }; });
     },
     enterSponsor: function (id, action, ref) {
       ref = String(ref || '').slice(0, 80);

@@ -102,14 +102,25 @@ Deno.serve(async (req) => {
   }
 
   const key = env('MPESA_KEY'), secret = env('MPESA_SECRET');
-  const shortcode = env('MPESA_SHORTCODE'), passkey = env('MPESA_PASSKEY');
+  const passkey = env('MPESA_PASSKEY');
   const cbSecret = env('MPESA_CALLBACK_SECRET');
-  if (!key || !secret || !shortcode || !passkey || !cbSecret) {
+  // The Buy Goods till is registered by the director in the dashboard (shk_mpesa_config).
+  // It is read first; the old env values stay as a fallback.
+  let cfg: Record<string, string> | null = null;
+  try {
+    const { data } = await sb.rpc('shk_service_mpesa_config');
+    if (data && typeof data === 'object') cfg = data as Record<string, string>;
+  } catch (_e) { /* function not applied yet: use env */ }
+  const tillMode = (cfg?.type || env('MPESA_TYPE')) === 'till';
+  const shortcode = String(cfg?.shortcode || env('MPESA_SHORTCODE') || cfg?.till || '').replace(/\D/g, '');
+  const till = String(cfg?.till || env('MPESA_TILL') || '').replace(/\D/g, '');
+  const partyB = tillMode ? (till || shortcode) : shortcode;
+  if (!key || !secret || !shortcode || !passkey || !cbSecret || (tillMode && !partyB)) {
     await sb.rpc('shk_service_alert', {
       p_kind: 'stk_not_configured',
       p_detail: { missing: [!key && 'MPESA_KEY', !secret && 'MPESA_SECRET',
-        !shortcode && 'MPESA_SHORTCODE', !passkey && 'MPESA_PASSKEY',
-        !cbSecret && 'MPESA_CALLBACK_SECRET'].filter(Boolean) },
+        !shortcode && 'TILL_NUMBER (or MPESA_SHORTCODE)', !passkey && 'MPESA_PASSKEY',
+        !cbSecret && 'MPESA_CALLBACK_SECRET', tillMode && !partyB && 'MPESA_TILL'].filter(Boolean) },
     });
     return json(req, 500, { error: 'money_not_configured' });
   }
@@ -125,7 +136,6 @@ Deno.serve(async (req) => {
     }
 
     const ts = stamp();
-    const till = env('MPESA_TYPE') === 'till';
     const callback = `${env('SUPABASE_URL')}/functions/v1/mpesa-callback?k=${encodeURIComponent(cbSecret)}`;
     const res = await fetch(`${BASE}/mpesa/stkpush/v1/processrequest`, {
       method: 'POST',
@@ -134,10 +144,10 @@ Deno.serve(async (req) => {
         BusinessShortCode: shortcode,
         Password: btoa(shortcode + passkey + ts),
         Timestamp: ts,
-        TransactionType: till ? 'CustomerBuyGoodsOnline' : 'CustomerPayBillOnline',
+        TransactionType: tillMode ? 'CustomerBuyGoodsOnline' : 'CustomerPayBillOnline',
         Amount: amount,
         PartyA: phone,
-        PartyB: env('MPESA_TILL') || shortcode,
+        PartyB: partyB,
         PhoneNumber: phone,
         CallBackURL: callback,
         AccountReference: 'Shikishaa',

@@ -123,6 +123,9 @@ body[data-theme="mtaa-metaverse"]{--g:#f5c518;--p:#ff3d00;--k:#00e5ff}
 .poster .lineup{display:none}
 .poster .chiprow{display:flex;gap:calc(.7*var(--u));flex-wrap:wrap;justify-content:center;margin-top:0}
 .poster .chiprow span{background:rgba(255,255,255,.08);border-radius:99px;padding:calc(.35*var(--u)) calc(1*var(--u));font:700 calc(1.25*var(--u)) system-ui;color:#d7deec}
+.poster .scanrow{display:flex;align-items:center;justify-content:center;gap:calc(.9*var(--u))}
+.poster .scanme{font:900 calc(2.8*var(--u)) var(--imp);color:#ffd400;letter-spacing:.06em;transform:rotate(-5deg);text-shadow:0 0 calc(.4*var(--u)) rgba(255,212,0,.35)}
+.poster .arrow{width:calc(8*var(--u));height:auto;flex:none}
 #brand .lab{color:#ff2e93}
 /* ---- dismiss button on celebration and takeover slides ---- */
 #tk{cursor:auto}
@@ -152,7 +155,13 @@ body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;
 #rot .qrfull h2{margin:0;font:900 6vmin/1 var(--imp);color:#f4f6fb;text-transform:uppercase}
 #rot .qrfull h2 em{font-style:normal;color:#39ff14}
 #rot .qrfull .qrbox{background:#fff;border-radius:2.4vmin;padding:2vmin;box-shadow:0 2vmin 6vmin -2vmin #000}
-#rot .qrfull .qrbox img,#rot .qrfull .qrbox svg{display:block;width:42vmin;height:42vmin;object-fit:contain}
+#rot .qrfull .qrbox img,#rot .qrfull .qrbox svg{display:block;width:44vmin;height:44vmin;object-fit:contain}
+#rot .qrfull .qrbox b{display:block;text-align:center;font:900 2.8vmin var(--imp);letter-spacing:.35vmin;color:#ff2e93;padding-top:1vmin}
+#rot .qrfull .scanrow{display:flex;align-items:center;justify-content:center;gap:2vmin}
+#rot .qrfull .scanme{font:900 7vmin var(--imp);color:#ffd400;letter-spacing:.06em;transform:rotate(-5deg);text-shadow:0 0 2vmin rgba(255,212,0,.35)}
+#rot .qrfull .arrow{width:12vmin;height:auto;flex:none}
+#rot .qrfull .plogo{height:12vmin;width:auto;display:block}
+#rot .qrfull .sub{max-width:80vmin}
 #rot .qrfull .where{font:900 3.4vmin var(--imp);letter-spacing:.2vmin;color:#ffd400}
 #rot .qrfull .sub{font:600 1.9vmin system-ui;color:#c9d2e3}
 #rot .poster .when{font-size:4.2vmin}
@@ -2508,7 +2517,7 @@ if(THEME_CHOICE)document.body.dataset.theme=THEME_CHOICE;
 const LIVE_SITE='https://realshikishaa-site.trapshikishaa.workers.dev';
 const QR_SITE=LIVE_SITE+'/?qr=1';
 const URL_TXT='realshikishaa-site.trapshikishaa.workers.dev';       // shown when there is no door QR
-const SPONSOR={line:'Tonight\u2019s sponsor',name:'The Trap House'};   // change per night
+const SPONSOR={line:'Prizes by',name:'The Trap House'};   // change per night
 const TAGLINE='Nairobi\u2019s mobile party ecosystem';
 const KEY=(new URLSearchParams(location.hash.replace(/^#/,''))).get('k')||'';   // private staff key from the club-screen link
 const $=s=>document.querySelector(s);
@@ -2585,33 +2594,41 @@ function tickClock(){
 /* Two posters, twelve seconds each, then round again. Both carry the QR, so a phone can join
    from any seat without anyone reading a web address off the screen. */
 const POSTER_MS=12000;
-const POSTER_DATE='TUESDAY 22 DECEMBER';
 function qrSvg(url){
  const q=qrcode(0,'M');q.addData(url);q.make();return q.createSvgTag(4,0);
+}
+function posterWhen(){
+ const nx=D&&D.next;
+ if(!nx||!nx.starts)return '';
+ try{return new Date(nx.starts).toLocaleDateString('en-KE',{weekday:'long',day:'numeric',month:'long',timeZone:'Africa/Nairobi'}).toUpperCase()}catch(e){return ''}
+}
+function scanArrow(cls){
+ return `<svg class="${cls||'arrow'}" viewBox="0 0 120 80" aria-hidden="true"><path d="M10 64 C30 54 46 34 72 22" fill="none" stroke="#ffd400" stroke-width="10" stroke-linecap="round"/><path d="M52 12 L86 16 L70 44" fill="none" stroke="#ffd400" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 function posterQr(){
  return `<div class="qrcard"><b>SHIKISHAA</b>${qrSvg(QR_SITE)}</div>`;
 }
+/* The QR poster from the campaign: logo, GET IN THE ROOM, the QR to Shikishaa and SCAN ME.
+   No dates on this poster on purpose. */
 function posterJoin(){
  return `<div class="poster">
   <div class="brandrow"><img src="/brand/traphouse-logo.svg" alt="The Trap House"></div>
-  <div class="kick">Nairobi · Kenya · Launch night</div>
   <h2>GET IN <em>THE ROOM</em></h2>
-  <p class="sub">Request songs · vote who hits the stage · boost and tip with M-PESA</p>
+  <p class="sub">Scan to request songs, vote who hits the stage and boost with M-PESA</p>
   ${posterQr()}
-  <div class="when">${POSTER_DATE}</div>
-  <div class="where">Live at Alfakher Lounge</div>
+  <div class="scanrow"><span class="scanme">SCAN ME</span>${scanArrow()}</div>
  </div>`;
 }
 function posterShow(){
- const nx=D&&D.next;
+ const nx=D&&D.next,when=posterWhen();
  return `<div class="poster">
   <div class="brandrow"><img src="/brand/traphouse-logo.svg" alt="The Trap House"></div>
   <div class="kick">${esc((D&&D.venue)||'The Trap House')} · ${esc((D&&D.area)||'Nairobi')}</div>
   <h2>THE TRAP<br><em>HOUSE</em> IS LIVE</h2>
   <p class="sub">Reinventing Kenyan nightlife, with artists and art front and centre.</p>
   ${posterQr()}
-  <div class="when">${esc(nx&&nx.name?String(nx.name).toUpperCase():POSTER_DATE)}</div>
+  <div class="when">${esc(nx&&nx.name?String(nx.name).toUpperCase():'NEXT NIGHT')}</div>
+  ${when?`<div class="where">${esc(when)}</div>`:''}
   <div class="chiprow"><span>Boost KSh 50</span><span>Shout-outs on the wall</span><span>Merch at the door</span></div>
  </div>`;
 }
@@ -2624,35 +2641,42 @@ function paintBrand(){
 /* ---- live wall rotation: the wall itself, then the event poster for 6 minutes,
    then the joiner QR for 7 minutes, then back to the wall. The countdown is the
    source of truth, so every screen stays in step and a refresh never skips a slot. ---- */
-const ROT={wall:10*60*1000,poster:6*60*1000,qr:7*60*1000};
-const ROT_TOTAL=ROT.wall+ROT.poster+ROT.qr;
+/* One cycle: the club wall panels for 10 minutes, the QR poster for 20 minutes
+   (the QR takes the patron straight to Shikishaa), the other poster for 6 minutes. */
+const ROT={wall:10*60*1000,qr:20*60*1000,poster:6*60*1000};
+const ROT_TOTAL=ROT.wall+ROT.qr+ROT.poster;
 let ROT_T0=Date.now();
 function posterEvent(){
+ const when=posterWhen();
  return `<div class="poster">
   <div class="brandrow"><img src="/brand/traphouse-logo.svg" alt="The Trap House"></div>
-  <div class="kick">Nairobi · Kenya · Launch night</div>
+  <div class="kick">Nairobi · Kenya · The Trap House</div>
   <h2>THE TRAP<br><em>HOUSE</em></h2>
   <p class="sub">Reinventing Kenyan nightlife, with artists and art front and centre. Good music. Good people. Good vibes.</p>
-  <div class="when">${POSTER_DATE}</div>
+  ${when?`<div class="when">${esc(when)}</div>`:''}
   <div class="where">Live at Alfakher Lounge</div>
-  <div class="chiprow"><span>Doors open 7PM</span><span>Request songs</span><span>Vote who hits the stage</span><span>Merch at the door</span></div>
+  <div class="chiprow"><span>Request songs</span><span>Vote who hits the stage</span><span>Boost with M-PESA</span><span>Merch at the door</span></div>
  </div>`;
 }
+/* The QR poster: same design as the campaign poster, with SCAN ME and no dates.
+   The QR opens Shikishaa directly (LIVE_SITE/?qr=1). */
 function qrFull(){
  return `<div class="qrfull">
-  <div class="kicker">Scan with your phone camera</div>
+  <img class="plogo" src="/brand/traphouse-logo.svg" alt="The Trap House">
   <h2>GET IN <em>THE ROOM</em></h2>
-  <div class="qrbox">${qrSvg(QR_SITE)}</div>
-  <div class="where">FREE TO JOIN · NO SIGN-IN</div>
-  <div class="sub">Request songs · vote the next track · win prizes · shout-outs on the wall</div>
+  <div class="sub">Scan to request songs, vote who hits the stage and boost with M-PESA</div>
+  <div class="scanrow">
+   <span class="scanme">SCAN ME</span>
+   ${scanArrow('arrow')}
+   <div class="qrbox">${qrSvg(QR_SITE)}<b>SHIKISHAA</b></div>
+  </div>
  </div>`;
 }
 function rotSlot(){
- if(!matchMedia('(prefers-reduced-motion:reduce)').matches){/* keep real timing */}
  const el=(Date.now()-ROT_T0)%ROT_TOTAL;
  if(el<ROT.wall)return 'wall';
- if(el<ROT.wall+ROT.poster)return 'poster';
- return 'qr';
+ if(el<ROT.wall+ROT.qr)return 'qr';
+ return 'poster';
 }
 function paintRotation(){
  const r=$('#rot');if(!r)return;

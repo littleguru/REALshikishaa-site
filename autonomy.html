@@ -38,6 +38,8 @@ label.f{display:block;font-size:11px;letter-spacing:1.2px;text-transform:upperca
 .roles{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 0}
 .roles button{border-radius:99px;padding:8px 12px;font-size:12px}
 .roles button.on{background:var(--p);border-color:var(--p);color:#fff}
+  .roles .chip{display:inline-flex;align-items:center;gap:7px;background:#0b1425;border:1px solid var(--line);border-radius:99px;padding:8px 12px;font-size:12px;cursor:pointer;margin:0}
+  .roles .chip input{width:auto;margin:0}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .chip{display:inline-block;font:700 11px system-ui;border:1px solid var(--line);border-radius:99px;padding:4px 9px;color:var(--mute)}
 .chip.g{color:var(--g);border-color:rgba(57,255,20,.4)}
@@ -102,6 +104,30 @@ label.f{display:block;font-size:11px;letter-spacing:1.2px;text-transform:upperca
   <div class="status" id="aiStatus"></div>
 </section>
 
+<section class="card" id="nightCard">
+  <div class="row" style="border:0;padding-top:0">
+    <div><h2 style="margin:0">Full night · fully autonomous</h2><small>Opens the room, plays the crowd queue, stages the show, closes and pays out — with nobody in the room.</small></div>
+    <button class="sm pri" id="nightToggle">…</button>
+  </div>
+  <div class="two" style="margin-top:10px">
+    <div><label class="f" for="nightOpen">Open time (Nairobi)</label><input id="nightOpen" type="time" value="19:00"></div>
+    <div><label class="f" for="nightClose">Close time (Nairobi)</label><input id="nightClose" type="time" value="04:00"></div>
+  </div>
+  <div class="two" style="margin-top:6px">
+    <div><label class="f" for="nightTrack">Minutes per track</label><input id="nightTrack" type="number" min="1" max="15" value="4"></div>
+    <div style="display:flex;align-items:flex-end"><button class="sm" id="nightSave" style="width:100%">Save times</button></div>
+  </div>
+  <div class="roles">
+    <label class="chip"><input type="checkbox" id="nightAdvance" checked style="width:auto;margin-right:6px"> Play the crowd queue</label>
+    <label class="chip"><input type="checkbox" id="nightShow" checked style="width:auto;margin-right:6px"> Open golden request + freestyle</label>
+    <label class="chip"><input type="checkbox" id="nightPayout" checked style="width:auto;margin-right:6px"> Recognise money + hourly payout</label>
+    <label class="chip"><input type="checkbox" id="nightWall" style="width:auto;margin-right:6px"> Approve clean wall posts</label>
+  </div>
+  <div class="grid" id="nightStats" style="margin-top:10px"></div>
+  <div class="status" id="nightStatus"></div>
+  <small style="display:block;margin-top:6px">The tick runs every minute in the database (no browser open) and the <code>night-autopilot</code> function can call it too. Every step is written to the event log. This switch is separate from the AI autopilot above: it is the room itself.</small>
+</section>
+
 <section class="card">
   <div class="row" style="border:0;padding-top:0">
     <div><h2 style="margin:0">Layer 2 · Assist every stakeholder</h2><small>Pick a role. The AI sends suggestions to that stakeholder's phone inbox. It runs in the background.</small></div>
@@ -157,7 +183,7 @@ label.f{display:block;font-size:11px;letter-spacing:1.2px;text-transform:upperca
       try { const r = await SHK.rpc('shk_ai_run', { p_trigger: 'console' }); if (r && r.ran) { loadInbox(); loadLog(); loadState(); } } catch (e) {}
       busy = false;
     }, 65000);
-    setInterval(() => { if (!document.hidden) { loadState(); } }, 30000);
+    setInterval(() => { if (!document.hidden) { loadState(); loadNight(); } }, 30000);
   }
   async function boot() {
     const tok = sessionStorage.getItem('shk_ai_access') || '';
@@ -261,7 +287,32 @@ label.f{display:block;font-size:11px;letter-spacing:1.2px;text-transform:upperca
     } catch (e) { $('#log').innerHTML = '<p class="mute">Could not load log: ' + esc(e.message) + '</p>'; }
   }
 
-  async function refreshAll() { await Promise.all([loadState(), loadAdvice(), loadInbox(), loadLog()]); }
+  let NIGHT = null;
+  function nightStatus(msg, bad) { const el = $('#nightStatus'); if (el) { el.textContent = msg || ''; el.style.color = bad ? '#ff7a9c' : ''; } }
+  function paintNight() {
+    const s = NIGHT; if (!s) return;
+    const btn = $('#nightToggle'); btn.textContent = s.autonomous ? 'Pause autonomous night' : 'Turn on autonomous night'; btn.className = 'sm ' + (s.autonomous ? 'danger' : 'pri');
+    $('#nightOpen').value = s.open_time || '19:00'; $('#nightClose').value = s.close_time || '04:00'; $('#nightTrack').value = s.track_minutes || 4;
+    $('#nightAdvance').checked = !!s.auto_advance; $('#nightShow').checked = !!s.auto_show; $('#nightPayout').checked = !!s.auto_payout; $('#nightWall').checked = !!s.auto_approve_wall;
+    $('#nightStats').innerHTML =
+      '<div class="metric"><b>' + (s.autonomous ? 'ON' : 'OFF') + '</b><small>autonomous night</small></div>' +
+      '<div class="metric"><b>' + esc(s.local_time || '') + '</b><small>Nairobi time · ' + (s.in_window ? 'inside' : 'outside') + ' the window</small></div>' +
+      '<div class="metric"><b>' + (s.live ? 'LIVE' : 'CLOSED') + '</b><small>room</small></div>' +
+      '<div class="metric"><b>' + esc(s.open_time || '') + '–' + esc(s.close_time || '') + '</b><small>open to close</small></div>' +
+      '<div class="metric"><b>' + esc(s.payments_mode || 'off') + '</b><small>payments</small></div>' +
+      '<div class="metric"><b>' + (s.last_payout ? 'KSh ' + Number(s.last_payout.total || 0).toLocaleString() : '—') + '</b><small>' + (s.last_payout ? 'last payout · ' + esc(s.last_payout.status) : 'no payout yet') + '</small></div>';
+  }
+  async function loadNight() {
+    try { NIGHT = await SHK.rpc('shk_autonomy_night_state'); paintNight(); }
+    catch (e) { nightStatus('Could not read the autonomous night: ' + e.message, true); }
+  }
+  async function nightSave(extra) {
+    const args = Object.assign({ p_open: $('#nightOpen').value || null, p_close: $('#nightClose').value || null, p_track_minutes: Number($('#nightTrack').value) || 4, p_auto_advance: $('#nightAdvance').checked, p_auto_show: $('#nightShow').checked, p_auto_payout: $('#nightPayout').checked, p_auto_approve_wall: $('#nightWall').checked }, extra || {});
+    NIGHT = await SHK.rpc('shk_autonomy_night_set', args);
+    if (NIGHT && NIGHT.ok === false) { nightStatus(NIGHT.message || NIGHT.why || 'Could not save.', true); return false; }
+    paintNight(); return true;
+  }
+  async function refreshAll() { await Promise.all([loadState(), loadNight(), loadAdvice(), loadInbox(), loadLog()]); }
 
   $('#toggle').addEventListener('click', async () => {
     if (STATE && STATE.autopilot) {
@@ -306,6 +357,16 @@ label.f{display:block;font-size:11px;letter-spacing:1.2px;text-transform:upperca
     try { await SHK.rpc('shk_ai_seen', {}); loadInbox(); loadState(); } catch (e) { status(e.message, true); }
   });
   $('#refresh').addEventListener('click', refreshAll);
+  $('#nightToggle').addEventListener('click', async () => {
+    try {
+      if (NIGHT && NIGHT.autonomous) { await nightSave({ p_autonomous: false }); nightStatus('Autonomous night paused. The room stays as it is.'); loadLog(); return; }
+      const answer = prompt('Shikishaa will open and close the night by itself, play the crowd queue, stage the show and run the hourly payout.\n\nType RUN THE NIGHT to switch it on:');
+      if (answer === null) return;
+      const ok = await nightSave({ p_autonomous: true, p_confirm: answer.trim().toUpperCase() });
+      if (ok) { nightStatus('Autonomous night is ON. Nobody needs to be in the room.'); loadLog(); }
+    } catch (e) { nightStatus('Could not change it: ' + e.message, true); }
+  });
+  $('#nightSave').addEventListener('click', async () => { try { if (await nightSave({})) nightStatus('Saved. The tick follows these times every minute.'); } catch (e) { nightStatus('Could not save: ' + e.message, true); } });
 
   boot();
 })();

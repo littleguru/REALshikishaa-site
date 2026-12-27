@@ -146,8 +146,8 @@ begin
         'title', case when live_now then 'The room is live now' else 'Get ready for the next night' end,
         'body', case when top_title <> '' then 'Vote for ' || top_title || ' or request your own song. Every vote pushes it up the wall.' else 'Open Songs and request the first track of the night.' end),
       jsonb_build_object('role', rl, 'kind', 'tip', 'priority', 2,
-        'title', 'Win the Coca-Cola vibe',
-        'body', 'Vote for a track to earn a draw entry. The winner opens the Coca-Cola vibe simulation: a catchy song, a cold drink and good energy.'),
+        'title', 'Win a Trap House prize',
+        'body', 'Vote for a track to earn a draw entry. Only the winner opens the Street Colaa Trap House experience on their phone.'),
       jsonb_build_object('role', rl, 'kind', 'tip', 'priority', 3,
         'title', 'Bring your people',
         'body', 'Share the room link. The wall shows the live queue, the crowd pulse and the poster with the QR in rotation.')
@@ -179,8 +179,8 @@ begin
   elsif rl = 'brands' then
     return jsonb_build_array(
       jsonb_build_object('role', rl, 'kind', 'action', 'priority', 1,
-        'title', 'Coca-Cola prize is live',
-        'body', entries || ' draw entr' || case when entries = 1 then 'y' else 'ies' end || ' in the last 24 hours. The winner gets the Coca-Cola vibe simulation on their phone.'),
+        'title', 'Trap House prize is live',
+        'body', entries || ' draw entr' || case when entries = 1 then 'y' else 'ies' end || ' in the last 24 hours. Only the winner opens the Street Colaa Trap House experience on their phone.'),
       jsonb_build_object('role', rl, 'kind', 'suggest', 'priority', 2,
         'title', 'Give the room a reason to act',
         'body', 'A clear action works best: vote for a track, join the experience, or request a song. The sponsor desk draws a winner from real entries.'),
