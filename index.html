@@ -287,8 +287,8 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <div id="ibanner" class="ibanner" hidden><span>📲 <b>Get the Shikishaa app</b> — one tap to open, vote and pay.</span><button id="ibannerInst" class="pri sm">Install</button><button id="ibannerX" class="ibclose" aria-label="Close">×</button></div>
 <section id="hero">
 <div id="floor" aria-hidden="true"></div>
-<div class="venue"><div class="vl"><h1 id="vname">THE TRAP HOUSE</h1><p id="varea">📍 Nairobi</p><p class="sw">Karibu! Weka wimbo, piga kura, sherehekea. 🇰🇪</p><button class="sm" data-a="evopen" style="margin-top:8px">📅 Events</button></div>
-<div class="djchip"><span class="av" id="djav">D</span><div><small>CURRENT DJ</small><b id="vdj">DJ</b></div></div></div>
+<div class="venue"><div class="vl"><h1 id="vname">THE TRAP HOUSE</h1><p id="varea">📍 Nairobi</p><p class="sw">Karibu! Weka wimbo, piga kura, sherehekea. 🇰🇪</p><p class="sw" style="color:var(--g);font-weight:800;font-size:13px">🎧 Tue 5 Jan · 6PM till late · DJ Vicky · DJ Tendo · DJ Shiv</p><button class="sm" data-a="evopen" style="margin-top:8px">📅 Events</button></div>
+<div class="djchip"><span class="av" id="djav">D</span><div><small>TODAY'S DJ</small><b id="vdj">DJ Vicky</b></div></div></div>
 </section>
 <section id="tonight" class="tonight" hidden>
 <p class="kicker">SHIKISHAA</p>
@@ -320,11 +320,12 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 </section>
 </div>
 <div class="tab" id="p-pulse" hidden>
+<h2>Vote <small>Pick the artist on stage</small></h2>
 <section class="card p" id="battlec" hidden></section>
 <section class="card" id="pollc" hidden></section>
 <section class="card k" id="pulsec"><div class="pulse"><div><small class="mute">CROWD PULSE</small><b id="pulse">0</b><small>votes tonight</small></div><div class="eq big"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="heatbar"><i id="heatf" style="width:0"></i></div><div class="hlbl"><span id="heatl">Warming up</span><span><b id="heatn">0</b>% energy</span></div></section>
-<div class="rxbar" id="dock"><button data-a="react" data-k="fire" aria-label="Fire">🔥</button><button data-a="react" data-k="heart" aria-label="Love">❤️</button><button data-a="react" data-k="hands" aria-label="Hands up">🙌</button><button data-a="react" data-k="dance" aria-label="Dance">💃</button><button data-a="react" data-k="party" aria-label="Party">🎉</button></div>
-<section class="card p" id="hangc"><h2>Who’s here <small>Find your people in the room</small></h2>
+<div class="rxbar" id="dock" hidden><button data-a="react" data-k="fire" aria-label="Fire">🔥</button><button data-a="react" data-k="heart" aria-label="Love">❤️</button><button data-a="react" data-k="hands" aria-label="Hands up">🙌</button><button data-a="react" data-k="dance" aria-label="Dance">💃</button><button data-a="react" data-k="party" aria-label="Party">🎉</button></div>
+<section class="card p" id="hangc" hidden><h2>Who’s here <small>Find your people in the room</small></h2>
 <p class="priv">Optional and private. Your display name, vibe and spot show only to other patrons in this room, and only while you leave it on (90 minutes max).</p>
 <div class="chips" id="hangvibes"></div>
 <input id="hangwhere" maxlength="40" placeholder="Where are you? e.g. corner booth" autocomplete="off">
@@ -335,27 +336,27 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <h2>Sherehe Tonight <small>Celebrating tonight</small></h2><div id="cel"><div class="sk"></div><div class="sk"></div></div>
 <details id="cform"><summary>Put us on the screen</summary><p class="priv">Your name or photo appears on the venue screen only if you tick wall display in Me → Privacy.</p><input id="cn" placeholder="Name" maxlength="30"><input id="co" placeholder="Occasion (birthday, promotion…)" maxlength="40"><label class="priv" for="cphoto" style="display:block;margin-top:8px">Photo (optional)</label><input id="cphoto" type="file" accept="image/*" capture="environment"><button class="pri wide" data-a="celadd">Add celebration</button></details>
 <h2>Recent Moments</h2><div id="moments" class="card"></div>
-<section class="card"><h2>Rooms <small>Independent venues, shared identity</small></h2><div id="connectv"></div><a class="wide" href="/digital-room.html" style="display:block;text-align:center;margin-top:8px">🌍 Digital room · join from anywhere</a><button class="wide" data-a="leavev">Change venue</button></section>
+<section class="card" hidden><h2>Rooms <small>Independent venues, shared identity</small></h2><div id="connectv"></div><a class="wide" href="/digital-room.html" style="display:block;text-align:center;margin-top:8px">🌍 Digital room · join from anywhere</a><button class="wide" data-a="leavev">Change venue</button></section>
 <h2>Nani Anapanda Stage? <small>Who hits the stage next?</small></h2> <p class="mute" style="margin:0 0 10px">One free vote per artist. Every KSh 50 adds a vote.</p>
 <div id="trenda" class="trend"></div>
 <div id="stg" class="artists"><div class="sk"></div><div class="sk"></div></div>
 <h3>Leaderboard</h3><div id="lb"></div>
-<section class="card" id="showsc"><h2>Shows <small>This room, next</small></h2><div id="showlist"></div></section>
-<section class="card k" id="tnc">
+<section class="card" id="showsc" hidden><h2>Shows <small>This room, next</small></h2><div id="showlist"></div></section>
+<section class="card k" id="tnc" hidden>
 <h2>Tonight <small>The show, live</small></h2>
 <div id="tngolden"><p class="mute" style="margin:0">No golden request open yet tonight.</p></div>
 <div id="tnfree"></div>
 <div id="tnscore"></div>
 <div id="tnaward"></div>
 </section>
-<details class="card fold" id="t-xded"><summary>Cross-venue dedication <small>Send a song to a friend in another room</small></summary>
+<details class="card fold" id="t-xded" hidden><summary>Cross-venue dedication <small>Send a song to a friend in another room</small></summary>
 <p class="mute">A dedication is routed to the friend’s venue event, not a global night.</p>
 <select id="xvenue"></select>
 <input id="xfriend" placeholder="Friend’s display name or code" maxlength="30">
 <input id="xsong" placeholder="Song to dedicate" maxlength="80">
 <button class="pri wide" data-a="xded">Send dedication</button>
 <div id="xdedl"></div></details>
-<details class="card fold g" id="t-gift"><summary>Gift a shot <small>Redeemable at the receiving venue</small></summary>
+<details class="card fold g" id="t-gift" hidden><summary>Gift a shot <small>Redeemable at the receiving venue</small></summary>
 <input id="gfriend" placeholder="Friend’s name" maxlength="30">
 <select id="gvenue"></select>
 <input id="gamt" type="number" inputmode="numeric" min="50" value="300" placeholder="KSh">
@@ -452,7 +453,21 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <a class="wide" href="/roster.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:8px">Discover artists ↗</a>
 </div>
 <div class="tab" id="p-me" hidden>
-<details class="card fold" id="t-guide"><summary>Guide <small>How to use Shikishaa</small></summary>
+<section class="card g" id="sharec">
+<h2>Share <small>Bring your people into the room</small></h2>
+<p class="mute" style="margin:0 0 8px">Send the room link to your friends. They can request and vote from any phone. No sign-up.</p>
+<div class="btnrow"><button class="pri sm" data-a="share">Share room link</button><button class="sm" data-a="copylink">Copy link</button><button class="sm" data-a="sa-install">Get the app</button></div>
+<p class="priv" id="grwnote" style="margin:8px 0 0"></p>
+<p class="priv" style="margin:8px 0 0"><a href="/privacy.html" style="color:var(--g)">Privacy notice</a> · <a href="/terms.html" style="color:var(--g)">Terms</a></p>
+<details class="card" id="safetyc" style="margin-top:10px"><summary>Report or block</summary>
+<p class="priv">Report a request, a shout-out or a name. The venue team sees reports. Block a name to hide that person's posts on this phone.</p>
+<input id="rname" maxlength="30" placeholder="Name to block or report" autocomplete="off">
+<select id="rkind"><option value="name">Name or message</option><option value="song">Song request</option><option value="shout">Shout-out</option></select>
+<input id="rreason" maxlength="140" placeholder="What happened? (optional)">
+<div class="btnrow"><button class="sm pri" data-a="report">Report</button><button class="sm" data-a="block">Block name</button></div>
+<div id="blocklist" class="priv"></div></details>
+</section>
+<details class="card fold" id="t-guide" hidden><summary>Guide <small>How to use Shikishaa</small></summary>
 <p class="priv">1. 🎵 Songs: search a song, request it, vote free or boost with M-Pesa.</p>
 <p class="priv">2. 📊 Pulse: vote for the artist to hit the stage next.</p>
 <p class="priv">3. 💬 Chat: tip the DJ, send a shout-out, chat to artists.</p>
@@ -469,8 +484,8 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <button class="wide" data-a="saveid">Save name</button>
 </section>
 <section class="card consent"><h2>Consent &amp; privacy</h2>
-<p class="priv">A privacy notice is not consent. Optional uses need a separate choice. Designed for the Kenya Data Protection Act, 2019.</p>
-<label class="opt"><input type="checkbox" id="c-wall"> Show my name or photo on a venue screen</label>
+<p class="priv">Read the <a href="/privacy.html" style="color:var(--g)">privacy notice</a> and <a href="/terms.html" style="color:var(--g)">terms</a> first. A privacy notice is not consent. Optional uses need a separate choice. Kenya Data Protection Act, 2019.</p>
+<label class="opt"><input type="checkbox" id="c-wall"> I agree that my name or photo may be shown on a venue screen</label>
 <label class="opt"><input type="checkbox" id="c-hist"> Let friends see my participation history</label>
 <label class="opt"><input type="checkbox" id="c-art"> Opt in to artist messages</label>
 <label class="opt"><input type="checkbox" id="c-promo"> Promotional updates</label>
@@ -478,23 +493,22 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <button class="pri wide" data-a="savecons">Save choices</button>
 <button class="wide" data-a="forget">Delete my data</button>
 </section>
-<section class="card"><h2>Wallet <small>Simulated ledger</small></h2>
+<section class="card" hidden><h2>Wallet <small>Simulated ledger</small></h2>
 <div class="wal" id="wbal">KSh 0</div>
 <p class="mute" style="text-align:center">Demo money only. Same interfaces later map to M-PESA Daraja.</p>
 <div class="btnrow"><button class="pri sm" data-a="wtop">Top up 500</button><button class="sm" data-a="wtix">Buy ticket</button></div>
 <div id="wtx"></div>
 </section>
-<section class="card"><h2>Tickets</h2><div id="tixl"></div></section>
-<section class="card"><h2>Your night</h2><div id="myact"><p class="mute">Open a live room to load activity.</p></div></section>
+<section class="card" hidden><h2>Tickets</h2><div id="tixl"></div></section>
+<section class="card" hidden><h2>Your night</h2><div id="myact"><p class="mute">Open a live room to load activity.</p></div></section>
 <section class="card"><h2>Staff</h2><p class="mute">DJ booth and venue tools.</p><button class="wide" data-a="dj">DJ / venue console</button></section>
 </div>
 </main>
 </section>
 <nav id="tabs" aria-label="Main">
-<button class="on" data-tab="songs"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Songs</button>
-<button data-tab="pulse"><svg viewBox="0 0 24 24"><path d="M4 14h3v6H4zM10.5 8h3v12h-3zM17 4h3v16h-3z"/></svg>Pulse</button>
-<button data-tab="talk"><svg viewBox="0 0 24 24"><path d="M4 6h16v10H8l-4 4V6z"/></svg>Chat</button>
-<button data-tab="shop"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1.4 12H5.4L4 8z"/><path d="M9 8a3 3 0 016 0"/></svg>Shop</button><button data-tab="create"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Create</button><button data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 19c1.2-3.2 3.4-5 7-5s5.8 1.8 7 5"/></svg>Me</button>
+<button class="on" data-tab="songs"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Request</button>
+<button data-tab="pulse"><svg viewBox="0 0 24 24"><path d="M4 14h3v6H4zM10.5 8h3v12h-3zM17 4h3v16h-3z"/></svg>Vote</button>
+<button data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 19c1.2-3.2 3.4-5 7-5s5.8 1.8 7 5"/></svg>Share</button>
 </nav>
 </div>
 
@@ -551,9 +565,6 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <input id="pv-venue" placeholder="Venue name" maxlength="40"><input id="pv-area" placeholder="Area, e.g. Westlands, Nairobi" maxlength="40"><input id="pv-dj" placeholder="DJ name" maxlength="30">
 <button class="sm wide" data-a="profile">Save venue &amp; DJ name</button>
 <button class="wide" data-a="newnight">Start a fresh night</button>
-<h3>Room simulation <small>Test only</small></h3>
-<p class="mute" style="margin:0;font-size:12px">Fill the room with simulated phones and songs to test speed. You join after them, so 5 people makes you the 6th in the room. Use 190 to test a full room.</p>
-<div class="btnrow" style="margin:6px 0"><input id="sim-n" type="number" inputmode="numeric" min="0" max="500" value="5" style="max-width:96px" aria-label="Simulated people"><button class="pri sm" data-a="simroom">Simulate room</button><button class="sm" data-a="simstop">Clear test data</button></div>
 <h3>Rekordbox &amp; Serato DJ Pro sync</h3><p class="mute" id="crateinfo" style="margin:0"></p>
 <label class="priv" for="csv" style="display:block;margin-top:6px">Import a crate or playlist</label>
 <input type="file" id="csv" accept=".csv,.txt,.tsv,.xml,.m3u,.m3u8,.crate">
@@ -572,8 +583,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <label class="priv" for="seratoPrefix" style="display:block;margin-top:8px">Music folder inside your Serato library (for tracks without a file path)</label>
 <input id="seratoPrefix" value="Music" placeholder="Music or Music/Shikishaa" autocomplete="off">
 <p class="mute" id="seratostat" style="margin:6px 0 0;font-size:12px">Serato link: not yet. On the DJ laptop (Chrome or Edge), tap <b>Link Serato folder</b> and pick your <b>Music</b> or <b>_Serato_</b> folder once. Shikishaa then keeps <b>Subcrates/Shikishaa.crate</b> and <b>Subcrates/Shikishaa Queue.crate</b> in step with your crate and the crowd queue. Re-open the crate in Serato to see the change. Without the link, download the .crate or the .zip pack and drop it into Music/_Serato_/Subcrates.</p>
-<button class="wide" id="seedb" data-a="seed" hidden>Load demo data</button>
-<button class="wide" id="demor" data-a="demorole" hidden>Demo: view as venue manager</button></section>
+</section>
 </div>
 </div>
 </div>
@@ -614,8 +624,9 @@ const SUPABASE_ANON_KEY='sb_publishable_B6kaVm52eA4F7p8Nsu-tmw_K9cXrZVP';
 const SANDBOX=false;   /* real build: never runs in sandbox mode */
 /* Fallback roster only. The live roster comes from the database artist list, see setRoster(). */
 const FALLBACK_ROSTER=['Baldcult','MWAOO AHUH','Mlami Official'];
-const WHO=['DJ',...FALLBACK_ROSTER],ART=FALLBACK_ROSTER.slice();
+const WHO=['DJ Vicky',...FALLBACK_ROSTER],ART=FALLBACK_ROSTER.slice();
 let ROSTER=ART.slice();
+const BLOCKED=new Set();
 /* the roster file uses its own slugs; the stage cards must open the same person */
 const PROF_SLUG={'Baldcult':'baldcult','MWAOO AHUH':'mwao','Mlami Official':'mlami-official'};
 const slug=n=>String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -633,7 +644,7 @@ const DEV=(()=>{let d=ls.get('tt_dev');if(!d||!/^[A-Za-z0-9_-]{8,64}$/.test(d)){
    Old index keys (S<idx>) are dropped: they belonged to the old hard-coded names. */
 const voted=new Set((()=>{try{const a=JSON.parse(ls.get('tt_voted')||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string'&&!/^S\d+$/.test(x)):[]}catch(e){return[]}})());
 const saveVoted=()=>ls.set('tt_voted',JSON.stringify([...voted]));
-let tapLast=0,taps=[],loaded=false,reqs={},shouts={},celebs={},stage={},dj=false,role=null,found=[],pm='off',cfg={live:true,msg:''},ven={v:'The Trap House',a:'Nairobi',d:'DJ'},now=null,pulse=0,mainc=null,moments=[],djd=null,djTok=null,djRt=null,djTimer=null,pt,tt,fails=0,profFilled=false;
+let tapLast=0,taps=[],loaded=false,reqs={},shouts={},celebs={},stage={},dj=false,role=null,found=[],pm='off',cfg={live:true,msg:''},ven={v:'The Trap House',a:'Nairobi',d:'DJ Vicky'},now=null,pulse=0,mainc=null,moments=[],djd=null,djTok=null,djRt=null,djTimer=null,pt,tt,fails=0,profFilled=false;
 let evs=[],nextEv=null,evInfo=null,stats={},youNo=null,heat=0,acts=0,tsongs=[],tarts=[],battle=null,qpoll=null,rx={},rxSeen=null,ciReq=false,ciIn=false,myHearts=new Set(),vbd=null,finrec=null,fino=null,finau=[],wallKey='',lastVb=0,lastFin=0,lastEv=0,lastAct=Date.now(),myRx={},CRATE=[];
 try{const a=JSON.parse(ls.get('tt_crate')||'[]');if(Array.isArray(a))CRATE=a}catch(e){}
 
@@ -776,11 +787,11 @@ function paintConnect(){
  $('#giftl').innerHTML=n.gifts.slice().reverse().map(g=>`<div class="row"><div class="mid"><b>${KES(g.amount)} for ${esc(g.to)}</b><small>${esc(g.code)} · ${esc((VENUES.find(v=>v.id===g.venue)||{}).name||'')} · ${g.redeemed?'used':'unredeemed'}</small></div>${g.redeemed?'':'<button class="sm" data-a="redeemg" data-id="'+esc(g.id)+'">Venue confirm</button>'}</div>`).join('');
 }
 /* ---- shows: the sample show is a placeholder until the club adds its own. ---- */
-const SAMPLE_SHOWS=[{id:'sample-1',name:'The Trap House · Launch Night',date:'Tue 15 Dec',time:'7PM – late',venue:'Alfakher, Nairobi',line:['DJ Vicky','DJ Tendo','DJ Shiv','DJ Bash'],ticket:'Free at the door',sample:true}];
+const SAMPLE_SHOWS=[{id:'launch-5-jan',name:'The Trap House · 5 January',date:'Tue 5 Jan',time:'6PM till late',venue:'The Trap House, Nairobi',line:['DJ Vicky','DJ Tendo','DJ Shiv'],ticket:'Free at the door'}];
 function paintShows(){
  const el=$('#showlist');if(!el)return;
  el.innerHTML=SAMPLE_SHOWS.map(s=>`<div class="row" style="align-items:flex-start"><div class="mid"><b>${esc(s.name)}</b><small>${esc(s.date)} · ${esc(s.time)} · ${esc(s.venue)}</small><small class="mute">${esc(s.line.join(' · '))}</small><small style="color:var(--g)">${esc(s.ticket)}</small></div><span class="chip">${s.sample?'SAMPLE':esc(s.date)}</span></div>`).join('')
- +'<p class="priv" style="margin:8px 0 0">This is a sample show. The venue adds real shows in the venue dashboard, and they show here and on the wall.</p>';
+ +'<p class="priv" style="margin:8px 0 0">Live now at The Trap House. The venue adds more shows in the venue dashboard.</p>';
 }
 /* ---- patron radar
  ----
@@ -1024,9 +1035,9 @@ function fillTo(){
 }
 function applyBoard(b){
  cfg={live:b.live!==false,msg:b.message||''};pm=b.payments_mode||'off';document.body.dataset.pm=pm;
- ven={v:b.venue||ven.v,a:b.area||ven.a,d:b.dj_name||ven.d};now=b.now||null;pulse=b.pulse||0;mainc=b.main||null;moments=b.moments||[];
+ ven={v:b.venue||ven.v,a:b.area||ven.a,d:b.dj_name||ven.d};now=b.now||null;pulse=b.pulse||0;mainc=b.main||null;moments=(b.moments||[]).filter(m=>!BLOCKED.has(String(m.name||m.from||'').toLowerCase()));
  reqs={};(b.queue||[]).forEach(r=>{reqs[r.id]=r});
- celebs={};(b.celebs||[]).forEach(c=>{celebs[c.id]={name:c.name,occ:c.occ,n:c.n,g:c.g,h:c.h,t:c.t}});
+ celebs={};(b.celebs||[]).forEach(c=>{if(BLOCKED.has(String(c.name||'').toLowerCase()))return;celebs[c.id]={name:c.name,occ:c.occ,n:c.n,g:c.g,h:c.h,t:c.t}});
  evInfo=b.event||null;nextEv=b.next||null;ciReq=!!b.checkin_required;ciIn=!!b.checked_in;stats=b.stats||{};youNo=b.you_no||null;heat=b.heat||0;acts=b.acts||0;tsongs=b.trending_songs||[];tarts=b.trending_artists||[];battle=b.battle||null;qpoll=b.poll||null;rx=b.rx||{};myHearts=new Set((b.my&&b.my.hearts)||[]);
  stage={};(b.stage||[]).forEach(s=>{const nm=artistCanon(s.name);if(!nm)return;stage['a'+s.i]={n:s.n,name:nm,idx:s.i}});setRoster();
  if(b.my){(b.my.requests||[]).forEach(id=>voted.add(id));(b.my.artists||[]).forEach(i=>{const se=stage['a'+i];if(se&&se.name)voted.add('N'+se.name)});saveVoted()}
@@ -1091,7 +1102,6 @@ function render(){
  const smx=Math.max(1,...d.stage.map(s=>s.n));
  $('#djstg').innerHTML=d.stage.slice().sort((a,b)=>b.n-a.n).map((s,r)=>`<div class="row">${avatar(s.name,'')}<div class="mid"><b>${esc(s.name)}</b><small>${s.n} stage votes · ${s.paid_shouts} paid shout-out${s.paid_shouts==1?'':'s'}</small><div class="heat"><i style="width:${Math.round(100*s.n/smx)}%"></i></div></div><div class="hot"><b style="font-size:17px">${KES(s.earned)}</b><small>earned</small></div></div>`).join('');
  $('#crateinfo').textContent=(C.crate||CRATE.length)?((C.crate||CRATE.length)+' tracks in the crate.'):'No crate loaded yet.';
- $('#seedb').hidden=pm!=='sim';
 }
 function applyKill(){
  const off=cfg.live===false;
@@ -1108,11 +1118,11 @@ addEventListener('resize',fitWall);
 function show(t){if(t==='dj'){const f=$('#wallf');if(f){const u=wallUrl();if(f.getAttribute('src')!==u)f.setAttribute('src',u)}setTimeout(fitWall,50)}
 $('#patron').hidden=t==='dj';$('#t-dj').hidden=t!=='dj';document.body.classList.toggle('dj',t==='dj');scrollTo({top:0})}
 function tab(n){
- n=({stage:'talk',connect:'talk',cel:'pulse',tip:'talk'}[n]||n);
- if(!['songs','pulse','talk','shop','create','me'].includes(n))n='songs';
- ['songs','pulse','talk','shop','create','me'].forEach(x=>{const el=$('#p-'+x);if(el)el.hidden=x!==n});
+ n=({stage:'pulse',connect:'me',cel:'pulse',tip:'pulse'}[n]||n);
+ if(!['songs','pulse','me'].includes(n))n='songs';
+ ['songs','pulse','me'].forEach(x=>{const el=$('#p-'+x);if(el)el.hidden=x!==n});
  document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));
- ls.set('tt_tab',n);if(n==='me')openMe();if(n==='talk'){paintConnect();paintTalk();jabaLoad()}if(n==='shop')paintShop();if(n==='create')paintXp();if(n==='pulse')paintHang();scrollTo({top:0})}
+ ls.set('tt_tab',n);if(n==='me')openMe();scrollTo({top:0})}
 async function poll(){
  clearTimeout(pt);
  if(!dj&&!venueId)venueId='trap-house';
@@ -1494,6 +1504,11 @@ async function shopBuy(id){
   pay('Merch · '+p.title,o.total_kes,{kind:'merch',ref:o.order_id,payload:{product:p.id,title:p.title,seller:p.seller||''},after:(m)=>{if(isRealPay(m)||(m==='mpesa'&&!MPESA_SIMULATED)||pm==='sim'){order.status='paid';saveOrder(order);toast('Paid. Show your order at the merch table.')}else{toast('Demo order. Nothing was charged, so it is not marked paid.')}}});
  }catch(e){$('#shopmsg').textContent=friendly(e)}
 }
+/* ---- launch safety: rate limit, reports, blocks, growth ---- */
+async function rlHit(action){try{const r=await rpc('rl_hit',{p_device:DEV,p_action:action});return !r||r.ok!==false}catch(e){return true}}
+async function loadBlocks(){const box=$('#blocklist');try{const a=await rpc('block_list',{p_device:DEV});BLOCKED.clear();(Array.isArray(a)?a:[]).forEach(x=>{const n=String(x&&x.name||x||'').toLowerCase();if(n)BLOCKED.add(n)});if(box)box.textContent=BLOCKED.size?'Blocked on this phone: '+[...BLOCKED].join(', '):''}catch(e){if(box)box.textContent=''}}
+async function growthUI(){const n=$('#grwnote');if(!n)return;try{const g=await rpc('growth_public');if(g)n.textContent=(g.installs||0)+' phone'+(g.installs===1?'':'s')+' have the app · '+(g.scans||0)+' QR scan'+(g.scans===1?'':'s');}catch(e){}}
+function growthHit(kind,src){if(SANDBOX)return;try{if(kind==='install'){if(ls.get('shk_inst_sent')==='1')return;ls.set('shk_inst_sent','1')}}catch(e){}rpc('growth_hit',{p_device:DEV,p_kind:kind,p_source:String(src||'direct').replace(/[^a-z0-9_-]/gi,'').slice(0,32)||'direct'}).catch(()=>{})}
 /* ---- guest actions ---- */
 async function vote(id){
  if(voted.has(id)){toast('Free vote used. Boost it with 💸 to add more.');return}
@@ -1562,6 +1577,7 @@ async function request(title,artist,did,bpm,cover){
   }catch(e){}
  }
  try{
+  if(!(await rlHit('request'))){toast('Too many requests from this phone. Wait a few minutes, then try again.');return}
   const r=await rpcQ('submit_request',{p_device:DEV,p_title:title,p_artist:artist||'',p_bpm:b,p_cover:cover||null,p_ded:($('#ded').value.trim()||null)});
   if(r.queued){toast('Saved. Sending when your signal returns.');return}
   $('#ded').value='';voted.add(r.id);saveVoted();
@@ -1792,7 +1808,7 @@ function renderEngage(){
  $('#trends').innerHTML=tsongs.map((t,i)=>`<div class="t"><small class="mute">#${i+1} TRENDING</small><b>${esc(t.title)}</b><small>${esc(t.artist)}</small><em>▲ ${t.up} in 10 min</em></div>`).join('');
  $('#trenda').innerHTML=tarts.length?tarts.map(t=>`<span class="chip hot">🔥 ${esc(t.name)} <b>+${t.up}</b></span>`).join(''):'';
  renderPoll();renderBattle();reactFx();
- $('#dock').hidden=!on||(ciReq&&!ciIn);
+ {const dk=$('#dock');if(dk)dk.hidden=true}
 }
 function renderPoll(){
  const el=$('#pollc');if(!qpoll){el.hidden=true;return}
@@ -1828,7 +1844,7 @@ function tapReact(k){
 }
 async function openMe(){
  $('#myname').value=ls.get('tt_name')||'';
- fillConsent();renderWallet();
+ fillConsent();renderWallet();growthUI();loadBlocks();
  $('#myact').innerHTML='<p class="mute">Loading…</p>';
  try{const a=await rpc('my_activity',{p_device:DEV});
   $('#myact').innerHTML=`<div class="kv"><span>Requests</span><b>${a.requests.length}</b></div><div class="kv"><span>Shout-outs</span><b>${a.shouts}</b></div><div class="kv"><span>Celebrations</span><b>${a.celebs}</b></div>${a.requests.map(r=>`<div class="row"><div class="mid"><b>${esc(r.title)}</b><small>${esc(r.artist)} · ${r.approval==='pending'?'waiting for DJ approval':r.approval==='rejected'?'not accepted':esc(r.status)}</small></div><span class="bpm">${r.v} votes</span></div>`).join('')}${(a.payments||[]).length?'<h3>Receipts</h3>':''}${(a.payments||[]).map(p=>`<div class="kv"><span>${esc(p.kind)} · ${esc(p.receipt||'pending')} · ${esc(p.status)}</span><b>${KES(p.amount)}</b></div>`).join('')}`}
@@ -1949,7 +1965,6 @@ document.addEventListener('click',async e=>{
   else if(a==='cimode'){await rpc('dj_set_checkin',{p_on:!djd.require_checkin});poll_()}
   else if(a==='wcopy'){try{await navigator.clipboard.writeText($('#wlink').value);toast('Link copied. Keep it to staff.')}catch(err){$('#wlink').select();toast('Select and copy the link.')}}
   else if(a==='wrotate'){if(!confirm('Make a new club-screen link? The old link and all door QR codes stop working. Re-open the wall with the new link.'))return;wallKey=await rpc('dj_rotate_wall_key')||'';toast('New link ready. Re-open the wall with it.');render()}
-  else if(a==='demorole'){await rpc('demo_role');role=await rpc('my_role');loaded=false;poll_()}
   else if(a==='evcreate'){const t=$('#ev-t').value;if(!t){toast('Pick a date and time.');return}await rpc('event_create',{p_name:$('#ev-n').value,p_venue:$('#ev-v').value,p_area:$('#ev-a').value,p_dj:$('#ev-d').value||'DJ',p_starts:new Date(t+':00+03:00').toISOString()});['#ev-n','#ev-v','#ev-a','#ev-d','#ev-t'].forEach(s=>{$(s).value=''});toast('Event created 📅');loadVenue()}
   else if(a==='evstart'){if(!confirm('Start this event now? Tonight\'s queue and scores reset and guests are let in.'))return;await rpc('event_start',{p_event:id});toast('Event is live!');loadVenue();poll_()}
   else if(a==='evend'){if(!confirm('End the event and close the night to guests?'))return;await rpc('event_end');toast('Event ended.');loadVenue();poll_()}
@@ -2004,11 +2019,16 @@ document.addEventListener('click',async e=>{
   else if(a==='stage'){const nm=b.dataset.name,ix=+b.dataset.idx;pay('Boost '+nm+' to the stage',50,{kind:'stage',ref:ix,name:nm})}
   else if(a==='atip'){const nm=b.dataset.name;pay('Tip '+nm,100,{kind:'tip',payload:{artist:nm,to:nm},after:()=>toast('Tip sent to '+nm+'. 90% goes to the artist.')})}
   else if(a==='prof'){const nm=b.dataset.name;location.href='/artist.html?a='+encodeURIComponent(PROF_SLUG[nm]||slug(nm))}
-  else if(a==='gift'){const c=celebs[id],nm=(c&&c.name)||'Patron';pay('Gift for '+nm,100,{kind:'tippatron',ref:id,payload:{to:nm,celebrating:true},after:()=>toast('Gift sent to '+nm+'. 90% goes to them.')})}
+  else if(a==='gift'){if(!confirm('Drink gift: confirm that you are 18 or older and the receiver is 18 or older.'))return;const c=celebs[id],nm=(c&&c.name)||'Patron';pay('Gift for '+nm,100,{kind:'tippatron',ref:id,payload:{to:nm,celebrating:true},after:()=>toast('Gift sent to '+nm+'. 90% goes to them.')})}
   else if(a==='tip'){const msg=$('#tm').value.trim();if(rude(msg)){toast(KIND);return}pay('Tip the DJ',100,{kind:'tipdj',payload:{to:'DJ',msg},after:()=>{$('#tm').value='';toast('Tip sent to the DJ. 90% goes to the DJ.')}})}
   else if(a==='tipmain'){const nm=b.dataset.name||'Main character';pay('Tip '+nm,100,{kind:'tipmc',payload:{to:nm,artist:nm,mc:true,msg:'For '+nm},after:()=>toast('Tip sent to '+nm+'. 90% goes to them.')})}
   else if(a==='celadd'){const name=$('#cn').value.trim();if(!name){toast('Add a name first.');return}if(!consent().wall){toast('Turn on wall display in Me → Privacy first.');tab('me');return}if(rude(name+' '+$('#co').value)){toast(KIND);return}
    try{const r=await rpcQ('submit_celebration',{p_device:DEV,p_name:name,p_occ:$('#co').value.trim(),p_idem:newIdem()});$('#cn').value=$('#co').value='';toast(r.queued?'Saved. Sending when your signal returns.':'You’re on the screen! 🎉');burst(e.clientX,e.clientY);cheer()}catch(err){toast(friendly(err))}}
+  else if(a==='share'){const u=location.origin+'/?venue='+(venueId||'trap-house');if(navigator.share){navigator.share({title:'Shikishaa · The Trap House',text:'Request and vote tonight at The Trap House',url:u}).catch(()=>{})}else{try{await navigator.clipboard.writeText(u);toast('Link copied. Send it to your friends.')}catch(err){prompt('Copy this link',u)}}}
+  else if(a==='copylink'){const u=location.origin+'/?venue='+(venueId||'trap-house');try{await navigator.clipboard.writeText(u);toast('Link copied. Send it to your friends.')}catch(err){prompt('Copy this link',u)}}
+  else if(a==='sa-install')installApp();
+  else if(a==='report'){const nm=$('#rname').value.trim();if(!nm){toast('Type a name or message first.');return}try{await rpc('report_create',{p_device:DEV,p_kind:$('#rkind').value,p_ref:nm,p_reason:$('#rreason').value.trim()});toast('Report sent to the venue team.');$('#rreason').value=''}catch(err){toast(friendly(err))}}
+  else if(a==='block'){const nm=$('#rname').value.trim();if(!nm){toast('Type a name first.');return}try{await rpc('block_name',{p_device:DEV,p_name:nm});toast('Blocked. Their posts stay hidden on this phone.');$('#rname').value='';await loadBlocks()}catch(err){toast(friendly(err))}}
   else if(a==='chip'){$('#pa').value=b.dataset.v;payHint();payTotals()}
   else if(a==='paymethod'){if(b.disabled)return;payMethod=b.dataset.m||'mpesa';$('#ps').textContent='';paintMethods();payHint()}
   else if(a==='paycancel'||a==='paydone')payclose();
@@ -2085,9 +2105,6 @@ document.addEventListener('click',async e=>{
     const msg=(prompt('Message guests will see (optional)','Thanks for coming! See you next time.')||'').slice(0,140);await rpc('dj_set_live',{p_live:false,p_msg:msg});toast('Night ended. Guests are locked out.')}
   }
   else if(a==='newnight'){if(!confirm('Start a fresh night? The queue, celebrations, shout-outs and earnings reset. The old night is archived, not deleted.'))return;await rpc('dj_new_night');voted.clear();saveVoted();toast('Fresh night started.')}
-  else if(a==='simroom'){if(!confirm('Clear tonight\'s live data and fill the room with simulated people and songs? For tests only.'))return;const n=Math.max(0,Math.min(500,Math.round(+($('#sim-n')||{}).value)||5));const r=await rpc('sim_room',{p_people:n});voted.clear();saveVoted();toast(n?('Simulated '+n+' people in the room.'):'Test data cleared.');poll()}
-  else if(a==='simstop'){if(!confirm('Clear the test room and tonight\'s live data?'))return;await rpc('sim_room',{p_people:0});voted.clear();saveVoted();toast('Test room cleared.');poll()}
-  else if(a==='seed'){await rpc('dj_seed_demo');toast('Demo data loaded.')}
  }catch(err){toast(friendly(err))}
  if(a!=='paygo')poll();
 });
@@ -2120,11 +2137,12 @@ function instHelp(){
 }
 async function installApp(){if(ip){try{ip.prompt();await ip.userChoice}catch(e){}ip=null;instUI();return}instHelp()}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;instUI()});
-addEventListener('appinstalled',()=>{ip=null;instInstalled=true;localStorage.setItem('shk_inst_dismiss','1');instUI()});
+addEventListener('appinstalled',()=>{ip=null;instInstalled=true;localStorage.setItem('shk_inst_dismiss','1');instUI();growthHit('install',ls.get('shk_inst_src')||'direct')});
 $('#inst').onclick=installApp;$('#ibannerInst').onclick=installApp;
 $('#ibannerX').onclick=()=>{localStorage.setItem('shk_inst_dismiss','1');$('#ibanner').hidden=true};
 $('#ihelpclose').onclick=()=>{$('#ihelp').hidden=true};
 $('#ihelp').onclick=e=>{if(e.target.id==='ihelp')$('#ihelp').hidden=true};
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)growthHit('install',ls.get('shk_inst_src')||'direct');
 instUI();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 addEventListener('online',()=>poll());
@@ -2136,7 +2154,7 @@ pingDb().then(()=>paintTonight()).catch(()=>{});
 {const q=new URLSearchParams(location.search),tk=q.get('in'),v=q.get('venue')||ls.get('shk_venue')||'trap-house';
  enterVenue(v==='bg10'?'bg10':'trap-house');
  const qrq=q.get('qr');
- if(qrq&&!SANDBOX){history.replaceState(null,'',location.pathname);rpc('qr_scan',{p_device:DEV}).then(()=>poll()).catch(()=>{})}
+ if(qrq&&!SANDBOX){const gs=(q.get('src')||'qr').replace(/[^a-z0-9_-]/gi,'').slice(0,32)||'qr';ls.set('shk_inst_src',gs);history.replaceState(null,'',location.pathname);rpc('qr_scan',{p_device:DEV}).then(()=>poll()).catch(()=>{});growthHit('scan',gs)}
  const qtab=q.get('tab');if(qtab)tab(qtab);
  const bq=q.get('boost');
  if(bq){history.replaceState(null,'',location.pathname);tab('talk');
