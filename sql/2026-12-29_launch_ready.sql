@@ -5,14 +5,13 @@
 --
 -- 1. Trap House show: real DJ names and the event time (Tue 5 Jan, 6PM till late,
 --    DJ Vicky, DJ Tendo, DJ Shiv). The placeholder DJ name is replaced.
--- 2. Remove test / demo controls and data: simulated phones, the simulator
---    RPCs, the simulator cron job and test payments. Staff-only test RPCs are
---    no longer callable by the app or by a normal signed-in account.
--- 3. App install and QR scan attribution: shk_growth (installs, scans,
+-- 2. App install and QR scan attribution: shk_growth (installs, scans,
 --    scanned-then-installed, and counts by QR source such as wall or door).
--- 4. Guest rate limits for song requests (shk_rl_hit).
--- 5. Guest reports and per-phone block list.
--- 6. Prizes show "by The Trap House".
+-- 3. Guest rate limits for song requests (shk_rl_hit).
+-- 4. Guest reports and per-phone block list.
+-- 5. Prizes show "by The Trap House".
+-- The app is the restored full version (all tabs, staff test tools kept), so this
+-- file does NOT revoke the simulator RPCs or delete test data.
 -- ============================================================================
 
 -- ---------------------------------------------------------------------------
@@ -37,45 +36,7 @@ select 'The Trap House · 5 January',
       and starts_at = timestamptz '2027-01-05 18:00:00+03');
 
 -- ---------------------------------------------------------------------------
--- 2. Remove test / demo controls and data from the live site
--- ---------------------------------------------------------------------------
-revoke all on function public.shk_sim_room(int) from public, anon, authenticated;
-revoke all on function public.shk_sim_tick()      from public, anon, authenticated;
-revoke all on function shikishaa._sim_room(int)   from public, anon, authenticated;
-
-do $$ begin
-  perform cron.unschedule('shk_sim_tick');
-exception when others then null; end $$;
-
-alter table shikishaa.app_config add column if not exists sim_people integer not null default 0;
-update shikishaa.app_config set sim_people = 0;
-delete from shikishaa.presence where sim;
-
-do $$ begin
-  if exists (select 1 from information_schema.columns
-              where table_schema = 'public' and table_name = 'shk_payments'
-                and column_name = 'is_test') then
-    execute 'delete from public.shk_payments where is_test';
-  end if;
-end $$;
-
--- Staff-only test payment RPCs: the app and signed-in guests cannot call them.
-do $$
-declare f record;
-begin
-  for f in
-    select p.oid::regprocedure as sig
-      from pg_proc p
-      join pg_namespace n on n.oid = p.pronamespace
-     where n.nspname = 'public'
-       and (p.proname like 'shk_test_%' or p.proname like 'shk_service_test_%')
-  loop
-    execute 'revoke all on function ' || f.sig || ' from public, anon, authenticated';
-  end loop;
-end $$;
-
--- ---------------------------------------------------------------------------
--- 3. App install + QR scan attribution
+-- 2. App install + QR scan attribution
 -- ---------------------------------------------------------------------------
 create table if not exists public.shk_growth (
   device   text not null,
@@ -304,7 +265,7 @@ grant execute on function public.shk_block_list(text)                to anon, au
 -- ---------------------------------------------------------------------------
 -- 8. Probes (read-only, safe to run again)
 -- ---------------------------------------------------------------------------
-select dj_name, venue, area, sim_people from shikishaa.app_config order by id limit 1;
+select dj_name, venue, area from shikishaa.app_config order by id limit 1;
 select name, starts_at, dj_name, status from shikishaa.events order by starts_at desc limit 3;
 select public.shk_growth_public() as growth;
 select public.shk_block_list('probe-device-1234') as blocks;

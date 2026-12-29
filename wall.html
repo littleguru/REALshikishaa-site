@@ -2515,7 +2515,7 @@ const SANDBOX=false;
 const THEME_CHOICE=new URLSearchParams(location.search).get('theme')||'';
 if(THEME_CHOICE)document.body.dataset.theme=THEME_CHOICE;
 const LIVE_SITE='https://realshikishaa-site.trapshikishaa.workers.dev';
-const QR_SITE=LIVE_SITE+'/?qr=1&src=wall';
+const QR_SITE=LIVE_SITE+'/?qr=1';
 const URL_TXT='realshikishaa-site.trapshikishaa.workers.dev';       // shown when there is no door QR
 const SPONSOR={line:'Prizes by',name:'The Trap House'};   // change per night
 const TAGLINE='Nairobi\u2019s mobile party ecosystem';
@@ -2575,7 +2575,7 @@ function renderPanels(){
 function renderDoor(){
  const d=D&&D.door,el=$('#door');
  if(!el)return;   /* the door QR now comes back in the poster rotation, not in the corner */
- if(d&&d.token){const url=LIVE_SITE+'/?in='+d.token+'&qr=1&src=door';
+ if(d&&d.token){const url=LIVE_SITE+'/?in='+d.token+'&qr=1';
   if(doorTok!==url){doorTok=url;const q=qrcode(0,'M');q.addData(url);q.make();el.innerHTML=`<div class="door">${q.createSvgTag(4,0)}<div><b>SCAN TO JOIN</b><small>${esc(d.token)}</small></div></div>`}
  }else{
   /* no door token: the QR alone, no web address on screen */
