@@ -96,8 +96,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </section>
 
 <section class="card" id="showsCard">
-  <div class="row" style="border:0;padding-top:0"><h2 style="margin:0">Shows</h2><span class="chip">Sample</span></div>
-  <p class="mute" style="margin:0 0 4px">Tonight's line-up, the room, the artists and the door.</p>
+  <div class="row" style="border:0;padding-top:0"><h2 style="margin:0">Shows</h2><span class="chip">Shikishaa Launch</span></div>
+  <p class="mute" style="margin:0 0 4px">The next line-up, the room, the artists and the door.</p>
   <div id="showList"></div>
 </section>
 
@@ -173,16 +173,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
   const API = window.ShkExperienceAPI;
   let THEMES = [], MINE = [], LIVE = [], PICKED = 'traphouse', SPONSORS = [];
 
-  const SAMPLE_EXPS = [{
-    id: 'sample-exp', title: 'Trap House Launch Night', theme: 'traphouse', theme_label: 'Trap House Culture',
-    venue: 'The Trap House',       business: 'The Trap House', sponsor: '',
-    brief: 'Vote for the next track and join the night from anywhere. The room picks the set.',
-    people: 0, code: 'LAUNCH', palette: '#b026ff,#39ff14', status: 'live', is_sample: true, local: true
-  }];
+  /* Real nights come from the database. No sample or test data is shown. */
   const SHOWS = [{
-    id: 'sample-show', name: 'The Trap House · 5 January', day: 'Tue 5 Jan', time: '6PM until late',
-    venue: 'The Trap House, Nairobi', artists: ['DJ Vicky', 'DJ Tendo', 'DJ Shiv'],
-    door: 'Free at the door', theme: 'Trap House Culture', sample: true
+    id: 'launch-5-jan', name: 'Shikishaa Launch', day: 'Tue 5 Jan', time: '6PM until late',
+    venue: 'Nairobi', artists: ['DJ Vicky', 'DJ Tendo', 'DJ Shiv'],
+    door: 'Free at the door', theme: 'Shikishaa Launch'
   }];
 
   function status(el, msg, bad) {
@@ -207,8 +202,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
   /* ---------------- public: live experiences ---------------- */
   function expCard(e) {
-    const st = e.is_sample ? '<span class="chip y">SAMPLE</span>'
-      : e.status === 'live' ? '<span class="live">LIVE</span>' : '<span class="chip">' + esc(e.status || 'draft') + '</span>';
+    const st = e.status === 'live' ? '<span class="live">LIVE</span>' : '<span class="chip">' + esc(e.status || 'draft') + '</span>';
     return '<article class="tcard" style="--edge:' + esc((e.palette || '#b026ff').split(',')[0]) + '">'
       + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">'
       + '<b>' + esc(e.title) + '</b>' + st + '</div>'
@@ -225,23 +219,21 @@ button:disabled{opacity:.45;cursor:not-allowed}
   async function loadLive() {
     try {
       const arr = await API.listLive();
-      LIVE = Array.isArray(arr) ? arr : [];
-      if (!LIVE.length) LIVE = SAMPLE_EXPS;
-      $('#liveList').innerHTML = LIVE.map(expCard).join('');
-      if (API.localMode) status('#liveNote', 'Saved on this phone. The live Experience API opens when the database update runs.');
+      LIVE = (Array.isArray(arr) ? arr : []).filter(x => x && !x.is_sample);
+      $('#liveList').innerHTML = LIVE.length ? LIVE.map(expCard).join('') : '<p class="mute" style="margin:0">No nights are live right now. Start one below.</p>';
+      if (API.localMode) status('#liveNote', 'Saved on this phone. The live list opens when the database update runs.');
       else status('#liveNote', '');
     } catch (e) {
-      LIVE = SAMPLE_EXPS;
-      $('#liveList').innerHTML = LIVE.map(expCard).join('');
-      status('#liveNote', 'Showing the sample night. The live list is not reachable right now.', true);
+      LIVE = [];
+      $('#liveList').innerHTML = '<p class="mute" style="margin:0">The live list is not reachable right now.</p>';
+      status('#liveNote', '', true);
     }
     fillSelects();
   }
 
   function showCard(s) {
-    return '<article class="tcard" style="--edge:' + (s.sample ? '#ffd400' : '#39ff14') + '">'
-      + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>' + esc(s.name) + '</b>'
-      + (s.sample ? '<span class="chip y">SAMPLE</span>' : '') + '</div>'
+    return '<article class="tcard" style="--edge:#39ff14">'
+      + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>' + esc(s.name) + '</b></div>'
       + '<small>' + esc(s.day) + ' · ' + esc(s.time) + ' · ' + esc(s.venue) + '</small>'
       + '<p style="margin:8px 0 6px;font-size:13px">' + esc(s.artists.join(' · ')) + '</p>'
       + '<div><span class="chip g">' + esc(s.door) + '</span><span class="chip">' + esc(s.theme) + '</span></div></article>';

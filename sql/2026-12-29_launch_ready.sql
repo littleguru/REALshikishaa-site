@@ -3,19 +3,20 @@
 -- Run in the Supabase SQL editor (project eygqsukulturxmbjhaxq).
 -- Safe to run again. Run after 2026-12-24_checkout_payouts_autopilot.sql.
 --
--- 1. Trap House show: real DJ names and the event time (Tue 5 Jan, 6PM till late,
---    DJ Vicky, DJ Tendo, DJ Shiv). The placeholder DJ name is replaced.
+-- 1. Shikishaa Launch: the 5 January event is called SHIKISHAA LAUNCH, with the
+--    real DJ names and time (Tue 5 Jan, 6PM till late, DJ Vicky, DJ Tendo, DJ Shiv).
+--    The old Trap House event row is cancelled or renamed, never shown twice.
 -- 2. App install and QR scan attribution: shk_growth (installs, scans,
 --    scanned-then-installed, and counts by QR source such as wall or door).
 -- 3. Guest rate limits for song requests (shk_rl_hit).
 -- 4. Guest reports and per-phone block list.
 -- 5. Prizes show "by The Trap House".
--- The app is the restored full version (all tabs, staff test tools kept), so this
--- file does NOT revoke the simulator RPCs or delete test data.
+-- 6. Test data is removed from the live database: simulated phones, test
+--    payments and sample experiences. Staff test tools stay available.
 -- ============================================================================
 
 -- ---------------------------------------------------------------------------
--- 1. Trap House room: real DJ, real event time
+-- 1. Room DJ and the Shikishaa Launch event (Tue 5 Jan 2027, 6PM till late)
 -- ---------------------------------------------------------------------------
 update shikishaa.app_config
    set dj_name = 'DJ Vicky',
@@ -23,17 +24,78 @@ update shikishaa.app_config
        area    = 'Nairobi'
  where id = (select min(id) from shikishaa.app_config);
 
+do $$
+declare kid text;
+begin
+  select id::text into kid
+    from shikishaa.events
+   where lower(btrim(name)) in ('shikishaa launch', 'the trap house · 5 january', 'the trap house - 5 january', 'shikishaa launch · 5 january')
+   order by case when lower(btrim(name)) = 'shikishaa launch' then 0 else 1 end,
+            case when starts_at = timestamptz '2027-01-05 18:00:00+03' then 0 else 1 end,
+            id
+   limit 1;
+  if kid is not null then
+    update shikishaa.events
+       set name      = 'SHIKISHAA LAUNCH',
+           venue     = 'Nairobi',
+           area      = 'Kenya',
+           starts_at = timestamptz '2027-01-05 18:00:00+03',
+           note      = '6PM till late · DJ Vicky · DJ Tendo · DJ Shiv · Free at the door',
+           dj_name   = 'DJ Vicky · DJ Tendo · DJ Shiv',
+           status    = 'upcoming'
+     where id::text = kid;
+    update shikishaa.events
+       set status = 'cancelled'
+     where lower(btrim(name)) in ('shikishaa launch', 'the trap house · 5 january', 'the trap house - 5 january', 'shikishaa launch · 5 january')
+       and id::text <> kid;
+  end if;
+end $$;
+
 insert into shikishaa.events (name, venue, area, starts_at, note, dj_name, status)
-select 'The Trap House · 5 January',
-       'The Trap House', 'Nairobi',
+select 'SHIKISHAA LAUNCH',
+       'Nairobi', 'Kenya',
        timestamptz '2027-01-05 18:00:00+03',
        '6PM till late · DJ Vicky · DJ Tendo · DJ Shiv · Free at the door',
        'DJ Vicky · DJ Tendo · DJ Shiv',
        'upcoming'
  where not exists (
    select 1 from shikishaa.events
-    where name = 'The Trap House · 5 January'
-      and starts_at = timestamptz '2027-01-05 18:00:00+03');
+    where lower(btrim(name)) = 'shikishaa launch');
+
+-- ---------------------------------------------------------------------------
+-- 1b. Remove test data from the live database
+-- ---------------------------------------------------------------------------
+alter table shikishaa.app_config add column if not exists sim_people integer not null default 0;
+update shikishaa.app_config set sim_people = 0;
+delete from shikishaa.presence where sim;
+
+do $$ begin
+  perform cron.unschedule('shk_sim_tick');
+exception when others then null; end $$;
+
+do $$ begin
+  if exists (select 1 from information_schema.columns
+              where table_schema = 'public' and table_name = 'shk_payments'
+                and column_name = 'is_test') then
+    execute 'delete from public.shk_payments where is_test';
+  end if;
+exception when others then null; end $$;
+
+do $$ begin
+  if exists (select 1 from information_schema.columns
+              where table_schema = 'public' and table_name = 'shk_experiences'
+                and column_name = 'is_sample') then
+    execute 'delete from public.shk_experiences where is_sample';
+  end if;
+exception when others then null; end $$;
+
+do $$ begin
+  if exists (select 1 from information_schema.columns
+              where table_schema = 'public' and table_name = 'shk_sponsored_experiences'
+                and column_name = 'is_sample') then
+    execute 'delete from public.shk_sponsored_experiences where is_sample';
+  end if;
+exception when others then null; end $$;
 
 -- ---------------------------------------------------------------------------
 -- 2. App install + QR scan attribution
@@ -266,7 +328,7 @@ grant execute on function public.shk_block_list(text)                to anon, au
 -- 8. Probes (read-only, safe to run again)
 -- ---------------------------------------------------------------------------
 select dj_name, venue, area from shikishaa.app_config order by id limit 1;
-select name, starts_at, dj_name, status from shikishaa.events order by starts_at desc limit 3;
+select name, venue, starts_at, dj_name, status from shikishaa.events order by starts_at desc limit 3;
 select public.shk_growth_public() as growth;
 select public.shk_block_list('probe-device-1234') as blocks;
 select public.shk_rl_hit('probe-device-1234', 'request') as rl_ok;

@@ -1,113 +1,175 @@
-# Shikishaa launch guide · The Trap House, Tuesday 5 January
+# Shikishaa launch guide · Shikishaa Launch, Tuesday 5 January
 
-Last updated: 29 December 2026. Event: **Tuesday 5 January 2027, 6PM till late, The Trap House, Nairobi. DJ Vicky · DJ Tendo · DJ Shiv.**
+Last updated: 29 December 2026. Event: **Shikishaa Launch · Tuesday 5 January 2027, 6PM till late, Nairobi. DJ Vicky · DJ Tendo · DJ Shiv.**
 
-The guest app is back to the full earlier version (tabs: Songs, Pulse, Chat, Shop, Create, Me; Events button in the header; staff test tools stay). The only new content in the app is the Trap House event with the new DJs in the Events list.
+You are the developer. Every file, SQL script and command is in this repo and in this guide. No outside developer is needed.
 
 ## 1. What is in the app now
 
-- **Full guest app** — all six tabs and the earlier screens are back. The 3-tab Request/Vote/Share screen is gone.
-- **Events** — the header button **📅 Events** opens the events list. The event **"The Trap House · 5 January"**, Tue 5 Jan, 6PM till late, The Trap House, Nairobi, with **DJ Vicky · DJ Tendo · DJ Shiv** is added by the SQL below. The placeholder show list also shows this event.
-- **Experience page** — `/experience.html` lists the same 5 Jan show with the three DJs.
-- **Kept from the earlier work** (does not change the app look): real checkout and splits, Serato/Rekordbox crate sync, install button, Street Colaa prize fix, M-Pesa edge functions.
-- **Staff test tools are still there** — Room simulation, Clear test data, Load demo data and the dashboard **Test run** panel were not removed. Keep them for staff use only; do not show them to guests.
-- **Not in the app now** — the Share card, Report/block buttons, guest rate limit check and app/QR growth panels are not on the screens. The SQL still creates the tables for them, so you can switch them on later.
-- `privacy.html` and `terms.html` still exist in the repo but are no longer linked from the app.
+- **Full guest app** — six tabs: Songs, Pulse, Chat, Shop, Create, Me. Events button in the header. Staff test tools stay in the console.
+- **Events tab** — shows **“Shikishaa Launch”**, Tue 5 Jan, 6PM till late, Nairobi, **DJ Vicky · DJ Tendo · DJ Shiv**, free at the door. “The Trap House” is not in the event name. The SQL adds the same event from the database.
+- **Share card** — in **Me → Share**: share room link, copy link, get the app, install and QR count line, links to **Privacy notice** and **Terms of use**, and **Report or block**. The privacy notice and terms are linked in **Me → Consent & privacy** too.
+- **Test data removed** — no sample show, no sample night, no “Demo money only” wallet, no “Load demo data” button. The SQL clears simulated phones, test payments and sample experiences from the database.
+- **Kept from earlier work** — real M-Pesa checkout and splits, Serato/Rekordbox crate sync, install button, Street Colaa prize.
+- **New from the roadmap** — follow DJs and artists (Events and Pulse, list in Me), event reminders (one hour before, on the phone), shared event links (`/?event=<id>`), install and QR scan counts, per-event copy link and a **Download night report** CSV button in the venue dashboard.
 
-## 2. Step by step: make the app live and ready
+## 2. All the codes to put into Supabase
 
-Do these in order. Steps 1–6 are one-time setup. Step 7 is the rehearsal.
+Open Supabase → project `eygqsukulturxmbjhaxq`.
 
-| # | Step | Where | Time |
-|---|---|---|---|
-| 1 | Run the SQL files | Supabase SQL editor | 15 min |
-| 2 | Set the edge function secrets | Supabase Edge Functions → Secrets | 10 min |
-| 3 | Register the M-Pesa till | `/venue-dashboard` | 5 min |
-| 4 | Set the Daraja callback URL | Safaricom Daraja portal | 5 min |
-| 5 | Schedule two timed jobs | Supabase Cron | 10 min |
-| 6 | Deploy the site and check it | Cloudflare (auto from GitHub push) | 5 min |
-| 7 | Make ONE real KSh 10 payment | Live site, your phone | 10 min |
-| 8 | Rehearse: phones, network, laptop, TV | Venue, Monday 4 Jan | 1–2 hours |
-| 9 | Print the backup request sheet | Venue desk | 10 min |
+### 2.1 SQL — one file with everything
 
-### Step 1 — Run the SQL
+Open **SQL Editor → New query**. Paste the whole of `sql/SUPABASE_SETUP_ALL.sql` and press **Run**. It has all 16 migration files in order, ending with `2026-12-29_launch_ready.sql` and `2026-12-29_roadmap.sql`. Each section is marked `-- FILE: sql/...`.
 
-Open Supabase → project `eygqsukulturxmbjhaxq` → SQL Editor → New query. Paste and run each file in this order. Each file is safe to run again.
+If the editor rejects the size, run these files one by one in this order (all are in `sql/`):
 
-1. `sql/2026-12-24_roster_cleanup.sql` — removes the old stage roster.
-2. `sql/2026-12-24_street_colaa.sql` — Street Colaa prize and winner gate.
-3. `sql/2026-12-29_launch_ready.sql` — sets the room DJ to DJ Vicky, adds the **5 January** event with DJ Vicky · DJ Tendo · DJ Shiv, and sets prizes "by The Trap House".
+1. `shikishaa_network.sql`
+2. `2026-12-07_pay_and_merch.sql`
+3. `2026-12-08_money_ledger.sql`
+4. `2026-12-08b_test_experiences.sql`
+5. `2026-12-14_event_grants.sql`
+6. `2026-12-15_experience_api.sql`
+7. `2026-12-16_autonomy.sql`
+8. `2026-12-16_lock_ai_rpc.sql`
+9. `2026-12-17_live_room.sql`
+10. `2026-12-22_stage_roster.sql`
+11. `2026-12-24_checkout_payouts_autopilot.sql`
+12. `2026-12-24_splits_and_stk.sql`
+13. `2026-12-24_roster_cleanup.sql`
+14. `2026-12-24_street_colaa.sql`
+15. `2026-12-29_launch_ready.sql`
+16. `2026-12-29_roadmap.sql`
 
-After the run, check the last probes:
+If you ran the SQL before 29 Dec, run `2026-12-29_launch_ready.sql` and `2026-12-29_roadmap.sql` again. Both are safe to repeat.
+
+Check the probes at the end of `2026-12-29_launch_ready.sql`:
 
 - `dj_name` = `DJ Vicky`, venue = `The Trap House`.
-- The event `The Trap House · 5 January` has `starts_at` = 5 Jan 2027, 18:00 (+03).
-- The site `/` → **📅 Events** shows the 5 Jan event with the three DJs.
-- The stage list shows only MWAOO AHUH, Baldcult and Mlami Official.
+- Event `SHIKISHAA LAUNCH` has `starts_at` = 5 Jan 2027, 18:00 (+03), venue `Nairobi`, no old Trap House launch row as `upcoming` or `live`.
+- Growth, blocks and rate-limit probes answer with no error.
+- Roadmap probes: `shk_follow_list('probe-device-1234')` and `shk_reminder_list('probe-device-1234')` return `[]`.
+- The stage roster has only MWAOO AHUH, Baldcult and Mlami Official.
+- `simulated_phones_left` = 0.
 
-If you already ran `2026-12-29_launch_ready.sql` before 29 Dec, run it again. The new copy does not revoke the staff test tools.
+### 2.2 Edge Function secrets
 
-### Step 2 — Set the edge function secrets
+Supabase → **Edge Functions → Secrets**. Add each name below. Values stay only in Supabase, never in a file or in chat.
 
-Supabase → Edge Functions → Secrets. Add:
+| Secret name | Value |
+|---|---|
+| `MPESA_ENV` | `production` (use `sandbox` only for Daraja sandbox tests) |
+| `MPESA_KEY` | Daraja consumer key |
+| `MPESA_SECRET` | Daraja consumer secret |
+| `MPESA_PASSKEY` | Lipa na M-Pesa Online passkey |
+| `MPESA_CALLBACK_SECRET` | long random string (32+ characters) |
+| `MPESA_PHONE_PEPPER` | another long random string |
+| `MPESA_TEST_MODE` | `false` |
+| `QUERY_SECRET` | long random string |
+| `EXPIRE_SECRET` | long random string |
+| `PAYOUT_SECRET` | long random string |
+| `AUTOPILOT_SECRET` | long random string |
+| `APP_ORIGINS` | `https://realshikishaa-site.trapshikishaa.workers.dev` |
+| `MPESA_SHORTCODE` | till number (optional fallback if you do not register the till in the dashboard) |
+| `MPESA_TYPE` | `CustomerBuyGoodsOnline` for a Buy Goods till (optional fallback) |
+| `MPESA_TILL` | till number (optional fallback) |
+| `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_ENV`, `KES_PER_USD` | optional, only if you switch on PayPal (`PAYPAL_ENV=live`) |
+| `PAYSTACK_SECRET_KEY`, `FLUTTERWAVE_SECRET_KEY` | optional, only if you switch on card or bank checkout |
+| `BANK_*` | optional, only for bank transfer details |
+| `MPESA_B2C_*` | optional, only for automatic M-Pesa payouts |
 
-- `MPESA_ENV=production`
-- `MPESA_KEY` — Daraja consumer key
-- `MPESA_SECRET` — Daraja consumer secret
-- `MPESA_PASSKEY` — Lipa na M-Pesa Online passkey
-- `MPESA_CALLBACK_SECRET` — a long random string
-- `MPESA_PHONE_PEPPER` — another long random string
-- `MPESA_TEST_MODE=false`
-- `QUERY_SECRET`, `EXPIRE_SECRET`, `PAYOUT_SECRET`, `AUTOPILOT_SECRET` — long random strings
-- `APP_ORIGINS=https://realshikishaa-site.trapshikishaa.workers.dev`
+Make a random string on your own computer with `openssl rand -hex 32`. Use a different string for every secret.
 
-Never put these keys in a file or in chat.
+### 2.3 Edge Functions to deploy
 
-### Step 3 — Register the M-Pesa till
+Deploy these functions from the Supabase dashboard or CLI if a change is not live yet:
 
-1. Open `https://realshikishaa-site.trapshikishaa.workers.dev/venue-dashboard`.
-2. Sign in with the venue manager account.
-3. Open **M-Pesa · Buy Goods till**.
-4. Enter your till number and tap **Register till & go live**.
-5. Add stakeholder names and M-Pesa numbers in **Stakeholders** if you want automatic payouts.
+`checkout-create`, `checkout-status`, `stk-push`, `mpesa-callback`, `stk-query`, `expire-pending`, `mpesa-b2c-callback`, `hourly-payout`, `night-autopilot`, `health`.
 
-### Step 4 — Set the callback URL in Daraja
+### 2.4 Daraja callback URL
 
-In the Safaricom Daraja portal, open your app → Lipa na M-Pesa Online → Callback URL:
+Safaricom Daraja portal → your app → Lipa na M-Pesa Online → Callback URL:
 
 ```
 https://eygqsukulturxmbjhaxq.supabase.co/functions/v1/mpesa-callback?k=<MPESA_CALLBACK_SECRET>
 ```
 
-Use the exact same value as the `MPESA_CALLBACK_SECRET` secret. Callbacks with a wrong secret are refused.
+Use the exact same value as the `MPESA_CALLBACK_SECRET` secret.
 
-### Step 5 — Schedule the timed jobs
+### 2.5 Two timed jobs (Supabase Cron)
 
-Supabase → Cron (or any free uptime pinger):
+Supabase → **Database → Cron** (or SQL editor). Replace `YOUR_QUERY_SECRET` and `YOUR_EXPIRE_SECRET` with the values you saved in Supabase secrets:
 
-- `stk-query` every 2 minutes — checks pending M-Pesa payments.
-- `expire-pending` every 5 minutes — closes payments that were never paid.
+```sql
+select cron.schedule(
+  'shk_stk_query',
+  '*/2 * * * *',
+  $$select net.http_post(
+      url := 'https://eygqsukulturxmbjhaxq.supabase.co/functions/v1/stk-query?k=YOUR_QUERY_SECRET',
+      headers := '{"Content-Type":"application/json"}'::jsonb,
+      body := '{}'::jsonb)$$
+);
 
-### Step 6 — Deploy and check the site
+select cron.schedule(
+  'shk_expire_pending',
+  '*/5 * * * *',
+  $$select net.http_post(
+      url := 'https://eygqsukulturxmbjhaxq.supabase.co/functions/v1/expire-pending?k=YOUR_EXPIRE_SECRET',
+      headers := '{"Content-Type":"application/json"}'::jsonb,
+      body := '{}'::jsonb)$$
+);
+```
 
-The static site has no build step. A push to `real` `master` updates Cloudflare Workers in about 30 seconds. Check:
+Check the jobs exist:
+
+```sql
+select jobname, schedule from cron.job order by jobname;
+```
+
+### 2.6 Register the M-Pesa till
+
+1. Open `https://realshikishaa-site.trapshikishaa.workers.dev/venue-dashboard`.
+2. Sign in with the venue manager account.
+3. Open **M-Pesa · Buy Goods till**.
+4. Enter your till number and tap **Register till & go live**.
+5. Add stakeholder names and M-Pesa numbers in **Stakeholders** if you want payouts recorded there.
+
+## 3. Step by step: make the app live and ready
+
+| # | Step | Where | Time |
+|---|---|---|---|
+| 1 | Run `sql/SUPABASE_SETUP_ALL.sql` | Supabase SQL editor | 15 min |
+| 2 | Set the Edge Function secrets (2.2) and deploy functions (2.3) | Supabase | 15 min |
+| 3 | Register the M-Pesa till (2.6) | `/venue-dashboard` | 5 min |
+| 4 | Set the Daraja callback URL (2.4) | Daraja portal | 5 min |
+| 5 | Schedule the two timed jobs (2.5) | Supabase Cron | 10 min |
+| 6 | Check the live site | Cloudflare Workers (auto from GitHub push) | 5 min |
+| 7 | Make ONE real KSh 10 payment | Live site, your phone | 10 min |
+| 8 | Rehearse: phones, network, laptop, TV | Venue, Monday 4 Jan | 1–2 hours |
+| 9 | Print the backup request sheet | Venue desk | 10 min |
+
+### Check the live site (step 6)
+
+The static site has no build step. A push to `real` `master` updates Cloudflare Workers in about 30–60 seconds. Then check:
 
 1. `https://realshikishaa-site.trapshikishaa.workers.dev/?venue=trap-house` loads with no page errors on a phone.
-2. **📅 Events** shows "The Trap House · 5 January", Tue 5 Jan, 6PM till late, DJ Vicky · DJ Tendo · DJ Shiv.
-3. The **Install** button shows.
-4. The wall `/wall.html` shows the right sponsor line and QR.
-5. Print the poster and the QR. Use `/wall.html` to show the poster on the TV.
+2. **📅 Events** shows **Shikishaa Launch**, Tue 5 Jan, 6PM till late, Nairobi, DJ Vicky · DJ Tendo · DJ Shiv. No “The Trap House” in the event name.
+3. **Me → Share** card shows Share room link, Copy link, Get the app, Privacy notice and Terms of use. `/privacy.html` and `/terms.html` open.
+4. Pulse tab shows Follow buttons on artists. **Me → Following** lists them after tapping.
+5. **Remind me** on the event saves a reminder in **Me → Reminders**.
+6. The **Install** button shows.
+7. The wall `/wall.html` shows the right sponsor line and QR.
+8. Print the poster and the QR. Use `/wall.html` to show the poster on the TV.
 
-### Step 7 — Make one real KSh 10 payment
+### Make one real KSh 10 payment (step 7)
 
 1. On a phone, open the live site and send a KSh 10 boost (or tip) to yourself.
 2. Enter your M-Pesa PIN when the prompt comes.
 3. Check the app shows a receipt code and the dashboard shows the payment as **held** with the M-Pesa code.
 4. Refund the test payment in the dashboard.
 
-If the app says "M-Pesa is not switched on yet", a secret or the till is missing. If no prompt comes, check the callback URL and the Daraja passkey.
+If the app says “M-Pesa is not switched on yet”, a secret or the till is missing. If no prompt comes, check the callback URL and the Daraja passkey.
 
-## 3. Rehearsal plan (Monday 4 January)
+## 4. Rehearsal plan (Monday 4 January)
 
 ### Phones and network
 
@@ -117,20 +179,22 @@ If the app says "M-Pesa is not switched on yet", a secret or the till is missing
 - Request one song per phone. Check the DJ queue shows every request, ordered by votes.
 - On one phone, switch to airplane mode, request a song and vote, then switch back. The app saves the action and sends it when the signal returns. Check the DJ queue gets it once, not twice.
 - Turn Wi-Fi off and on again on another phone. The app must reconnect within a few seconds and show **LIVE** again.
-- Walk to the back of the room and outside. The app should show "Weak signal. Retrying…" and then recover.
+- Walk to the back of the room and outside. The app should show “Weak signal. Retrying…” and then recover.
 
 ### Votes and requests
 
 - Vote twice on the same song. The second tap must say the free vote is used.
 - Request the same song twice quickly. Check the queue does not break.
 - Vote for an artist twice. The second free vote must be refused (server limit: 8 votes per 15 minutes per phone).
+- Tap **Follow** on an artist and a DJ. Check they show in **Me → Following**. Tap again to unfollow.
+- Tap **Remind me** on the event. Check it shows in **Me → Reminders**. Tap again to switch it off.
 
 ### DJ laptop and TV
 
 - Open the DJ console on the real laptop in Chrome. Sign in with the DJ account.
 - Open `/wall.html` with the staff link on the TV (press F11 for full screen). Set browser zoom to 100%.
-- Set the TV and laptop to "do not sleep" and keep the laptop plugged in.
-- Request → vote → boost (KSh 10 test) → check the song rises in the queue → **Play** → check "Now playing" shows on the wall.
+- Set the TV and laptop to “do not sleep” and keep the laptop plugged in.
+- Request → vote → boost (KSh 10 test) → check the song rises in the queue → **Play** → check “Now playing” shows on the wall.
 - Send a shout-out. It must wait for **Approve** before it can show on the wall.
 - Approve a clean shout-out: it shows on the wall. Dismiss a rude one: it does not show.
 - Let the wall run through its rotation (panels, QR, poster). Check nothing is cut off.
@@ -138,9 +202,15 @@ If the app says "M-Pesa is not switched on yet", a secret or the till is missing
 ### Payments
 
 - KSh 10 boost: prompt arrives, enter PIN, receipt code shows in the app, payment is **held** in the dashboard.
-- Cancel a prompt: the app shows "Try again" and nothing is charged.
+- Cancel a prompt: the app shows “Try again” and nothing is charged.
 - Close the app before paying, then reopen: there must be no false receipt.
 - Refund the test payment in the dashboard.
+
+### Dashboard checks (as venue manager)
+
+- **Copy link** on the event copies `https://…/?event=<id>`. Open it on a phone: the Events sheet opens on Shikishaa Launch.
+- **Download night report** downloads a CSV with the night numbers.
+- **Refunds**, **Balances & payouts** and **Money tonight** show the test payment and the refund.
 
 ### Backup if the app fails
 
@@ -152,7 +222,7 @@ If the app says "M-Pesa is not switched on yet", a secret or the till is missing
 ### Printable backup request sheet
 
 ```
-SHIKISHAA BACKUP REQUEST SHEET · THE TRAP HOUSE · 5 JAN
+SHIKISHAA LAUNCH BACKUP REQUEST SHEET · 5 JAN
 Song .................................................  By ....................
 Song .................................................  By ....................
 Song .................................................  By ....................
@@ -163,48 +233,63 @@ Song .................................................  By ....................
 Song .................................................  By ....................
 ```
 
-## 4. Launch day (Tuesday 5 January)
+## 5. Launch day (Tuesday 5 January)
 
 | Time | Task |
 |---|---|
 | 4:00 PM | Power on laptop and TV. Open the DJ console and the wall. Check the internet. |
-| 4:30 PM | Check the live site on one phone. **📅 Events** must show tonight's show. Check the room says **LIVE**. |
+| 4:30 PM | Check the live site on one phone. **📅 Events** must show Shikishaa Launch tonight. Check the room says **LIVE**. |
 | 5:00 PM | DJ sound check. Print the backup sheet. Put the QR on the wall and at the door. |
 | 5:30 PM | One staff member sends a test request and votes. Check it shows on the DJ laptop. |
 | 6:00 PM | Open the room. Greet the first guests and help them scan the QR. |
 | During the night | Watch the dashboard for payments. Approve shout-outs on the DJ laptop. Keep the paper list ready. |
-| After the night | End the event in the dashboard. Check the money totals. Refund any failed payments. |
+| After the night | End the event in the dashboard. Download the night report. Check the money totals. Refund any failed payments. |
 
-## 5. Money needed to launch with confidence
+## 6. Money needed to launch with confidence
 
 Figures are approximate. Check current prices before paying. KSh shown at about KSh 130 = US$1.
 
 | Item | Cost | Needed for 5 Jan? |
 |---|---|---|
-| Supabase Pro | US$25/month (~KSh 3,250) | Recommended. The free tier works but pauses after a week of no use and has no daily backups |
+| Supabase Pro | US$25/month (~KSh 3,300) | Recommended. The free tier works but pauses after a week of no use and has no daily backups |
 | Cloudflare Workers (static site) | Free | Yes, free |
 | Domain (optional) | .com ~US$10–15/year (~KSh 1,300–2,000) or .co.ke ~KSh 1,000–1,500/year | No, the workers.dev link works. A domain looks better on the poster |
 | Safaricom Daraja / till | Free to register. Buy Goods till charges a small fee per transaction (check your tariff) | Yes |
 | M-Pesa B2C payouts (optional) | About KSh 25 per payout line (check Safaricom tariff) | Only for automatic payouts. Otherwise pay by hand from the dashboard |
 | PayPal | Free account; about 3.4% + fixed fee per sale | No |
 | Paystack / Flutterwave (cards, bank) | No monthly fee; about 2.9–3.8% per transaction | No |
-| Google Play developer account | US$25 one-time (~KSh 3,250) | No, not for 5 Jan |
-| Test data and a spare SIM | ~KSh 500–1,000 | Yes |
-| **Cash to run the launch** | **about KSh 4,000–5,000** with Supabase Pro and test data, or **about KSh 1,000** on free tiers | |
+| **Google Play developer account** | **US$25 one-time (~KSh 3,300)** | **No, not for 5 Jan.** Pay it when you start the Android closed test |
+| Test airtime, data and a spare SIM | ~KSh 1,000 | Yes |
+| Buffer for small fixes on launch week | ~KSh 1,000–2,000 | Yes |
+| **Cash to launch on 5 Jan with confidence** | **about KSh 6,500 (~US$50)** with Supabase Pro, a .co.ke domain, test airtime and a buffer. About **KSh 2,000–3,000 (~US$15–25)** on free tiers | |
+| **Total to add Google Play later** | **add US$25 (~KSh 3,300)** one-time, so about **KSh 10,000 (~US$77)** with the domain and Pro | |
 
-**If you pay a developer for the bigger roadmap** (accounts for every role, full refunds, self-service venues, artist following, reminders and rewards): 4–6 weeks of work for one developer. A realistic Kenyan range is KSh 150,000–450,000. Get a written scope and a fixed price per phase. Do not hold the 5 Jan launch for it.
+No developer fee is needed. You own and run the code.
 
-## 6. Android (Google Play)
+## 7. Android (Google Play)
 
-- Google Play needs a US$25 one-time developer account and a native wrapper (Trusted Web Activity) around the live site. Build it with PWABuilder or Bubblewrap.
+- Google Play needs a **US$25 one-time** developer account and a native wrapper (Trusted Web Activity) around the live site. Build it with PWABuilder or Bubblewrap.
 - New personal developer accounts must run a closed test with **12 testers for 14 days** before production. A 5 Jan Play release is not possible. Start the test after launch.
 - Needed before submission: privacy policy URL (`/privacy.html`), terms URL (`/terms.html`), data safety form, app icon and screenshots, and a signing key. Keep the keystore safe.
 
-## 7. Still open after launch (roadmap)
+## 8. Roadmap
 
-- One profile across venues with roles (guest, DJ, artist, venue manager).
-- Receipts, refunds, payout splits and reconciliation: finish the self-service flows.
-- Venue self-service setup, event calendar, per-event QR codes and nightly reports.
-- DJ and artist profiles, portfolios, availability and following.
-- Opt-in event reminders and return-visit rewards.
-- Android release.
+### Built in this update (29 Dec)
+
+- **Follow DJs and artists** — Follow button on the stage artist cards and on Score the set; your follows show in **Me → Following**; counts are kept in `shk_follows`.
+- **Event reminders** — **Remind me** on the launch event and on database events; a reminder shows on the phone one hour before the start (browser notification if allowed, in-app message always); stored in `shk_reminders`.
+- **Event share links** — **Share** on each event copies or shares `/?event=<id>`; that link opens the Events sheet on that event. The venue dashboard has **Copy link** for each event.
+- **Install and QR growth counts** — the app records installs and QR scans and shows the count on the Share card.
+- **Nightly report** — **Download night report** in the venue dashboard saves a CSV of the night.
+- **Guest safety** — Report and block from the Share card, with a server rate limit on reports.
+- **Privacy notice and terms of use** — linked in Me → Share and Me → Consent & privacy.
+- **Test data removed** — no sample show, sample night, demo wallet or demo loaders; the SQL clears test rows.
+
+### Still open after launch
+
+- One login profile across venues with roles (guest, DJ, artist, venue manager).
+- Full self-service refund requests and automatic payout runs for DJs and artists.
+- Venue self-service setup wizard, event calendar view and a QR code image per event (the link is ready; the image is not generated in the app yet).
+- DJ and artist profiles with portfolios and availability.
+- Return-visit rewards and opt-in SMS or WhatsApp reminders.
+- Android release on Google Play.

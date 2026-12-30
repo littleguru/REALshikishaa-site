@@ -469,7 +469,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <button class="wide" data-a="saveid">Save name</button>
 </section>
 <section class="card consent"><h2>Consent &amp; privacy</h2>
-<p class="priv">A privacy notice is not consent. Optional uses need a separate choice. Designed for the Kenya Data Protection Act, 2019.</p>
+<p class="priv">Read the <a href="/privacy.html" style="color:var(--g)">privacy notice</a> and <a href="/terms.html" style="color:var(--g)">terms of use</a>. A privacy notice is not consent. Optional uses need a separate choice. Kenya Data Protection Act, 2019.</p>
 <label class="opt"><input type="checkbox" id="c-wall"> Show my name or photo on a venue screen</label>
 <label class="opt"><input type="checkbox" id="c-hist"> Let friends see my participation history</label>
 <label class="opt"><input type="checkbox" id="c-art"> Opt in to artist messages</label>
@@ -478,13 +478,26 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <button class="pri wide" data-a="savecons">Save choices</button>
 <button class="wide" data-a="forget">Delete my data</button>
 </section>
-<section class="card"><h2>Wallet <small>Simulated ledger</small></h2>
-<div class="wal" id="wbal">KSh 0</div>
-<p class="mute" style="text-align:center">Demo money only. Same interfaces later map to M-PESA Daraja.</p>
-<div class="btnrow"><button class="pri sm" data-a="wtop">Top up 500</button><button class="sm" data-a="wtix">Buy ticket</button></div>
-<div id="wtx"></div>
+<section class="card g" id="sharec">
+<h2>Share <small>Bring your people into the room</small></h2>
+<p class="mute" style="margin:0 0 8px">Send the room link to your friends. They can request and vote from any phone. No sign-up.</p>
+<div class="btnrow"><button class="pri sm" data-a="share">Share room link</button><button class="sm" data-a="copylink">Copy link</button><button class="sm" data-a="sa-install">Get the app</button></div>
+<p class="priv" id="grwnote" style="margin:8px 0 0"></p>
+<p class="priv" style="margin:8px 0 0"><a href="/privacy.html" style="color:var(--g)">Privacy notice</a> · <a href="/terms.html" style="color:var(--g)">Terms of use</a></p>
+<details class="card" id="safetyc" style="margin-top:10px"><summary>Report or block</summary>
+<p class="priv">Report a request, a shout-out or a name. The venue team sees reports. Block a name to hide that person's posts on this phone.</p>
+<input id="rname" maxlength="30" placeholder="Name to block or report" autocomplete="off">
+<select id="rkind"><option value="name">Name or message</option><option value="song">Song request</option><option value="shout">Shout-out</option></select>
+<input id="rreason" maxlength="140" placeholder="What happened? (optional)">
+<div class="btnrow"><button class="sm pri" data-a="report">Report</button><button class="sm" data-a="block">Block name</button></div>
+<div id="blocklist" class="priv"></div></details>
 </section>
-<section class="card"><h2>Tickets</h2><div id="tixl"></div></section>
+<section class="card" id="followc">
+<h2>Following <small>DJs and artists you follow</small></h2>
+<div id="followlist"><p class="mute" style="margin:0">Follow DJs and artists from Events and Pulse. They show here.</p></div>
+<h2 style="margin-top:14px">Reminders <small>Shows you asked us to remind you about</small></h2>
+<div id="remlist"><p class="mute" style="margin:0">Tap “Remind me” on an event. We remind you on this phone one hour before it starts.</p></div>
+</section>
 <section class="card"><h2>Your night</h2><div id="myact"><p class="mute">Open a live room to load activity.</p></div></section>
 <section class="card"><h2>Staff</h2><p class="mute">DJ booth and venue tools.</p><button class="wide" data-a="dj">DJ / venue console</button></section>
 </div>
@@ -572,8 +585,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <label class="priv" for="seratoPrefix" style="display:block;margin-top:8px">Music folder inside your Serato library (for tracks without a file path)</label>
 <input id="seratoPrefix" value="Music" placeholder="Music or Music/Shikishaa" autocomplete="off">
 <p class="mute" id="seratostat" style="margin:6px 0 0;font-size:12px">Serato link: not yet. On the DJ laptop (Chrome or Edge), tap <b>Link Serato folder</b> and pick your <b>Music</b> or <b>_Serato_</b> folder once. Shikishaa then keeps <b>Subcrates/Shikishaa.crate</b> and <b>Subcrates/Shikishaa Queue.crate</b> in step with your crate and the crowd queue. Re-open the crate in Serato to see the change. Without the link, download the .crate or the .zip pack and drop it into Music/_Serato_/Subcrates.</p>
-<button class="wide" id="seedb" data-a="seed" hidden>Load demo data</button>
-<button class="wide" id="demor" data-a="demorole" hidden>Demo: view as venue manager</button></section>
+</section>
 </div>
 </div>
 </div>
@@ -740,9 +752,10 @@ function postTx(p){
  n.ledger.unshift(row);n.ids[idem]=row;saveNet(n);renderWallet();return row;
 }
 function renderWallet(){
- const n=ledger();$('#wbal').textContent=KES(bal());
- $('#wtx').innerHTML=n.ledger.slice(0,12).map(t=>`<div class="kv"><span>${esc(t.kind)} · ${esc(t.note||t.venue||'')}${t.hold?' · hold':''}</span><b>${t.signed>0?'+':''}${KES(t.signed)}</b></div>`).join('')||'<p class="mute">No movements yet.</p>';
- $('#tixl').innerHTML=n.tickets.map(t=>`<div class="row"><div class="mid"><b>${esc(t.venue)}</b><small>${esc(t.code)} · ${t.redeemed?'redeemed':'valid once'}</small></div>${t.redeemed?'':'<button class="sm" data-a="redeemt" data-id="'+esc(t.id)+'">Venue redeem</button>'}</div>`).join('')||'<p class="mute">No tickets yet.</p>';
+ const n=ledger(),wb=$('#wbal'),wt=$('#wtx'),tx=$('#tixl');
+ if(wb)wb.textContent=KES(bal());
+ if(wt)wt.innerHTML=n.ledger.slice(0,12).map(t=>`<div class="kv"><span>${esc(t.kind)} · ${esc(t.note||t.venue||'')}${t.hold?' · hold':''}</span><b>${t.signed>0?'+':''}${KES(t.signed)}</b></div>`).join('')||'<p class="mute">No movements yet.</p>';
+ if(tx)tx.innerHTML=n.tickets.map(t=>`<div class="row"><div class="mid"><b>${esc(t.venue)}</b><small>${esc(t.code)} · ${t.redeemed?'redeemed':'valid once'}</small></div>${t.redeemed?'':'<button class="sm" data-a="redeemt" data-id="'+esc(t.id)+'">Venue redeem</button>'}</div>`).join('')||'<p class="mute">No tickets yet.</p>';
 }
 function buyTicket(){
  const v=currentVenue();if(!v){toast('Enter a venue first.');return}
@@ -775,12 +788,61 @@ function paintConnect(){
  $('#xdedl').innerHTML=n.deds.slice(0,8).map(d=>`<div class="row"><div class="mid"><b>${esc(d.song)}</b><small>For ${esc(d.to)} @ ${esc((VENUES.find(v=>v.id===d.venue)||{}).name||d.venue)}</small></div></div>`).join('');
  $('#giftl').innerHTML=n.gifts.slice().reverse().map(g=>`<div class="row"><div class="mid"><b>${KES(g.amount)} for ${esc(g.to)}</b><small>${esc(g.code)} · ${esc((VENUES.find(v=>v.id===g.venue)||{}).name||'')} · ${g.redeemed?'used':'unredeemed'}</small></div>${g.redeemed?'':'<button class="sm" data-a="redeemg" data-id="'+esc(g.id)+'">Venue confirm</button>'}</div>`).join('');
 }
-/* ---- shows: the sample show is a placeholder until the club adds its own. ---- */
-const SAMPLE_SHOWS=[{id:'launch-5-jan',name:'The Trap House · 5 January',date:'Tue 5 Jan',time:'6PM till late',venue:'The Trap House, Nairobi',line:['DJ Vicky','DJ Tendo','DJ Shiv'],ticket:'Free at the door',sample:true}];
+/* ---- shows: the Shikishaa Launch. The venue adds more shows in the venue dashboard. ---- */
+const SAMPLE_SHOWS=[{id:'launch-5-jan',key:'launch-5-jan',name:'Shikishaa Launch',date:'Tue 5 Jan',time:'6PM till late',venue:'Nairobi',line:['DJ Vicky','DJ Tendo','DJ Shiv'],ticket:'Free at the door',starts:'2027-01-05T18:00:00+03:00'}];
 function paintShows(){
  const el=$('#showlist');if(!el)return;
- el.innerHTML=SAMPLE_SHOWS.map(s=>`<div class="row" style="align-items:flex-start"><div class="mid"><b>${esc(s.name)}</b><small>${esc(s.date)} · ${esc(s.time)} · ${esc(s.venue)}</small><small class="mute">${esc(s.line.join(' · '))}</small><small style="color:var(--g)">${esc(s.ticket)}</small></div><span class="chip">${s.sample?'SAMPLE':esc(s.date)}</span></div>`).join('')
- +'<p class="priv" style="margin:8px 0 0">This is a sample show. The venue adds real shows in the venue dashboard, and they show here and on the wall.</p>';
+ el.innerHTML=SAMPLE_SHOWS.map(s=>{const rem=REMINDERS.has(String(s.key));return `<div class="row" style="align-items:flex-start"><div class="mid"><b>${esc(s.name)}</b><small>${esc(s.date)} · ${esc(s.time)} · ${esc(s.venue)}</small><small class="mute">${esc(s.line.join(' · '))}</small><small style="color:var(--g)">${esc(s.ticket)}</small><div class="btnrow" style="margin-top:6px"><button class="sm${rem?' on':''}" data-a="evremind" data-key="${esc(s.key)}" data-name="${esc(s.name)}" data-starts="${esc(s.starts)}">${rem?'✓ Reminder on':'🔔 Remind me'}</button></div></div><span class="chip">${esc(s.date)}</span></div>`}).join('')
+ +'<p class="priv" style="margin:8px 0 0">Doors open at 6PM. Free entry. The DJs play till late.</p>';
+}
+/* ---- share card helpers: follow, reminders, reports, blocks, growth ---- */
+const BLOCKED=new Set(),FOLLOWS=new Set(),REMINDERS=new Set();let REM_LIST=[],followCounts={};
+const followKey=(k,n)=>k+':'+String(n||'').trim();
+const evKey=e=>String(e.id!=null?e.id:(e.key!=null?e.key:(e.name||'')));
+async function rlHit(action){try{const r=await rpc('rl_hit',{p_device:DEV,p_action:action});return !r||r.ok!==false}catch(e){return true}}
+async function loadBlocks(){const box=$('#blocklist');try{const a=await rpc('block_list',{p_device:DEV});BLOCKED.clear();(Array.isArray(a)?a:[]).forEach(x=>{const n=String(x&&x.name||x||'').toLowerCase();if(n)BLOCKED.add(n)});if(box)box.textContent=BLOCKED.size?'Blocked on this phone: '+[...BLOCKED].join(', '):''}catch(e){if(box)box.textContent=''}}
+async function growthUI(){const n=$('#grwnote');if(!n)return;try{const g=await rpc('growth_public');if(g)n.textContent=(g.installs||0)+' phone'+(g.installs===1?'':'s')+' have the app · '+(g.scans||0)+' QR scan'+(g.scans===1?'':'s');}catch(e){}}
+function growthHit(kind,source){try{rpc('growth_hit',{p_device:DEV,p_kind:kind,p_source:source||'qr'}).then(()=>growthUI()).catch(()=>{})}catch(e){}}
+async function loadFollows(){
+ try{const a=await rpc('follow_list',{p_device:DEV});FOLLOWS.clear();(Array.isArray(a)?a:[]).forEach(x=>{if(x&&x.kind&&x.name)FOLLOWS.add(followKey(x.kind,x.name))});}catch(e){}
+ try{followCounts=await rpc('follow_counts')||{};}catch(e){}
+ paintFollows();
+}
+function paintFollows(){
+ const el=$('#followlist');if(!el)return;
+ const list=[...FOLLOWS].map(s=>{const i=s.indexOf(':');return{kind:s.slice(0,i),name:s.slice(i+1)}});
+ el.innerHTML=list.length?list.map(f=>`<div class="row"><div class="mid"><b>${esc(f.name)}</b><small>${f.kind==='dj'?'DJ':'Artist'}</small></div><button class="sm" data-a="follow" data-kind="${esc(f.kind)}" data-name="${esc(f.name)}">Unfollow</button></div>`).join(''):'<p class="mute" style="margin:0">Follow DJs and artists from Events and Pulse. They show here.</p>';
+}
+async function toggleFollow(kind,name){
+ const key=followKey(kind,name);
+ try{const r=await rpc('follow_toggle',{p_device:DEV,p_kind:kind,p_name:name});
+  if(r&&r.following){FOLLOWS.add(key);toast('Following '+name+'.')}else{FOLLOWS.delete(key);toast('Unfollowed '+name+'.')}
+  paintFollows();render();
+ }catch(e){toast('Could not save that follow. Try again.')}
+}
+async function loadReminders(){
+ try{const a=await rpc('reminder_list',{p_device:DEV});REMINDERS.clear();REM_LIST=Array.isArray(a)?a:[];REM_LIST.forEach(x=>REMINDERS.add(String(x.event_key)));}catch(e){}
+ paintReminders();paintShows();
+}
+function paintReminders(){
+ const el=$('#remlist');if(!el)return;
+ el.innerHTML=REM_LIST.length?REM_LIST.map(x=>`<div class="row"><div class="mid"><b>${esc(x.event_name)}</b><small>${x.starts_at?esc(fmtWhen(x.starts_at)):esc(x.event_key)}</small></div><button class="sm" data-a="evremind" data-key="${esc(x.event_key)}" data-name="${esc(x.event_name)}" data-starts="${esc(x.starts_at||'')}">Off</button></div>`).join(''):'<p class="mute" style="margin:0">Tap “Remind me” on an event. We remind you on this phone one hour before it starts.</p>';
+}
+async function toggleReminder(key,name,starts){
+ const on=REMINDERS.has(String(key));
+ if(!on&&'Notification' in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}
+ try{const r=await rpc('reminder_toggle',{p_device:DEV,p_event_key:String(key),p_event_name:name||'',p_starts:starts||null});
+  if(r&&r.on)REMINDERS.add(String(key));else REMINDERS.delete(String(key));
+  toast(r&&r.on?'Reminder on. We will remind you one hour before.':'Reminder off.');
+  await loadReminders();renderOverlay();
+ }catch(e){toast('Could not save that reminder. Try again.')}
+}
+async function checkReminders(){
+ try{const due=await rpc('reminder_due',{p_device:DEV});if(!Array.isArray(due)||!due.length)return;
+  due.forEach(x=>{const msg='Starting soon: '+x.event_name+(x.starts_at?' at '+fmtWhen(x.starts_at):'');toast(msg);
+   try{if('Notification' in window&&Notification.permission==='granted')new Notification('Shikishaa',{body:msg,icon:'/icon-192.png'})}catch(e){}});
+  await loadReminders();
+ }catch(e){}
 }
 /* ---- patron radar
  ----
@@ -897,7 +959,7 @@ const xpGoalName=id=>({participation:'more people join',revenue:'more sales',awa
 const xpKpiName=id=>({entries:'people taking part',spend:'sales (KSh)',votes:'votes',shares:'shares',returns:'return visits'}[id]||id||'people taking part');
 function xpJoinCard(x){
  const live=x.status==='live';
- return `<div class="xpcard" style="--edge:${esc(((x.palette||'#b026ff').split(',')[0]))}"><div class="toprow"><b>${esc(x.title)}</b>${live?'<span class="live" style="font-size:10px;padding:4px 8px">LIVE</span>':''}${x.is_sample?'<span class="chip">SAMPLE</span>':''}</div><small>${esc(x.theme_label||xpCulName(x.theme))}${x.venue?' · '+esc(x.venue):''}${x.sponsor?' · prizes by The Trap House':''}</small>${x.brief?`<p style="margin:6px 0 0">${esc(x.brief)}</p>`:''}<div class="chips"><span class="chip">👥 <b>${Number(x.people||0)}</b> joined</span><span class="chip">code <b>${esc(x.code||'')}</b></span></div><button class="pri sm" data-a="xpjoin" data-code="${esc(x.code||'')}">Join · one tap</button></div>`;
+ return `<div class="xpcard" style="--edge:${esc(((x.palette||'#b026ff').split(',')[0]))}"><div class="toprow"><b>${esc(x.title)}</b>${live?'<span class="live" style="font-size:10px;padding:4px 8px">LIVE</span>':''}</div><small>${esc(x.theme_label||xpCulName(x.theme))}${x.venue?' · '+esc(x.venue):''}${x.sponsor?' · prizes by The Trap House':''}</small>${x.brief?`<p style="margin:6px 0 0">${esc(x.brief)}</p>`:''}<div class="chips"><span class="chip">👥 <b>${Number(x.people||0)}</b> joined</span><span class="chip">code <b>${esc(x.code||'')}</b></span></div><button class="pri sm" data-a="xpjoin" data-code="${esc(x.code||'')}">Join · one tap</button></div>`;
 }
 function paintXpLists(){
  const opts=[...xpMine,...xpLive].filter((x,i,a)=>x.id&&a.findIndex(y=>y.id===x.id)===i);
@@ -912,7 +974,7 @@ function paintSponsors(){
 }
 function paintXp(){
  const API=xpApi();if(!API)return;
- API.listLive().then(list=>{xpLive=Array.isArray(list)?list:[];const el=$('#xp-live');if(el)el.innerHTML=xpLive.length?xpLive.map(xpJoinCard).join(''):'<p class="mute" style="margin:8px 0 0">No live experiences right now. Create one below.</p>';paintXpLists()}).catch(()=>{const el=$('#xp-live');if(el)el.innerHTML='<p class="mute" style="margin:8px 0 0">The live list is not reachable right now.</p>'});
+ API.listLive().then(list=>{xpLive=(Array.isArray(list)?list:[]).filter(x=>x&&!x.is_sample);const el=$('#xp-live');if(el)el.innerHTML=xpLive.length?xpLive.map(xpJoinCard).join(''):'<p class="mute" style="margin:8px 0 0">No live experiences right now. Create one below.</p>';paintXpLists()}).catch(()=>{const el=$('#xp-live');if(el)el.innerHTML='<p class="mute" style="margin:8px 0 0">The live list is not reachable right now.</p>'});
  API.mine().then(list=>{xpMine=Array.isArray(list)?list:[];paintXpLists()}).catch(()=>{});
  API.campaigns().then(list=>{xpCampaigns=Array.isArray(list)?list:[];paintXpLists()}).catch(()=>{});
  API.sponsored().then(list=>{xpSponsors=Array.isArray(list)?list:[];paintSponsors()}).catch(()=>{const box=$('#xp-splist');if(box)box.innerHTML='<p class="mute" style="margin:8px 0 0">Sponsored experiences are not reachable right now.</p>'});
@@ -1065,8 +1127,8 @@ function render(){
   /* Stage cards come from the database roster (name, index and count), never from a hard-coded list.
     Each vote is sent by artist name, so it always lands on the artist the guest sees. */
  const stg=Object.values(stage).filter(x=>x&&x.name).sort((a,b)=>((b.n||0)-(a.n||0))||((a.idx||0)-(b.idx||0))),mxs=Math.max(1,stg.length?stg[0].n:0);
- $('#stg').innerHTML=stg.length?stg.map((se,r)=>{const n=se.n||0,nm=se.name,ix=se.idx!=null?se.idx:0,f=voted.has('N'+nm);return `<div class="ac${r===0&&n>0?' lead':''}" data-a="prof" data-name="${esc(nm)}" role="link" tabindex="0" aria-label="Open the ${esc(nm)} profile">${avatar(nm,'')}<b>${esc(nm)}</b><small>${n} vote${n==1?'':'s'}${r===0&&n>0?' · 🔥 leading':''}</small><div class="bt"><button class="vote sm${f?' on':''}" data-a="svote" data-name="${esc(nm)}" data-idx="${ix}">${f?'✓':'VOTE'}</button><button class="pri sm" data-a="stage" data-name="${esc(nm)}" data-idx="${ix}" aria-label="Boost ${esc(nm)} for KSh 50 a vote">Boost</button><button class="sm k" data-a="atip" data-name="${esc(nm)}" aria-label="Tip ${esc(nm)} with M-Pesa">❤</button></div>
-<div class="bt" style="margin-top:6px"><button class="sm" data-a="prof" data-name="${esc(nm)}" style="flex:1">Profile →</button></div></div>`}).join(''):'<p class="mute">The artist roster is loading. Refresh in a moment.</p>';
+ $('#stg').innerHTML=stg.length?stg.map((se,r)=>{const n=se.n||0,nm=se.name,ix=se.idx!=null?se.idx:0,f=voted.has('N'+nm),fol=FOLLOWS.has('artist:'+nm);return `<div class="ac${r===0&&n>0?' lead':''}" data-a="prof" data-name="${esc(nm)}" role="link" tabindex="0" aria-label="Open the ${esc(nm)} profile">${avatar(nm,'')}<b>${esc(nm)}</b><small>${n} vote${n==1?'':'s'}${r===0&&n>0?' · 🔥 leading':''}</small><div class="bt"><button class="vote sm${f?' on':''}" data-a="svote" data-name="${esc(nm)}" data-idx="${ix}">${f?'✓':'VOTE'}</button><button class="pri sm" data-a="stage" data-name="${esc(nm)}" data-idx="${ix}" aria-label="Boost ${esc(nm)} for KSh 50 a vote">Boost</button><button class="sm k" data-a="atip" data-name="${esc(nm)}" aria-label="Tip ${esc(nm)} with M-Pesa">❤</button></div>
+<div class="bt" style="margin-top:6px"><button class="sm" data-a="prof" data-name="${esc(nm)}" style="flex:1">Profile →</button><button class="sm${fol?' on':''}" data-a="follow" data-kind="artist" data-name="${esc(nm)}" aria-label="Follow ${esc(nm)}" title="${fol?'Following':'Follow'} ${esc(nm)}">${fol?'★':'☆'}</button></div></div>`}).join(''):'<p class="mute">The artist roster is loading. Refresh in a moment.</p>';
  $('#lb').innerHTML=stg.map((se,r)=>{const n=se.n||0;return `<div class="row"><div class="rk">${r+1}</div><div class="mid"><b>${esc(se.name)}</b><div class="heat"><i style="width:${Math.round(100*n/mxs)}%"></i></div></div><div class="hot"><b>${n}</b><small>votes</small></div></div>`}).join('');
  $('#mainc').innerHTML=mainc?`${avatar(mainc.name,'lg')}<div style="flex:1;min-width:0"><div class="lbl">TONIGHT'S MAIN CHARACTER</div><h3>${esc(mainc.name)}</h3><p>${esc(mainc.occ)}</p><p class="gold">${mainc.h?mainc.h+' ❤ · ':''}${mainc.g?KES(mainc.g)+' in gifts · ':''}${mainc.n||0} gift${mainc.n==1?'':'s'}</p><button class="pri sm" data-a="tipmain" data-name="${esc(mainc.name)}" style="margin-top:8px">Tip ${esc(mainc.name)} with M-Pesa</button></div>`:`<div style="flex:1"><div class="lbl">TONIGHT'S MAIN CHARACTER</div><h3>Could be you</h3><p>Add a celebration and get gifted to the top.</p></div>`;
  $('#cel').innerHTML=Object.entries(celebs).sort((a,b)=>b[1].t-a[1].t).map(([id,c])=>`<div class="row cel${fresh('c'+id)}">${avatar(c.name,'')}<div class="mid"><b>${esc(c.name)}</b><small>${esc(c.occ)} · ${c.n||0} gift${c.n==1?'':'s'}${c.g?' · '+KES(c.g):''}</small></div><button class="heart sm${myHearts.has(id)?' on':''}" data-a="heart" data-id="${esc(id)}">❤ ${c.h||0}</button><button class="pri sm" data-a="gift" data-id="${esc(id)}">🎁</button></div>`).join('')||'<p class="mute">No celebrations yet. Be the first!</p>';
@@ -1091,7 +1153,6 @@ function render(){
  const smx=Math.max(1,...d.stage.map(s=>s.n));
  $('#djstg').innerHTML=d.stage.slice().sort((a,b)=>b.n-a.n).map((s,r)=>`<div class="row">${avatar(s.name,'')}<div class="mid"><b>${esc(s.name)}</b><small>${s.n} stage votes · ${s.paid_shouts} paid shout-out${s.paid_shouts==1?'':'s'}</small><div class="heat"><i style="width:${Math.round(100*s.n/smx)}%"></i></div></div><div class="hot"><b style="font-size:17px">${KES(s.earned)}</b><small>earned</small></div></div>`).join('');
  $('#crateinfo').textContent=(C.crate||CRATE.length)?((C.crate||CRATE.length)+' tracks in the crate.'):'No crate loaded yet.';
- $('#seedb').hidden=pm!=='sim';
 }
 function applyKill(){
  const off=cfg.live===false;
@@ -1562,6 +1623,7 @@ async function request(title,artist,did,bpm,cover){
   }catch(e){}
  }
  try{
+  if(!(await rlHit('request'))){toast('Too many requests from this phone. Wait a few minutes, then try again.');return}
   const r=await rpcQ('submit_request',{p_device:DEV,p_title:title,p_artist:artist||'',p_bpm:b,p_cover:cover||null,p_ded:($('#ded').value.trim()||null)});
   if(r.queued){toast('Saved. Sending when your signal returns.');return}
   $('#ded').value='';voted.add(r.id);saveVoted();
@@ -1762,7 +1824,7 @@ const p2=n=>String(n).padStart(2,'0');
 const cdHtml=ms=>{const p=cdParts(ms);return `<div class="cd">${p.d?`<div><b>${p.d}</b><small>DAYS</small></div>`:''}<div><b>${p2(p.h)}</b><small>HRS</small></div><div><b>${p2(p.m)}</b><small>MIN</small></div><div><b>${p2(p.s)}</b><small>SEC</small></div></div>`};
 const fmtWhen=iso=>new Date(iso).toLocaleString('en-KE',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Africa/Nairobi'});
 const whenTxt=e=>{if(e.live||e.status==='live')return '<span class="livetag">LIVE NOW</span>';const ms=new Date(e.starts)-Date.now();if(ms<=0)return 'Starting soon';const p=cdParts(ms);return p.d?`in ${p.d}d ${p.h}h`:`in ${p.h}h ${p.m}m`};
-const eventRows=l=>l.length?l.map(e=>`<div class="evr">${avatar(e.venue,'')}<div class="mid"><b>${esc(e.name)}</b><small>${esc(e.venue)} · ${esc(e.area)} · DJ ${esc(e.dj)}</small><small>${esc(fmtWhen(e.starts))}${e.note?' · '+esc(e.note):''}</small></div><div class="when">${whenTxt(e)}</div></div>`).join(''):'<p class="mute">No events scheduled yet. Check back soon.</p>';
+const eventRows=l=>l.length?l.map(e=>{const k=evKey(e),rem=REMINDERS.has(k),st=e.starts||e.starts_at||'',nm=e.name||'Shikishaa Launch';return `<div class="evr" id="ev-${esc(k)}">${avatar(e.venue||nm,'')}<div class="mid"><b>${esc(nm)}</b><small>${esc(e.venue||'')}${e.area?' · '+esc(e.area):''}${e.dj?' · DJ '+esc(e.dj):''}</small><small>${esc(fmtWhen(e.starts))}${e.note?' · '+esc(e.note):''}</small><div class="btnrow" style="margin-top:6px"><button class="sm${rem?' on':''}" data-a="evremind" data-key="${esc(k)}" data-name="${esc(nm)}" data-starts="${esc(st)}">${rem?'✓ Reminder on':'🔔 Remind me'}</button><button class="sm" data-a="evshare" data-key="${esc(k)}" data-name="${esc(nm)}">Share</button></div></div><div class="when">${whenTxt(e)}</div></div>`}).join(''):'<p class="mute">No events scheduled yet. Check back soon.</p>';
 async function loadEvents(){try{evs=await rpc('events');lastEv=Date.now()}catch(e){}paintNextEvent();renderOverlay();if(!$('#ev').hidden)$('#evl').innerHTML='<div style="padding:16px">'+eventRows(evs)+'</div>'}
 function paintNextEvent(){
  const el=$('#nextev');if(!el)return;
@@ -1828,7 +1890,7 @@ function tapReact(k){
 }
 async function openMe(){
  $('#myname').value=ls.get('tt_name')||'';
- fillConsent();renderWallet();
+ fillConsent();renderWallet();growthUI();loadBlocks();loadFollows();loadReminders();
  $('#myact').innerHTML='<p class="mute">Loading…</p>';
  try{const a=await rpc('my_activity',{p_device:DEV});
   $('#myact').innerHTML=`<div class="kv"><span>Requests</span><b>${a.requests.length}</b></div><div class="kv"><span>Shout-outs</span><b>${a.shouts}</b></div><div class="kv"><span>Celebrations</span><b>${a.celebs}</b></div>${a.requests.map(r=>`<div class="row"><div class="mid"><b>${esc(r.title)}</b><small>${esc(r.artist)} · ${r.approval==='pending'?'waiting for DJ approval':r.approval==='rejected'?'not accepted':esc(r.status)}</small></div><span class="bpm">${r.v} votes</span></div>`).join('')}${(a.payments||[]).length?'<h3>Receipts</h3>':''}${(a.payments||[]).map(p=>`<div class="kv"><span>${esc(p.kind)} · ${esc(p.receipt||'pending')} · ${esc(p.status)}</span><b>${KES(p.amount)}</b></div>`).join('')}`}
@@ -1871,7 +1933,6 @@ function renderConsoleExtra(){
  const R=d.reactions||{};$('#drx').innerHTML=Object.keys(RXE).map(k=>`<span class="chip">${RXE[k]} <b>${R[k]||0}</b></span>`).join('');
  const vn=role==='venue'||role==='owner',ow=role==='owner';
  $('#c-venue').hidden=true;$('#venueDashLink').hidden=!vn;$('#c-events').hidden=!vn;$('#c-fin').hidden=!ow;$('#c-ops').hidden=!ow;
- $('#demor').hidden=!SANDBOX;if(SANDBOX)$('#demor').textContent=role==='venue'?'Demo: back to the DJ view':'Demo: view as the venue manager';
 }
 function renderVenue(){
  if(!vbd)return;
@@ -1920,6 +1981,14 @@ document.addEventListener('click',async e=>{
   else if(a==='theme'){ls.set('shk_theme',b.dataset.id);document.body.dataset.theme=b.dataset.id;paintTonight()}
   else if(a==='saveid'){ls.set('tt_name',$('#myname').value.trim());$('#from').value=$('#myname').value.trim();toast('Saved.')}
   else if(a==='savecons'){saveConsent();toast('Choices saved. You can withdraw them any time.')}
+  else if(a==='share'){const u=location.origin+'/?venue='+(venueId||'trap-house');if(navigator.share){navigator.share({title:'Shikishaa',text:'Request and vote tonight on Shikishaa',url:u}).catch(()=>{})}else{try{await navigator.clipboard.writeText(u);toast('Link copied. Send it to your friends.')}catch(err){prompt('Copy this link',u)}}}
+  else if(a==='copylink'){const u=location.origin+'/?venue='+(venueId||'trap-house');try{await navigator.clipboard.writeText(u);toast('Link copied. Send it to your friends.')}catch(err){prompt('Copy this link',u)}}
+  else if(a==='sa-install')installApp();
+  else if(a==='follow')await toggleFollow(b.dataset.kind||'artist',b.dataset.name||'');
+  else if(a==='evremind')await toggleReminder(b.dataset.key,b.dataset.name,b.dataset.starts);
+  else if(a==='evshare'){const k=b.dataset.key||'',nm=b.dataset.name||'Shikishaa Launch';const u=location.origin+'/?event='+encodeURIComponent(k);if(navigator.share){navigator.share({title:nm,text:nm+' on Shikishaa',url:u}).catch(()=>{})}else{try{await navigator.clipboard.writeText(u);toast('Event link copied.')}catch(err){prompt('Copy this link',u)}}}
+  else if(a==='report'){const ref=$('#rname').value.trim();if(ref.length<2){toast('Type a name or message first.');return}if(!(await rlHit('report'))){toast('Too many reports. Wait a few minutes.');return}try{await rpc('report_create',{p_device:DEV,p_kind:$('#rkind').value,p_ref:ref,p_reason:$('#rreason').value.trim()});toast('Report sent to the venue team.');$('#rname').value=$('#rreason').value=''}catch(err){toast(friendly(err))}}
+  else if(a==='block'){const nm=$('#rname').value.trim();if(!nm){toast('Type a name first.');return}try{await rpc('block_name',{p_device:DEV,p_name:nm});toast('Blocked. Their posts stay hidden on this phone.');$('#rname').value='';await loadBlocks()}catch(err){toast(friendly(err))}}
   else if(a==='wtop'){postTx({kind:'topup',amount:500,note:'Simulated top-up'});toast('Wallet +KSh 500 (simulated)')}
   else if(a==='wtix')buyTicket();
   else if(a==='giftshot')giftShot();
@@ -1949,7 +2018,6 @@ document.addEventListener('click',async e=>{
   else if(a==='cimode'){await rpc('dj_set_checkin',{p_on:!djd.require_checkin});poll_()}
   else if(a==='wcopy'){try{await navigator.clipboard.writeText($('#wlink').value);toast('Link copied. Keep it to staff.')}catch(err){$('#wlink').select();toast('Select and copy the link.')}}
   else if(a==='wrotate'){if(!confirm('Make a new club-screen link? The old link and all door QR codes stop working. Re-open the wall with the new link.'))return;wallKey=await rpc('dj_rotate_wall_key')||'';toast('New link ready. Re-open the wall with it.');render()}
-  else if(a==='demorole'){await rpc('demo_role');role=await rpc('my_role');loaded=false;poll_()}
   else if(a==='evcreate'){const t=$('#ev-t').value;if(!t){toast('Pick a date and time.');return}await rpc('event_create',{p_name:$('#ev-n').value,p_venue:$('#ev-v').value,p_area:$('#ev-a').value,p_dj:$('#ev-d').value||'DJ',p_starts:new Date(t+':00+03:00').toISOString()});['#ev-n','#ev-v','#ev-a','#ev-d','#ev-t'].forEach(s=>{$(s).value=''});toast('Event created 📅');loadVenue()}
   else if(a==='evstart'){if(!confirm('Start this event now? Tonight\'s queue and scores reset and guests are let in.'))return;await rpc('event_start',{p_event:id});toast('Event is live!');loadVenue();poll_()}
   else if(a==='evend'){if(!confirm('End the event and close the night to guests?'))return;await rpc('event_end');toast('Event ended.');loadVenue();poll_()}
@@ -2087,7 +2155,6 @@ document.addEventListener('click',async e=>{
   else if(a==='newnight'){if(!confirm('Start a fresh night? The queue, celebrations, shout-outs and earnings reset. The old night is archived, not deleted.'))return;await rpc('dj_new_night');voted.clear();saveVoted();toast('Fresh night started.')}
   else if(a==='simroom'){if(!confirm('Clear tonight\'s live data and fill the room with simulated people and songs? For tests only.'))return;const n=Math.max(0,Math.min(500,Math.round(+($('#sim-n')||{}).value)||5));const r=await rpc('sim_room',{p_people:n});voted.clear();saveVoted();toast(n?('Simulated '+n+' people in the room.'):'Test data cleared.');poll()}
   else if(a==='simstop'){if(!confirm('Clear the test room and tonight\'s live data?'))return;await rpc('sim_room',{p_people:0});voted.clear();saveVoted();toast('Test room cleared.');poll()}
-  else if(a==='seed'){await rpc('dj_seed_demo');toast('Demo data loaded.')}
  }catch(err){toast(friendly(err))}
  if(a!=='paygo')poll();
 });
@@ -2120,7 +2187,7 @@ function instHelp(){
 }
 async function installApp(){if(ip){try{ip.prompt();await ip.userChoice}catch(e){}ip=null;instUI();return}instHelp()}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;instUI()});
-addEventListener('appinstalled',()=>{ip=null;instInstalled=true;localStorage.setItem('shk_inst_dismiss','1');instUI()});
+addEventListener('appinstalled',()=>{ip=null;instInstalled=true;localStorage.setItem('shk_inst_dismiss','1');instUI();growthHit('install','pwa')});
 $('#inst').onclick=installApp;$('#ibannerInst').onclick=installApp;
 $('#ibannerX').onclick=()=>{localStorage.setItem('shk_inst_dismiss','1');$('#ibanner').hidden=true};
 $('#ihelpclose').onclick=()=>{$('#ihelp').hidden=true};
@@ -2136,8 +2203,10 @@ pingDb().then(()=>paintTonight()).catch(()=>{});
 {const q=new URLSearchParams(location.search),tk=q.get('in'),v=q.get('venue')||ls.get('shk_venue')||'trap-house';
  enterVenue(v==='bg10'?'bg10':'trap-house');
  const qrq=q.get('qr');
- if(qrq&&!SANDBOX){history.replaceState(null,'',location.pathname);rpc('qr_scan',{p_device:DEV}).then(()=>poll()).catch(()=>{})}
+ if(qrq&&!SANDBOX){history.replaceState(null,'',location.pathname);rpc('qr_scan',{p_device:DEV}).then(()=>poll()).catch(()=>{});growthHit('scan',q.get('src')||'qr')}
  const qtab=q.get('tab');if(qtab)tab(qtab);
+ const qev=q.get('event');
+ if(qev&&!SANDBOX){history.replaceState(null,'',location.pathname);setTimeout(()=>{$('#ev').hidden=false;loadEvents().then(()=>{const el=document.getElementById('ev-'+qev);if(el)el.scrollIntoView({block:'center'})})},900)}
  const bq=q.get('boost');
  if(bq){history.replaceState(null,'',location.pathname);tab('talk');
   const openBoost=n=>{const se=Object.values(stage).find(v=>v&&v.name&&v.name.toLowerCase()===bq.toLowerCase());if(se&&se.idx!=null){pay('Boost '+se.name+' to the stage · KSh 50 = +1 vote',50,{kind:'stage',ref:se.idx,name:se.name});return}if(n<25)setTimeout(()=>openBoost(n+1),400);else toast('That artist is not on the roster yet.')};
@@ -2151,6 +2220,7 @@ restoreDj();
 if(typeof seratoRestore==='function')seratoRestore();
 loadMilestones();
 loadChannels(false);
+loadFollows();loadReminders();checkReminders();setInterval(checkReminders,60000);
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='msel')milestoneHint()});
 
 </script>
@@ -2162,8 +2232,8 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='msel')milesto
  const $=s=>document.querySelector(s),esc=SHK.esc,KES=SHK.kes,DEV=SHK.DEV;
  /* Roster comes from the live stage list so freestyle and scoring always name real artists. */
  const artists=()=>(typeof roster==='function'?roster():(typeof WHO!=='undefined'?WHO.filter(x=>x!=='DJ'):[]));
- /* Placeholder DJ line-up shown in Score the set until real DJ sets are booked. */
- const SET_DJS=['DJ Vicky','DJ Tendo','DJ Shiv','DJ Bash'];
+ /* DJ line-up for Score the set. */
+ const SET_DJS=['DJ Vicky','DJ Tendo','DJ Shiv'];
  let st={golden:null,freestyle:null,sets:[],awards:[]},gEnd=0,fEnd=0,picked='',busy=false;
  const votedKey=id=>'tn_fs_'+id;
  const myScore=a=>SHK.lsGet('tn_score_'+a);
@@ -2201,6 +2271,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='msel')milesto
    +'<div style="font:800 10px system-ui;letter-spacing:1.6px;color:var(--g)">🎚 SCORE THE SET · THE CROWD AS A&amp;R</div>'
    +'<p class="mute" style="margin:6px 0">How good was it? 1 to 5. The top-voted DJ earns a Trap House slot and a path to signing.</p>'
    +'<div class="chips" style="margin-bottom:6px">'+A.map(a=>'<button class="sm'+(a===picked?' on':'')+'" data-tn="pick" data-artist="'+esc(a)+'">'+esc(a)+(myScore(a)?' ✓':'')+'</button>').join('')+'</div>'
+   +'<div style="margin:0 0 8px"><button class="sm'+(typeof FOLLOWS!=='undefined'&&FOLLOWS.has('dj:'+picked)?' on':'')+'" data-a="follow" data-kind="dj" data-name="'+esc(picked)+'">'+(typeof FOLLOWS!=='undefined'&&FOLLOWS.has('dj:'+picked)?'★ Following ':'☆ Follow ')+esc(picked)+'</button></div>'
    +'<div class="chips">'+[1,2,3,4,5].map(n=>'<button class="sm" data-tn="score" data-n="'+n+'">'+n+' ★</button>').join('')+'</div>'
    +(sets.length?'<div style="margin-top:10px">'+sets.slice(0,5).map(s=>'<div class="row" style="padding:6px 0"><div class="mid"><b>'+esc(s.artist)+'</b><small>'+s.votes+' score'+(s.votes==1?'':'s')+'</small></div><span class="bpm">'+s.average+' ★</span></div>').join('')+'</div>':'<p class="mute" style="margin:8px 0 0">No set scored yet tonight.</p>')+'</div>';
  }
