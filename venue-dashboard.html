@@ -7,7 +7,7 @@
 <section id="login" class="panel login"><h1>Venue management</h1><p class="muted">Sign in with a Supabase Auth account assigned the venue or owner role. DJ accounts cannot access this dashboard.</p><form id="loginForm"><input id="email" type="email" autocomplete="username" placeholder="Management email" required><input id="password" type="password" autocomplete="current-password" placeholder="Password" required><button class="primary" style="width:100%">Sign in</button></form><div class="status" id="loginStatus"></div></section>
 <div id="dashboard" class="hide">
 <section class="panel"><div class="topline"><div><h1 id="venueTitle">Venue overview</h1><div class="muted" id="venueSub">Loading venue data…</div></div><button id="refresh">Refresh data</button><button id="dlReport">Download night report</button></div><div class="grid" id="metrics"></div></section>
-<section class="panel" id="aiPanel" style="display:none"><h2>Shikishaa AI · Suggestions for your phone</h2><p class="muted">The AI runs in the background. Suggestions for your role are sent here.</p><div id="aiInbox" class="muted">No suggestions right now.</div></section>
+<section class="panel" id="aiPanel" style="display:none"><h2>Shikishaa AI · Suggestions for your phone</h2><p class="muted">I am Shikishaa AI. I assist the crowd, DJs, artists, venues, brands, promoters and the main character — one step at a time. I do not move money, skip tracks or publish names.</p><div id="aiInbox" class="muted">No suggestions right now.</div></section>
 <div class="grid">
 <section class="panel"><h2>Financial overview</h2><p class="muted">Venue director reporting. The DJ console stays focused on booth operations; earnings show here only.</p><div class="grid" id="finance"></div><p class="muted" id="financeNote"></p></section>
 <section class="panel"><h2>Audience & engagement</h2><div class="grid" id="engagement"></div><div class="chart" id="activityChart" aria-label="Current activity overview"></div><small class="muted">Activity chart placeholder; detailed time-series reporting can be added once event-scoped analytics are migrated.</small></section>
@@ -124,7 +124,7 @@ async function loadAiInbox(){
  const box=$('#aiInbox'),panel=$('#aiPanel');if(!box||!panel||!accessToken)return;
  try{
   const roleArg=(currentRole==='owner'||currentRole==='director')?'':(currentRole||'venue');
-  const list=await rpc('shk_ai_inbox_list',{p_role:roleArg,p_limit:6});
+  const list=await rpc('shk_ai_inbox_list',{p_role:roleArg,p_limit:1});
   const arr=Array.isArray(list)?list:[];
   panel.style.display='';
   box.innerHTML=arr.length?arr.map(x=>`<div class="row"><div><b>${esc(x.title)}</b><div class="muted">${esc(x.body)}</div><small>${esc(x.role)} · ${new Date(x.created_at).toLocaleString()}</small></div><span class="muted">${x.seen?'read':'new'}</span></div>`).join(''):'No suggestions right now.';

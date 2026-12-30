@@ -78,7 +78,7 @@ label.f{display:block;font-size:11px;letter-spacing:1.2px;text-transform:upperca
 <section style="padding-top:12px">
   <span class="kicker">Layer 1 · live autopilot &nbsp;·&nbsp; Layer 2 · AI assist for every stakeholder</span>
   <h1>Shikishaa runs the <em>night</em> with you.</h1>
-  <p class="lede">The AI watches the live room, gives each stakeholder a clear next step, and can run on autopilot inside hard limits. It never moves money, never skips a track and never changes payments. You stay in control.</p>
+  <p class="lede">I am Shikishaa AI. I assist the crowd, DJs, artists, venues, brands, promoters and the main character — one step at a time. I watch the live room, give each stakeholder a clear next step, and can run on autopilot inside hard limits. I never move money, never skip a track and never change payments. You stay in control.</p>
   <div class="chips"><span class="chip g" id="pill">Checking autopilot…</span><span class="chip" id="pill2"></span></div>
 </section>
 
@@ -257,8 +257,9 @@ label.f{display:block;font-size:11px;letter-spacing:1.2px;text-transform:upperca
     try {
       const list = await SHK.rpc('shk_ai_advice', { p_role: role });
       const arr = Array.isArray(list) ? list : [];
-      $('#advice').innerHTML = arr.length ? arr.map(x =>
-        '<div class="sug"><b>' + esc(x.title) + '</b><p>' + esc(x.body) + '</p><small>For ' + esc((ROLES.find(r => r[0] === x.role) || [x.role, x.role])[1]) + ' · ' + esc(x.kind || 'suggestion') + '</small></div>').join('')
+      const one = arr.slice(0, 1);
+      $('#advice').innerHTML = one.length ? one.map(x =>
+        '<div class="sug"><b>' + esc(x.title) + '</b><p>' + esc(x.body) + '</p><small>I am Shikishaa AI. I assist ' + esc((ROLES.find(r => r[0] === x.role) || [x.role, x.role])[1]) + ' — one step at a time. ' + esc(x.kind || 'suggestion') + '</small></div>').join('')
         : '<p class="mute">No suggestions right now.</p>';
       $('#roleNote').textContent = 'These come from the live room: queue, votes, pulse, experience and sponsor activity.';
     } catch (e) {
@@ -268,11 +269,11 @@ label.f{display:block;font-size:11px;letter-spacing:1.2px;text-transform:upperca
 
   async function loadInbox() {
     try {
-      const list = await SHK.rpc('shk_ai_inbox_list', { p_role: inboxRole, p_limit: 40 });
+      const list = await SHK.rpc('shk_ai_inbox_list', { p_role: inboxRole, p_limit: 1 });
       const arr = Array.isArray(list) ? list : [];
       $('#inbox').innerHTML = arr.length ? arr.map(x =>
         '<div class="sug" style="border-left-color:' + (x.seen ? '#1c2742' : '#39ff14') + '"><b>' + esc(x.title) + '</b><p>' + esc(x.body) + '</p>' +
-        '<small>' + esc((ROLES.find(r => r[0] === x.role) || [x.role, x.role])[1]) + ' · ' + esc(x.kind) + ' · ' + new Date(x.created_at).toLocaleString() + (x.seen ? '' : ' · new') + '</small></div>').join('')
+        '<small>I am Shikishaa AI. I assist ' + esc((ROLES.find(r => r[0] === x.role) || [x.role, x.role])[1]) + ' — one step at a time. ' + esc(x.kind) + ' · ' + new Date(x.created_at).toLocaleString() + (x.seen ? '' : ' · new') + '</small></div>').join('')
         : '<p class="mute">No messages for this role yet.</p>';
     } catch (e) { $('#inbox').innerHTML = '<p class="mute">Could not load inbox: ' + esc(e.message) + '</p>'; }
   }
