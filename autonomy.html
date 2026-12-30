@@ -273,7 +273,8 @@ label.f{display:block;font-size:11px;letter-spacing:1.2px;text-transform:upperca
       const arr = Array.isArray(list) ? list : [];
       $('#inbox').innerHTML = arr.length ? arr.map(x =>
         '<div class="sug" style="border-left-color:' + (x.seen ? '#1c2742' : '#39ff14') + '"><b>' + esc(x.title) + '</b><p>' + esc(x.body) + '</p>' +
-        '<small>I am Shikishaa AI. I assist ' + esc((ROLES.find(r => r[0] === x.role) || [x.role, x.role])[1]) + ' — one step at a time. I use the data to better connect the whole entertainment industry. ' + esc(x.kind) + ' · ' + new Date(x.created_at).toLocaleString() + (x.seen ? '' : ' · new') + '</small></div>').join('')
+        '<small>I am Shikishaa AI. I assist ' + esc((ROLES.find(r => r[0] === x.role) || [x.role, x.role])[1]) + ' — one step at a time. I use the data to better connect the whole entertainment industry. ' + esc(x.kind) + ' · ' + new Date(x.created_at).toLocaleString() + (x.seen ? '' : ' · new') + '</small>' +
+        '<div style="margin-top:6px;display:flex;gap:6px"><button class="sm" data-fb="' + x.id + '" data-useful="1">Useful</button><button class="sm" data-fb="' + x.id + '" data-useful="0">Not useful</button></div></div>').join('')
         : '<p class="mute">No messages for this role yet.</p>';
     } catch (e) { $('#inbox').innerHTML = '<p class="mute">Could not load inbox: ' + esc(e.message) + '</p>'; }
   }
@@ -356,6 +357,10 @@ label.f{display:block;font-size:11px;letter-spacing:1.2px;text-transform:upperca
   });
   $('#seenAll').addEventListener('click', async () => {
     try { await SHK.rpc('shk_ai_seen', {}); loadInbox(); loadState(); } catch (e) { status(e.message, true); }
+  });
+  $('#inbox').addEventListener('click', async e => {
+    const b = e.target.closest('[data-fb]'); if (!b) return;
+    try { await SHK.rpc('shk_ai_feedback', { p_id: Number(b.dataset.fb), p_useful: b.dataset.useful === '1' }); status('Feedback saved.'); } catch (err) { status(err.message, true); }
   });
   $('#refresh').addEventListener('click', refreshAll);
   $('#nightToggle').addEventListener('click', async () => {
