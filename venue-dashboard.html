@@ -108,6 +108,10 @@
 <div class="row"><span>Shikishaa AI · Layer 1 autopilot &amp; Layer 2 assist for every stakeholder</span><a href="/autonomy.html" style="color:var(--green)">Open the Autonomy console</a></div>
 <div class="row"><span>Artist profiles &amp; media</span><a href="/artist.html" style="color:var(--green)">Open the roster</a></div><p class="muted">Use this dashboard for venue-level decisions, event performance, revenue and challenges. Use the DJ console for track queue, BPM, shout-outs and booth controls.</p></section>
 </div>
+<section class="panel"><h2>Venue setup wizard <small>step by step</small></h2><p class="muted">Follow these steps to get a venue live.</p><div id="wizard" class="muted"></div><div class="btnrow" style="margin-top:8px"><button id="wizNext" class="primary">Next step</button><button id="wizReset">Reset</button></div><div class="status" id="wizStatus"></div></section>
+<section class="panel"><h2>Event calendar <small>this venue</small></h2><div id="cal" class="muted">Sign in to load events.</div></section>
+<section class="panel"><h2>Split editor <small>share rules by money kind</small></h2><p class="muted">Edit the percentage split for each money kind. Numbers must add up to 100 or less.</p><div id="splitEditor" class="muted">Sign in to load splits.</div><div class="status" id="splitStatus"></div></section>
+<section class="panel"><h2>Night replay <small>what happened tonight</small></h2><div id="replay" class="muted">Sign in to load the replay.</div><button id="replayRefresh" class="primary" style="margin-top:8px">Refresh replay</button></section>
 <div class="status" id="dashboardStatus" aria-live="polite"></div>
 </div></div>
 <script>
@@ -241,7 +245,7 @@ const artists=await rpc('shk_artist_directory');$('#qnaArtist').innerHTML='<opti
 $('#reviewQueue').addEventListener('click',async e=>{const b=e.target.closest('[data-review]');if(!b)return;const type=b.dataset.review,id=b.dataset.id,status=b.dataset.status;const map={artist:['shk_artist_moderate',{p_artist:id,p_status:status}],product:['shk_store_product_moderate',{p_product:id,p_status:status}],question:['shk_qna_moderate',{p_question:id,p_status:status}],message:['shk_artist_message_moderate',{p_message:id,p_status:status}],collab:['shk_collaboration_moderate',{p_request:id,p_status:status}],jaba:['shk_jaba_moderate',{p_message:id,p_status:status}]};try{await rpc(map[type][0],map[type][1]);$('#dashboardStatus').textContent='Moderation action saved.';await loadReviewQueue()}catch(err){$('#dashboardStatus').textContent=err.message}});
 $('#createQna').onclick=async()=>{try{const title=$('#qnaTitle').value.trim();if(!title)throw new Error('Enter a Q&A title.');await rpc('shk_qna_create',{p_title:title,p_artist:$('#qnaArtist').value||null});$('#qnaTitle').value='';$('#qnaCreateStatus').textContent='Q&A session opened.'}catch(e){$('#qnaCreateStatus').textContent=e.message}};
 $('#submitProduct').onclick=async()=>{try{const id=await rpc('shk_store_product_submit',{p_seller:$('#productSeller').value,p_title:$('#productTitle').value,p_description:$('#productDescription').value,p_category:$('#productCategory').value,p_price:Number($('#productPrice').value),p_image:null,p_fulfilment:$('#productFulfilment').value});$('#productStatus').textContent='Submitted for review. Reference: '+id}catch(e){$('#productStatus').textContent=e.message}};
-$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#loginStatus').textContent='Signing in…';try{const d=await authLogin($('#email').value,$('#password').value);accessToken=d.access_token;sessionStorage.setItem('shk_pro_access',accessToken);await loadDashboard()}catch(err){$('#loginStatus').textContent=err.message}});
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#loginStatus').textContent='Signing in…';try{const d=await authLogin($('#email').value,$('#password').value);accessToken=d.access_token;sessionStorage.setItem('shk_pro_access',accessToken);await loadDashboard();followupBoot()}catch(err){$('#loginStatus').textContent=err.message}});
 /* Event operations. The database decides who may start a night; the real error is shown. */
 $('#events').addEventListener('click',async e=>{
  const s=e.target.closest('[data-evstart]'),x=e.target.closest('[data-evend]');
@@ -279,7 +283,72 @@ document.addEventListener('click',async e=>{
  const p=e.target.closest('[data-pay-party]');if(p){try{const subject=p.dataset.paySubject||'',amount=Number(p.dataset.payAmount)||0;const ref=prompt('Payout of KSh '+amount.toLocaleString()+' to '+(subject||p.dataset.payParty)+'.\n\nM-Pesa code (leave blank to keep it pending):')||'';await rpc('shk_payout_record',{p_party:p.dataset.payParty,p_subject:subject,p_amount:amount,p_ref:ref,p_note:''});$('#payoutStatus').textContent=ref?'Payout recorded.':'Payout saved as pending until you send it.';loadBalances();loadMoney()}catch(err){$('#payoutStatus').textContent=err.message}}
 });
 $('#closeNight').onclick=async()=>{try{$('#moneyStatus').textContent='Closing the night\u2026';const r=await rpc('shk_service_close_night');$('#moneyStatus').textContent='Closed. '+((r&&r.recognised)||0)+' held payment(s) recognised.';loadMoney();loadBalances()}catch(e){$('#moneyStatus').textContent=e.message}};
-$('#logout').onclick=()=>{sessionStorage.removeItem('shk_pro_access');accessToken='';$('#dashboard').classList.add('hide');$('#login').classList.remove('hide');$('#logout').classList.add('hide')};$('#refresh').onclick=()=>{loadDashboard();loadMerch()};
+/* ---- follow-ups: wizard, calendar, qr per event, split editor, replay ---- */
+let wizStep=0;
+const WIZ_STEPS=['Sign in with a venue or owner account.','Create an event in Event operations (name, DJ, date).','Register your Buy Goods till in M-Pesa section.','Add stakeholders and their M-Pesa numbers.','Run a test payment and recognise it.','Close the night and download the report.'];
+function wizPaint(){const el=$('#wizard');if(!el)return;el.innerHTML=WIZ_STEPS.map((s,i)=>`<div class="kv"><span>${i+1}. ${esc(s)}</span><b>${i<wizStep?'done':i===wizStep?'current':'todo'}</b></div>`).join('');$('#wizStatus').textContent='Step '+(wizStep+1)+' of '+WIZ_STEPS.length+': '+WIZ_STEPS[wizStep];}
+$('#wizNext').onclick=()=>{if(wizStep<WIZ_STEPS.length-1){wizStep++;wizPaint()}else{$('#wizStatus').textContent='Wizard complete. Your venue is ready.'}};
+$('#wizReset').onclick=()=>{wizStep=0;wizPaint()};
+async function loadCalendar(){
+ const el=$('#cal');if(!el||!accessToken)return;
+ try{
+  const d=await rpc('shk_venue_director_board');
+  const evs=Array.isArray(d.events)?d.events:[];
+  if(!evs.length){el.textContent='No events yet.';return}
+  const groups={};
+  evs.forEach(e=>{const day=new Date(e.starts_at).toLocaleDateString();(groups[day]=groups[day]||[]).push(e)});
+  el.innerHTML=Object.entries(groups).map(([day,list])=>`<div><b>${esc(day)}</b>`+list.map(e=>`<div class="row"><div class="mid"><b>${esc(e.name)}</b><small>${esc(e.venue)} · ${esc(e.dj)} · ${new Date(e.starts_at).toLocaleTimeString()} · ${esc(e.status)}</small></div><button data-evlink="${esc(e.id)}">Copy link</button><img src="https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=${encodeURIComponent(location.origin+'/?event='+e.id)}" alt="QR" width="80" height="80" style="border-radius:8px;margin-left:8px"></div>`).join('')+'</div>').join('');
+ }catch(e){el.textContent='Could not load calendar: '+e.message}
+}
+async function loadSplitEditor(){
+ const el=$('#splitEditor');if(!el||!accessToken)return;
+ try{
+  const rules=await rpc('shk_share_rules_list');
+  const arr=Array.isArray(rules)?rules:[];
+  if(!arr.length){el.textContent='No split rules yet.';return}
+  el.innerHTML=arr.map(r=>`<div class="row" style="display:block"><div><b>${esc(r.kind)}</b></div>
+   <div class="grid" style="margin-top:6px">
+    <input data-kind="${esc(r.kind)}" data-field="artist" type="number" min="0" max="100" value="${r.artist}" placeholder="artist %">
+    <input data-kind="${esc(r.kind)}" data-field="dj" type="number" min="0" max="100" value="${r.dj}" placeholder="DJ %">
+    <input data-kind="${esc(r.kind)}" data-field="venue" type="number" min="0" max="100" value="${r.venue}" placeholder="venue %">
+    <input data-kind="${esc(r.kind)}" data-field="shikishaa" type="number" min="0" max="100" value="${r.shikishaa}" placeholder="Shikishaa %">
+    <input data-kind="${esc(r.kind)}" data-field="mc" type="number" min="0" max="100" value="${r.mc}" placeholder="main character %">
+    <input data-kind="${esc(r.kind)}" data-field="brand" type="number" min="0" max="100" value="${r.brand}" placeholder="brand %">
+    <input data-kind="${esc(r.kind)}" data-field="promoter" type="number" min="0" max="100" value="${r.promoter}" placeholder="promoter %">
+   </div>
+   <button class="primary" data-split-save="${esc(r.kind)}" style="margin-top:6px">Save ${esc(r.kind)}</button>
+  </div>`).join('');
+ }catch(e){el.textContent='Could not load splits: '+e.message}
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-split-save]');if(!b)return;
+ const kind=b.dataset.splitSave;
+ const nums={};
+ document.querySelectorAll('input[data-kind="'+kind+'"]').forEach(i=>{nums[i.dataset.field]=Number(i.value)||0});
+ const box=$('#splitStatus');box.textContent='Saving…';
+ try{
+  const r=await rpc('shk_share_rule_set',{p_kind:kind,p_artist:nums.artist,p_dj:nums.dj,p_venue:nums.venue,p_shikishaa:nums.shikishaa,p_mc:nums.mc,p_brand:nums.brand,p_promoter:nums.promoter});
+  if(!r||r.ok===false)throw new Error((r&&r.why)||'Could not save');
+  box.textContent='Saved '+kind+'.';loadSplitEditor();loadStakeholders()
+ }catch(err){box.textContent=err.message}
+});
+async function loadReplay(){
+ const el=$('#replay');if(!el||!accessToken)return;
+ try{
+  const d=await rpc('shk_venue_director_board');
+  const evs=Array.isArray(d.events)?d.events:[];
+  const lines=[];
+  lines.push('Venue: '+(d.venue||'')+' · night '+(d.night||''));
+  lines.push('Live: '+(d.live?'yes':'no')+' · known devices '+(d.attendance&&d.attendance.known_devices));
+  lines.push('Requests '+((d.engagement&&d.engagement.requests)||0)+' · votes '+((d.engagement&&d.engagement.votes)||0)+' · shout-outs '+((d.engagement&&d.engagement.shouts)||0));
+  if(d.top_songs&&d.top_songs.length)lines.push('Top songs: '+d.top_songs.map(s=>s.title+' ('+s.votes+')').join(', '));
+  if(evs.length)lines.push('Events: '+evs.map(e=>e.name+' ('+e.status+')').join(', '));
+  el.innerHTML=lines.map(l=>`<div class="kv"><span>${esc(l)}</span></div>`).join('');
+ }catch(e){el.textContent='Could not load replay: '+e.message}
+}
+$('#replayRefresh').onclick=()=>{loadReplay()};
+function followupBoot(){wizPaint();loadCalendar();loadSplitEditor();loadReplay()}
+$('#logout').onclick=()=>{sessionStorage.removeItem('shk_pro_access');accessToken='';$('#dashboard').classList.add('hide');$('#login').classList.remove('hide');$('#logout').classList.add('hide')};$('#refresh').onclick=()=>{loadDashboard();loadMerch();loadCalendar();loadSplitEditor();loadReplay()};
 $('#dlReport').onclick=()=>{if(!lastDash){$('#dashboardStatus').textContent='Refresh the dashboard first.';return}const d=lastDash,rows=[['Metric','Value'],['Venue',d.venue||''],['Area',d.area||''],['Night',d.night],['Live',d.live?'yes':'no'],['Known devices',d.attendance.known_devices],['Currently online',d.attendance.online],['Door check-ins',d.attendance.checked_in],['Song requests',d.engagement.requests],['Votes',d.engagement.votes],['Shout-outs',d.engagement.shouts],['Celebrations',d.engagement.celebrations],['Reactions',d.engagement.reactions],['Polls',d.engagement.polls],['Battles',d.engagement.battles],['Venue share (KSh)',d.finance.club_share_kes||0],['DJ and artist pool (KSh)',d.finance.talent_pool_kes||0],['Pending requests',d.moderation.pending_requests],['Pending shout-outs',d.moderation.pending_shouts]];const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const csv=rows.map(r=>r.map(q).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='shikishaa-night-report-'+(d.night||'night')+'.csv';document.body.appendChild(a);a.click();a.remove();$('#dashboardStatus').textContent='Night report downloaded.'};
 $('#createChallenge').onclick=async()=>{try{if(!$('#challengeTitle').value.trim())throw new Error('Enter a challenge title.');const starts=$('#challengeStart').value?new Date($('#challengeStart').value).toISOString():new Date().toISOString();const ends=$('#challengeEnd').value?new Date($('#challengeEnd').value).toISOString():new Date(Date.now()+86400000).toISOString();await rpc('shk_challenge_create',{p_venue:$('#challengeVenue').value||null,p_title:$('#challengeTitle').value,p_description:$('#challengeDescription').value,p_theme:'nairobi-future',p_type:$('#challengeType').value,p_starts:starts,p_ends:ends});$('#challengeStatus').textContent='Challenge published.';$('#challengeTitle').value='';await loadDashboard()}catch(e){$('#challengeStatus').textContent=e.message}};
 async function loadTest(){
@@ -433,5 +502,5 @@ document.addEventListener('click',async e=>{
  const c=e.target.closest('[data-provider-confirm]');
  if(c){const ref=prompt('Card / bank / PayPal checkout '+c.dataset.providerConfirm+' for KSh '+Number(c.dataset.amt||0).toLocaleString()+'.\n\nPaste the bank or provider receipt code:');if(!ref||!ref.trim())return;try{await rpc('shk_provider_payment_confirm',{p_checkout:c.dataset.providerConfirm,p_receipt:ref.trim()});$('#hourlyStatus').textContent='Payment confirmed and recorded as held.';loadPayouts();loadMoney()}catch(err){$('#hourlyStatus').textContent=err.message}}
 });
-if(accessToken){loadDashboard();loadTest()}else{loadTest()}
+if(accessToken){loadDashboard();loadTest();followupBoot()}else{loadTest()}
 </script></body></html>

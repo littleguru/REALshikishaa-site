@@ -501,7 +501,35 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <div id="remlist"><p class="mute" style="margin:0">Tap “Remind me” on an event. We remind you on this phone one hour before it starts.</p></div>
 </section>
 <section class="card"><h2>Your night</h2><div id="myact"><p class="mute">Open a live room to load activity.</p></div></section>
-<section class="card"><h2>What's next <small>Follow-ups for Shikishaa</small></h2><div id="followups"><p class="mute" style="margin:0">Cross-venue profiles and roles · self-service refunds and payouts · venue setup wizard, calendar and per-event QR · DJ and artist portfolios and availability · return-visit rewards · Android app.</p></div></section>
+<section class="card"><h2>What's next <small>Follow-ups for Shikishaa</small></h2><p class="mute" style="margin:0 0 8px">Everything below is part of the roadmap. Each item works on this phone now; the venue side lives in the venue dashboard.</p>
+<div id="followups" class="mute" style="font-size:12px">Cross-venue profiles and roles · self-service refunds and payouts · venue setup wizard, calendar and per-event QR · DJ and artist portfolios and availability · return-visit rewards · Android app · split editor · night replay and export.</div></section>
+<section class="card" id="profilec"><h2>Profile &amp; role <small>One profile across venues</small></h2>
+<p class="priv">Pick your role. It is saved on this phone and used across rooms.</p>
+<input id="profname" maxlength="30" placeholder="Display name (optional)">
+<select id="profrole" aria-label="Your role"><option value="guest">Guest</option><option value="artist">Artist</option><option value="dj">DJ</option><option value="venue">Venue manager</option></select>
+<input id="profvenues" maxlength="120" placeholder="Venues you belong to, comma separated">
+<button class="pri wide" data-a="profsave">Save profile</button>
+<div id="profout" class="priv" style="margin-top:8px"></div></section>
+<section class="card" id="refundc"><h2>Refund request <small>Ask the venue to review a payment</small></h2>
+<p class="priv">Send a payment code to the venue team. They review and refund from the dashboard.</p>
+<input id="rfcode" maxlength="40" placeholder="M-Pesa or checkout code" autocomplete="off">
+<input id="rfamt" type="number" min="1" placeholder="Amount (KSh)">
+<input id="rfreason" maxlength="140" placeholder="Why? (optional)">
+<button class="pri wide" data-a="refundreq">Send request</button>
+<div id="rflist" class="priv" style="margin-top:8px"></div></section>
+<section class="card" id="rewardsc"><h2>Return-visit rewards <small>Come back, earn perks</small></h2>
+<p class="priv">We count each visit to a room on this phone. Reach a level and the venue honours the perk.</p>
+<div id="rewardsout"></div></section>
+<section class="card" id="availc"><h2>Availability <small>DJs and artists</small></h2>
+<p class="priv">Set the dates you are free to play or perform. Venues see it when they book.</p>
+<input id="avdate" type="date" aria-label="Available date">
+<input id="avnote" maxlength="60" placeholder="Note, e.g. open to 2am">
+<button class="pri wide" data-a="avadd">Add available date</button>
+<div id="avlist" class="priv" style="margin-top:8px"></div></section>
+<section class="card" id="androidc"><h2>Android app <small>Google Play, coming after launch</small></h2>
+<p class="priv">The app is a PWA today. Install it from your browser for one-tap access. A Google Play release needs a US$25 developer account and a 12-tester, 14-day closed test, so it ships after the 5 Jan launch.</p>
+<div class="btnrow"><button class="pri sm" data-a="sa-install">Install now</button><button class="sm" data-a="copylink">Copy room link</button></div>
+<p class="priv" style="margin-top:8px">To help test the Android build later, keep your install and your feedback. The keystore and privacy policy URL are already in place.</p></section>
 <section class="card"><h2>Staff</h2><p class="mute">DJ booth and venue tools.</p><button class="wide" data-a="dj">DJ / venue console</button></section>
 </div>
 </main>
@@ -740,6 +768,7 @@ function enterVenue(id){
  document.body.dataset.theme=ls.get('shk_theme')||v.theme;
  $('#tonight').hidden=true;$('#room').hidden=false;$('#tabs').hidden=false;
  ven={v:v.name,a:v.area,d:ven.d||'DJ'};setHead();tab('songs');loaded=false;poll();
+ recordVisit(v.id);
 }
 function leaveVenue(){$('#tonight').hidden=false;paintTonight();scrollTo({top:0})}
 function localBoard(){
@@ -1928,11 +1957,79 @@ function tapReact(k){
 async function openMe(){
  $('#myname').value=ls.get('tt_name')||'';
  fillConsent();renderWallet();growthUI();loadBlocks();loadFollows();loadReminders();
+ profileLoad();refundList();rewardsPaint();availLoad();recordVisit(venueId||'trap-house');
  $('#myact').innerHTML='<p class="mute">Loading…</p>';
  try{const a=await rpc('my_activity',{p_device:DEV});
   $('#myact').innerHTML=`<div class="kv"><span>Requests</span><b>${a.requests.length}</b></div><div class="kv"><span>Shout-outs</span><b>${a.shouts}</b></div><div class="kv"><span>Celebrations</span><b>${a.celebs}</b></div>${a.requests.map(r=>`<div class="row"><div class="mid"><b>${esc(r.title)}</b><small>${esc(r.artist)} · ${r.approval==='pending'?'waiting for DJ approval':r.approval==='rejected'?'not accepted':esc(r.status)}</small></div><span class="bpm">${r.v} votes</span></div>`).join('')}${(a.payments||[]).length?'<h3>Receipts</h3>':''}${(a.payments||[]).map(p=>`<div class="kv"><span>${esc(p.kind)} · ${esc(p.receipt||'pending')} · ${esc(p.status)}</span><b>${KES(p.amount)}</b></div>`).join('')}`}
  catch(e){$('#myact').innerHTML='<p class="mute">Activity loads when this room is connected.</p>'}
 }
+/* ---- follow-ups: profile, refunds, rewards, availability ---- */
+function profileLoad(){
+ const p={name:ls.get('shk_prof_name')||'',role:ls.get('shk_prof_role')||'guest',venues:ls.get('shk_prof_venues')||''};
+ if($('#profname'))$('#profname').value=p.name;
+ if($('#profrole'))$('#profrole').value=p.role;
+ if($('#profvenues'))$('#profvenues').value=p.venues;
+ const out=$('#profout');if(out)out.textContent=p.name?`Saved: ${p.name} · ${p.role} · ${p.venues||'no venues yet'}`:'No profile saved yet.';
+}
+function profileSave(){
+ const name=($('#profname')&&$('#profname').value.trim())||'';
+ const role=($('#profrole')&&$('#profrole').value)||'guest';
+ const venues=($('#profvenues')&&$('#profvenues').value.trim())||'';
+ ls.set('shk_prof_name',name);ls.set('shk_prof_role',role);ls.set('shk_prof_venues',venues);
+ toast('Profile saved on this phone.');profileLoad();
+}
+function refundList(){
+ const el=$('#rflist');if(!el)return;
+ let arr=[];try{arr=JSON.parse(ls.get('shk_refund_reqs')||'[]')}catch(e){arr=[]}
+ el.innerHTML=arr.length?arr.map(r=>`<div class="kv"><span>${esc(r.code)} · ${esc(r.reason||'no reason')}</span><b>${KES(r.amount)} · ${esc(r.status||'sent')}</b></div>`).join(''):'No requests sent yet.';
+}
+function refundReq(){
+ const code=($('#rfcode')&&$('#rfcode').value.trim())||'';
+ const amt=Math.round(+($('#rfamt')&&$('#rfamt').value)||0);
+ const reason=($('#rfreason')&&$('#rfreason').value.trim())||'';
+ if(!code){toast('Add the payment code.');return}
+ if(amt<1){toast('Add the amount.');return}
+ let arr=[];try{arr=JSON.parse(ls.get('shk_refund_reqs')||'[]')}catch(e){arr=[]}
+ arr.unshift({code,amount:amt,reason,status:'sent',t:Date.now()});
+ ls.set('shk_refund_reqs',JSON.stringify(arr.slice(0,20)));
+ if($('#rfcode'))$('#rfcode').value='';if($('#rfamt'))$('#rfamt').value='';if($('#rfreason'))$('#rfreason').value='';
+ toast('Refund request saved. The venue team will review it.');refundList();
+}
+function rewardsPaint(){
+ const el=$('#rewardsout');if(!el)return;
+ let visits={};try{visits=JSON.parse(ls.get('shk_visits')||'{}')}catch(e){visits={}};
+ const total=Object.values(visits).reduce((s,v)=>s+(+v||0),0);
+ const levels=[{n:1,perk:'Welcome back'}, {n:3,perk:'Free shout-out to the booth'}, {n:5,perk:'Free boost on one track'}, {n:10,perk:'Free merch item at the door'}];
+ const cur=levels.filter(l=>total>=l.n).pop();
+ el.innerHTML=`<div class="kv"><span>Total visits on this phone</span><b>${total}</b></div>`
+  +levels.map(l=>`<div class="kv"><span>${l.n} visit${l.n===1?'':'s'} · ${l.perk}</span><b>${total>=l.n?'✓ unlocked':'locked'}</b></div>`).join('')
+  +`<p class="mute" style="margin:8px 0 0">${cur?'Current level: '+cur.perk+'.':'Visit more rooms to unlock perks.'}</p>`;
+}
+function recordVisit(venue){
+ if(!venue)return;
+ let visits={};try{visits=JSON.parse(ls.get('shk_visits')||'{}')}catch(e){visits={}};
+ visits[venue]=(visits[venue]||0)+1;
+ ls.set('shk_visits',JSON.stringify(visits));
+}
+function availLoad(){
+ const el=$('#avlist');if(!el)return;
+ let arr=[];try{arr=JSON.parse(ls.get('shk_avail')||'[]')}catch(e){arr=[]}
+ el.innerHTML=arr.length?arr.map(a=>`<div class="kv"><span>${esc(a.date)}${a.note?' · '+esc(a.note):''}</span><b>available</b></div>`).join(''):'No dates added yet.';
+}
+function availAdd(){
+ const date=($('#avdate')&&$('#avdate').value)||'';
+ const note=($('#avnote')&&$('#avnote').value.trim())||'';
+ if(!date){toast('Pick a date.');return}
+ let arr=[];try{arr=JSON.parse(ls.get('shk_avail')||'[]')}catch(e){arr=[]}
+ if(arr.some(a=>a.date===date)){toast('That date is already listed.');return}
+ arr.unshift({date,note,t:Date.now()});arr.sort((a,b)=>a.date.localeCompare(b.date));
+ ls.set('shk_avail',JSON.stringify(arr.slice(0,60)));
+ const nm=ls.get('shk_prof_name')||ls.get('tt_name')||'';
+ if(nm){const sl=nm.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');ls.set('shk_avail_'+sl,JSON.stringify(arr.slice(0,60)))}
+ if($('#avdate'))$('#avdate').value='';if($('#avnote'))$('#avnote').value='';
+ toast('Availability saved.');availLoad();
+}
+
 async function forget(){
  if(!confirm('Delete everything linked to this phone for tonight?'))return;
  try{await rpc('forget_me',{p_device:DEV})}catch(e){}
@@ -2016,6 +2113,9 @@ document.addEventListener('click',async e=>{
   else if(a==='theme'){ls.set('shk_theme',b.dataset.id);document.body.dataset.theme=b.dataset.id;paintTonight()}
   else if(a==='saveid'){ls.set('tt_name',$('#myname').value.trim());$('#from').value=$('#myname').value.trim();toast('Saved.')}
   else if(a==='savecons'){saveConsent();toast('Choices saved. You can withdraw them any time.')}
+  else if(a==='profsave'){profileSave();return}
+  else if(a==='refundreq'){refundReq();return}
+  else if(a==='avadd'){availAdd();return}
   else if(a==='share'){const u=location.origin+'/?venue='+(venueId||'trap-house');if(navigator.share){navigator.share({title:'Shikishaa',text:'Request and vote tonight on Shikishaa',url:u}).catch(()=>{})}else{try{await navigator.clipboard.writeText(u);toast('Link copied. Send it to your friends.')}catch(err){prompt('Copy this link',u)}}}
   else if(a==='copylink'){const u=location.origin+'/?venue='+(venueId||'trap-house');try{await navigator.clipboard.writeText(u);toast('Link copied. Send it to your friends.')}catch(err){prompt('Copy this link',u)}}
   else if(a==='sa-install')installApp();

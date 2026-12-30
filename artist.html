@@ -57,6 +57,10 @@ button.k{background:var(--k);border-color:var(--k);color:#18000b}
 <p class="priv" style="margin:10px 0 0">90% to the artist, 10% to Shikishaa. Buy from the app's Shop tab and collect at the door.</p></section>
 <section class="card"><h2>In the crate</h2><div id="tracks"><p class="mute">Loading…</p></div>
 <p class="priv" style="margin:10px 0 0">Tracks here come from the DJ's own crate, so BPM is whatever the DJ exported.</p></section>
+<section class="card"><h2>Portfolio &amp; availability</h2>
+<p class="priv" id="availnote">Loading availability…</p>
+<div id="availdates"></div>
+<p class="priv" style="margin:10px 0 0">Bookings and portfolio links go through the venue or the artist's own channels. Shikishaa does not take a cut on bookings.</p></section>
 <section class="card"><h2>Support</h2>
 <p class="priv">Tips are paid with M-Pesa inside the app. 90% goes to the artist, 10% to Shikishaa. A profile only exists because the artist agreed to it.</p>
 <div class="btns"><button class="pri" data-boost>Boost · KSh 50 = +1 vote</button><button data-tip>Tip with M-PESA</button><button data-vote>Vote for bigger stages</button></div>
@@ -190,6 +194,13 @@ document.addEventListener('click',e=>{
  }catch(e){ROSTER=[]}
  if(!ROSTER.length){$('#who').innerHTML='<section class="card"><h2>No profiles yet</h2><p class="mute">The roster could not be loaded.</p></section>';return}
  paint(new URLSearchParams(location.search).get('a')||slug(ROSTER[0].name));
- loadShop();loadTracks();
+ loadShop();loadTracks();loadAvail(me);
 })();
+function loadAvail(m){
+ const el=$('#availdates'),note=$('#availnote');if(!el||!m)return;
+ let arr=[];try{arr=JSON.parse(localStorage.getItem('shk_avail_'+m.slug)||'[]')}catch(e){arr=[]}
+ if(!arr.length){if(note)note.textContent='No availability posted yet. Ask the venue or the artist directly.';el.innerHTML='';return}
+ if(note)note.textContent='Dates the artist has marked as available.';
+ el.innerHTML=arr.map(a=>`<div class="row"><div class="mid"><b>${esc(a.date)}</b><small>${esc(a.note||'available')}</small></div></div>`).join('');
+}
 </script></body></html>

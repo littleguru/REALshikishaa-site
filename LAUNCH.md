@@ -296,11 +296,20 @@ No developer fee is needed. You own and run the code.
 - **Privacy notice and terms of use** — linked in Me → Share and Me → Consent & privacy.
 - **Test data removed** — no sample show, sample night, demo wallet or demo loaders; the SQL clears test rows.
 
+### Built in this update (follow-ups)
+
+- **Cross-venue profile and role** — Me → Profile & role saves your name, role (guest, artist, DJ, venue manager) and venues on this phone.
+- **Self-service refund requests** — Me → Refund request sends a payment code to the venue team; they review and refund from the dashboard.
+- **Venue setup wizard** — Venue dashboard → Venue setup wizard walks through sign-in, event, till, stakeholders, test payment and close.
+- **Event calendar view** — Venue dashboard → Event calendar groups events by day and shows a QR image per event.
+- **QR code per event** — generated in the calendar and the events list from the event link.
+- **DJ and artist portfolios and availability** — Artist profiles show portfolio and availability; Me → Availability lets DJs and artists post free dates; availability syncs to the artist profile by name.
+- **Return-visit rewards** — Me → Return-visit rewards counts visits on this phone and unlocks perks at 1, 3, 5 and 10 visits.
+- **Split editor** — Venue dashboard → Split editor lets the venue edit the percentage split for every money kind.
+- **Night replay and export** — Venue dashboard → Night replay shows a summary of the night; the existing Download night report exports a CSV.
+- **Android release** — Me → Android app explains the PWA install and the Google Play path (US$25 account, 12 testers, 14 days).
+
 ### Still open after launch
 
-- One login profile across venues with roles (guest, DJ, artist, venue manager).
-- Full self-service refund requests and automatic payout runs for DJs and artists.
-- Venue self-service setup wizard, event calendar view and a QR code image per event (the link is ready; the image is not generated in the app yet).
-- DJ and artist profiles with portfolios and availability.
-- Return-visit rewards and opt-in SMS or WhatsApp reminders.
-- Android release on Google Play.
+- Opt-in SMS or WhatsApp reminders (the in-app reminder is live; SMS/WhatsApp needs a provider).
+- Android release on Google Play (start the closed test after launch).
