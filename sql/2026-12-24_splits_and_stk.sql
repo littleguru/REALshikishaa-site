@@ -2,7 +2,7 @@
 -- Shikishaa: splits and real M-Pesa STK
 -- Run in the Supabase SQL editor. Additive and safe to run again.
 --
--- Song boosts (boost, stage, golden): 60% venue, 20% DJ, 20% Shikishaa.
+-- Song boosts (boost, stage, golden): 40% venue, 30% DJ, 30% Shikishaa.
 -- Tips: 90% to the receiver, 10% to Shikishaa.
 --   tip       -> artist
 --   tipdj     -> DJ
@@ -18,9 +18,9 @@ alter table public.shk_share_rules add column if not exists promoter_pct int not
 
 insert into public.shk_share_rules
   (kind, artist_pct, dj_pct, venue_pct, platform_pct, mc_pct, brand_pct, promoter_pct) values
-  ('boost',     0, 20, 60, 20,  0,  0,  0),
-  ('stage',     0, 20, 60, 20,  0,  0,  0),
-  ('golden',    0, 20, 60, 20,  0,  0,  0),
+  ('boost',     0, 30, 40, 30,  0,  0,  0),
+  ('stage',     0, 30, 40, 30,  0,  0,  0),
+  ('golden',    0, 30, 40, 30,  0,  0,  0),
   ('tip',      90,  0,  0, 10,  0,  0,  0),
   ('tipdj',     0, 90,  0, 10,  0,  0,  0),
   ('tipmc',     0,  0,  0, 10, 90,  0,  0),

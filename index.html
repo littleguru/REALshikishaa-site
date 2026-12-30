@@ -340,8 +340,8 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <div id="trenda" class="trend"></div>
 <div id="stg" class="artists"><div class="sk"></div><div class="sk"></div></div>
 <h3>Leaderboard</h3><div id="lb"></div>
-<section class="card p" id="mcvc"><h2>MC of the Night <small>Should the MC stay or go home?</small></h2><p class="mute" style="margin:0 0 8px">Vote with money. Every KSh 50 = 1 vote. If most votes say go home, the MC leaves the stage. 60% venue, 20% DJ, 20% Shikishaa.</p><div id="mcvotes"></div></section>
-<section class="card p" id="djsc"><h2>Score the DJs <small>KSh 50 = +1 score</small></h2><p class="mute" style="margin:0 0 8px">Score each DJ set with money. The DJ with the top score wins the crowd. 60% venue, 20% DJ, 20% Shikishaa.</p><div id="djscores"></div></section>
+<section class="card p" id="mcvc"><h2>MC of the Night <small>Should the MC stay or go home?</small></h2><p class="mute" style="margin:0 0 8px">Vote with money. Every KSh 50 = 1 vote. If most votes say go home, the MC leaves the stage.</p><div id="mcvotes"></div></section>
+<section class="card p" id="djsc"><h2>Score the DJs <small>KSh 50 = +1 score</small></h2><p class="mute" style="margin:0 0 8px">Score each DJ set with money. The DJ with the top score wins the crowd.</p><div id="djscores"></div></section>
 <section class="card" id="showsc"><h2>Shows <small>This room, next</small></h2><div id="showlist"></div></section>
 <section class="card k" id="tnc">
 <h2>Tonight <small>The show, live</small></h2>
@@ -532,6 +532,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <div class="cc">
 <section class="card k" id="c-pulse"><h2>Crowd Pulse</h2><div class="pulse"><div><b id="dpulse">0</b><small>votes tonight</small></div><div class="eq big"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="stats" id="stats" style="margin-top:10px"></div></section>
 <section class="card" id="c-stage"><h2>Artist Stage Leaderboard</h2><div id="djstg"></div></section>
+<section class="card k" id="c-mc"><h2>MC Vote &amp; DJ Money Score <small>Paid votes only</small></h2><div id="djmc"></div></section>
 <section class="card p" id="c-engage"><h2>Engage the Crowd <small>Battles · polls · reactions</small></h2>
 <h3>DJ battle</h3><div id="dbat"></div>
 <input id="bt-a" placeholder="DJ A" maxlength="30"><input id="bt-b" placeholder="DJ B" maxlength="30"><select id="bt-s"><option value="180">3 minutes</option><option value="300" selected>5 minutes</option><option value="600">10 minutes</option><option value="1200">20 minutes</option></select>
@@ -1134,6 +1135,14 @@ function renderMcDj(){
   +`<div class="row"><div class="mid"><b>👍 Stay in the club</b><small>${stay.n} vote${stay.n===1?'':'s'} · ${KES(stay.kes)}</small></div><button class="pri sm" data-a="mcvote" data-side="stay">Keep MC · KSh 50</button></div>`
   +`<p class="mute" style="margin:6px 0 0">${lead?lead+'. ':''}Votes come from paid money only.</p>`;
  djEl.innerHTML=EVENT_DJS.map(nm=>{const b=djSc[nm]||{n:0,kes:0},s=simMoneyList('djvote',nm),n=(+b.n||0)+s.n,k=(+b.kes||0)+s.kes;return `<div class="row"><div class="mid"><b>${esc(nm)}</b><small>${n} score${n===1?'':'s'} · ${KES(k)}</small></div><button class="pri sm" data-a="djvote" data-name="${esc(nm)}">Score · KSh 50</button></div>`}).join('');
+ const dmc=$('#djmc');
+ if(dmc){
+  const tot=home.n+stay.n,verdict=tot?(home.n>stay.n?'GO HOME':stay.n>home.n?'STAY IN THE CLUB':'TIED'):'NO PAID VOTES YET';
+  const advice=tot?(home.n>stay.n?'The crowd says go home. The MC should leave the stage.':stay.n>home.n?'The crowd says stay. Keep the MC on stage.':'The votes are tied. Wait for more votes.'):'MC votes will show here after the first KSh 50 vote.';
+  const scores=EVENT_DJS.map(nm=>{const b=djSc[nm]||{n:0,kes:0};return {dj:nm,n:+b.n||0,kes:+b.kes||0}}).sort((a,b)=>b.n-a.n);
+  dmc.innerHTML=`<div class="row"><div class="mid"><b>MC: ${verdict}</b><small>👎 Go home ${home.n} vote${home.n===1?'':'s'} · ${KES(home.kes)} · 👍 Stay ${stay.n} vote${stay.n===1?'':'s'} · ${KES(stay.kes)}</small></div></div><p class="mute" style="margin:0 0 8px">${advice}</p>`
+   +scores.map((s,i)=>`<div class="row"><div class="rk">${i+1}</div><div class="mid"><b>${esc(s.dj)}</b><small>${s.n} score${s.n===1?'':'s'} · ${KES(s.kes)}</small></div></div>`).join('');
+ }
 }
 async function loadVotes(){
  try{const m=await rpc('mc_poll');if(m&&typeof m==='object')mcPoll=m}catch(e){}
@@ -1260,9 +1269,9 @@ async function stkLive(phone,amount,spec,sg){
 function payHint(){
  const v=Math.round(+$('#pa').value)||0,k=pspec&&pspec.kind,el=$('#pv');if(!el)return;
  const votes=Math.max(1,Math.floor(v/50));
- el.textContent=k==='boost'||k==='stage'||k==='golden'?(v>=50?`KSh 50 = 1 vote · this adds +${votes} vote${votes===1?'':'s'} · 60% venue, 20% DJ, 20% Shikishaa`:'Minimum KSh 50 adds +1 vote · 60% venue, 20% DJ, 20% Shikishaa')
-  :k==='mcvote'?'Every KSh 50 = 1 vote. 60% venue, 20% DJ, 20% Shikishaa'
-  :k==='djvote'?'Every KSh 50 = +1 score. 60% venue, 20% DJ, 20% Shikishaa'
+ el.textContent=k==='boost'||k==='stage'||k==='golden'?(v>=50?`KSh 50 = 1 vote · this adds +${votes} vote${votes===1?'':'s'}`:'Minimum KSh 50 adds +1 vote')
+   :k==='mcvote'?'Every KSh 50 = 1 vote.'
+   :k==='djvote'?'Every KSh 50 = +1 score.'
   :k==='tip'?'Tip goes to the artist · 90% to the artist, 10% to Shikishaa'
   :k==='tipdj'?'Tip goes to the DJ · 90% to the DJ, 10% to Shikishaa'
   :k==='tipmc'?'Tip goes to the main character · 90% to them, 10% to Shikishaa'

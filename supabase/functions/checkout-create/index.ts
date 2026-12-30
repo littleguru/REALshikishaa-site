@@ -28,7 +28,7 @@ const flutterOn = () => !!env('FLUTTERWAVE_SECRET_KEY');
 const paypalOn = () => !!(env('PAYPAL_CLIENT_ID') && env('PAYPAL_CLIENT_SECRET'));
 const bankManualOn = () => !!(env('BANK_ACCOUNT_NUMBER') && env('BANK_NAME') && env('BANK_ACCOUNT_NAME'));
 
-const KINDS = ['boost', 'stage', 'golden', 'mcvote', 'djvote', 'tip', 'tipmc', 'shout', 'gift', 'merch', 'wall', 'brand', 'promo', 'default'];
+const KINDS = ['boost', 'stage', 'golden', 'mcvote', 'djvote', 'tip', 'tipdj', 'tipmc', 'tippatron', 'shout', 'gift', 'merch', 'wall', 'brand', 'promo', 'default'];
 
 function channels() {
   const card = paystackOn() || flutterOn();
