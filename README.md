@@ -138,7 +138,7 @@ The artists-with-merchandise photo is used in two places: the **Shop** tab when 
 
 Money is **held** the moment M-Pesa confirms it, and only becomes **earned** when the thing is delivered — the song plays, the tip is read, the wall post is approved. Until then it sits in `shk_payments` and can still be refunded.
 
-The DJ screen shows only the DJ's and artists' net earnings. Gross takings and Shikishaa's share are intentionally not displayed there. The director dashboard shows gross, held, earned, failed, refunded and the party split.
+The DJ screen shows no earnings. Gross takings, net earnings and the party split show only in the director dashboard.
 
 ## Wall milestone prices
 
