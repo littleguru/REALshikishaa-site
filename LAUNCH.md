@@ -1,13 +1,13 @@
 # Shikishaa launch guide · Shikishaa Launch, Tuesday 5 January
 
-Last updated: 29 December 2026. Event: **Shikishaa Launch · Tuesday 5 January 2027, 6PM till late, Nairobi. DJ Vicky · DJ Tendo · DJ Shiv.**
+Last updated: 30 December 2026. Event: **Shikishaa Launch · Tuesday 5 January 2027, 6PM till late, Nairobi. DJs: DJ Vicky · DJ Tendo · DJ Shiv. Artists: MWAOO AHUH · Baldcult · Mlami Official.**
 
 You are the developer. Every file, SQL script and command is in this repo and in this guide. No outside developer is needed.
 
 ## 1. What is in the app now
 
 - **Full guest app** — six tabs: Songs, Pulse, Chat, Shop, Create, Me. Events button in the header. Staff test tools stay in the console.
-- **Events tab** — shows **“Shikishaa Launch”**, Tue 5 Jan, 6PM till late, Nairobi, **DJ Vicky · DJ Tendo · DJ Shiv**, free at the door. “The Trap House” is not in the event name. The SQL adds the same event from the database.
+- **Events tab** — shows **“Shikishaa Launch”**, Tue 5 Jan, 6PM till late, Nairobi, **DJs: DJ Vicky · DJ Tendo · DJ Shiv. Artists: MWAOO AHUH · Baldcult · Mlami Official**, free at the door. “The Trap House” is not in the event name. The SQL adds the same event from the database.
 - **Share card** — in **Me → Share**: share room link, copy link, get the app, install and QR count line, links to **Privacy notice** and **Terms of use**, and **Report or block**. The privacy notice and terms are linked in **Me → Consent & privacy** too.
 - **Test data removed** — no sample show, no sample night, no “Demo money only” wallet, no “Load demo data” button. The SQL clears simulated phones, test payments and sample experiences from the database.
 - **Kept from earlier work** — real M-Pesa checkout and splits, Serato/Rekordbox crate sync, install button, Street Colaa prize.
@@ -152,7 +152,7 @@ select jobname, schedule from cron.job order by jobname;
 The static site has no build step. A push to `real` `master` updates Cloudflare Workers in about 30–60 seconds. Then check:
 
 1. `https://realshikishaa-site.trapshikishaa.workers.dev/?venue=trap-house` loads with no page errors on a phone.
-2. **📅 Events** shows **Shikishaa Launch**, Tue 5 Jan, 6PM till late, Nairobi, DJ Vicky · DJ Tendo · DJ Shiv. No “The Trap House” in the event name.
+2. **📅 Events** shows **Shikishaa Launch**, Tue 5 Jan, 6PM till late, Nairobi, DJs: DJ Vicky · DJ Tendo · DJ Shiv, Artists: MWAOO AHUH · Baldcult · Mlami Official. No “The Trap House” in the event name.
 3. **Me → Share** card shows Share room link, Copy link, Get the app, Privacy notice and Terms of use. `/privacy.html` and `/terms.html` open.
 4. Pulse tab shows Follow buttons on artists. **Me → Following** lists them after tapping.
 5. **Remind me** on the event saves a reminder in **Me → Reminders**.

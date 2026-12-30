@@ -4,7 +4,8 @@
 -- Safe to run again. Run after 2026-12-24_checkout_payouts_autopilot.sql.
 --
 -- 1. Shikishaa Launch: the 5 January event is called SHIKISHAA LAUNCH, with the
---    real DJ names and time (Tue 5 Jan, 6PM till late, DJ Vicky, DJ Tendo, DJ Shiv).
+--    real DJ and artist names and time (Tue 5 Jan, 6PM till late, DJ Vicky, DJ Tendo,
+--    DJ Shiv; artists MWAOO AHUH, Baldcult, Mlami Official).
 --    The old Trap House event row is cancelled or renamed, never shown twice.
 -- 2. App install and QR scan attribution: shk_growth (installs, scans,
 --    scanned-then-installed, and counts by QR source such as wall or door).
@@ -40,7 +41,7 @@ begin
            venue     = 'Nairobi',
            area      = 'Kenya',
            starts_at = timestamptz '2027-01-05 18:00:00+03',
-           note      = '6PM till late · DJ Vicky · DJ Tendo · DJ Shiv · Free at the door',
+           note      = '6PM till late · DJ Vicky · DJ Tendo · DJ Shiv · Artists: MWAOO AHUH · Baldcult · Mlami Official · Free at the door',
            dj_name   = 'DJ Vicky · DJ Tendo · DJ Shiv',
            status    = 'upcoming'
      where id::text = kid;
@@ -55,7 +56,7 @@ insert into shikishaa.events (name, venue, area, starts_at, note, dj_name, statu
 select 'SHIKISHAA LAUNCH',
        'Nairobi', 'Kenya',
        timestamptz '2027-01-05 18:00:00+03',
-       '6PM till late · DJ Vicky · DJ Tendo · DJ Shiv · Free at the door',
+       '6PM till late · DJ Vicky · DJ Tendo · DJ Shiv · Artists: MWAOO AHUH · Baldcult · Mlami Official · Free at the door',
        'DJ Vicky · DJ Tendo · DJ Shiv',
        'upcoming'
  where not exists (
