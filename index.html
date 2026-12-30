@@ -555,7 +555,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <div class="cgrid">
 <div class="cc">
 <section class="card g" id="c-now"><h2>Now Playing</h2><div id="dnp"></div></section>
-<section class="card" id="c-aiinbox" hidden><h2>Shikishaa AI <small>Suggestions for you</small></h2><p class="priv" style="margin:0 0 8px">I am Shikishaa AI. I assist the crowd, DJs, artists, venues, brands, promoters and the main character — one step at a time.</p><div id="aiinbox"><p class="mute" style="margin:0">No suggestions right now.</p></div></section>
+<section class="card" id="c-aiinbox" hidden><h2>Shikishaa AI <small>Suggestions for you</small></h2><p class="priv" style="margin:0 0 8px">I am Shikishaa AI. I assist the crowd, DJs, artists, venues, brands and promoters — one step at a time. I use the data to better connect the whole entertainment industry.</p><div id="aiinbox"><p class="mute" style="margin:0">No suggestions right now.</p></div></section>
 <section class="card" id="c-queue"><h2>Request Queue <small>Crowd-ranked</small></h2><div class="btnrow" style="margin:0 0 8px"><button class="sm" id="apbtn" data-a="apmode">Approval mode: off</button></div><div id="pendq"></div><div id="djq"></div></section>
 </div>
 <div class="cc">
@@ -1064,7 +1064,7 @@ async function xpEnterJoin(b){
 function paintAI(){
  const el=$('#aiout');if(!el)return;
  const L=ranked(),top=L[0],energy=heatLabel(heat);
- el.innerHTML=`<p>I am Shikishaa AI. ${top?`Rising request: <b>${esc(top.title)}</b> by ${esc(top.artist||'unknown')} (${top.v||0} votes). ${top&&(top.v||0)>2?'Keep this pick in earshot.':'Open a short poll to lock the next genre.'}`:'No queue yet — first request will set the room.'} I assist one step at a time. I do not skip tracks, move money or publish names.</p>`;
+ el.innerHTML=`<p>I am Shikishaa AI. ${top?`Rising request: <b>${esc(top.title)}</b> by ${esc(top.artist||'unknown')} (${top.v||0} votes). ${top&&(top.v||0)>2?'Keep this pick in earshot.':'Open a short poll to lock the next genre.'}`:'No queue yet — first request will set the room.'} I use the data to better connect the whole entertainment industry. I assist one step at a time. I do not skip tracks, move money or publish names.</p>`;
 }
 
 /* ---- rendering ---- */
