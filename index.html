@@ -336,7 +336,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <details id="cform"><summary>Put us on the screen</summary><p class="priv">Your name or photo appears on the venue screen only if you tick wall display in Me → Privacy.</p><input id="cn" placeholder="Name" maxlength="30"><input id="co" placeholder="Occasion (birthday, promotion…)" maxlength="40"><label class="priv" for="cphoto" style="display:block;margin-top:8px">Photo (optional)</label><input id="cphoto" type="file" accept="image/*" capture="environment"><button class="pri wide" data-a="celadd">Add celebration</button></details>
 <h2>Recent Moments</h2><div id="moments" class="card"></div>
 <section class="card"><h2>Rooms <small>Independent venues, shared identity</small></h2><div id="connectv"></div><a class="wide" href="/digital-room.html" style="display:block;text-align:center;margin-top:8px">🌍 Digital room · join from anywhere</a><button class="wide" data-a="leavev">Change venue</button></section>
-<h2>Nani Anapanda Stage? <small>Who hits the stage next?</small></h2> <p class="mute" style="margin:0 0 10px">One free vote per artist. Every KSh 50 adds a vote.</p>
+<h2>Nani Anapanda Stage? <small>Who hits the stage next?</small></h2> <p class="mute" style="margin:0 0 10px">Pick an artist and vote. One free vote per phone. Every KSh 50 adds a vote. Votes lift artists to bigger stages.</p>
 <div id="trenda" class="trend"></div>
 <div id="stg" class="artists"><div class="sk"></div><div class="sk"></div></div>
 <h3>Leaderboard</h3><div id="lb"></div>
@@ -789,7 +789,7 @@ function paintConnect(){
  $('#giftl').innerHTML=n.gifts.slice().reverse().map(g=>`<div class="row"><div class="mid"><b>${KES(g.amount)} for ${esc(g.to)}</b><small>${esc(g.code)} · ${esc((VENUES.find(v=>v.id===g.venue)||{}).name||'')} · ${g.redeemed?'used':'unredeemed'}</small></div>${g.redeemed?'':'<button class="sm" data-a="redeemg" data-id="'+esc(g.id)+'">Venue confirm</button>'}</div>`).join('');
 }
 /* ---- shows: the Shikishaa Launch. The venue adds more shows in the venue dashboard. ---- */
-const SAMPLE_SHOWS=[{id:'launch-5-jan',key:'launch-5-jan',name:'Shikishaa Launch',date:'Tue 5 Jan',time:'6PM till late',venue:'Nairobi',line:['DJs: DJ Vicky · DJ Tendo · DJ Shiv','Artists: MWAOO AHUH · Baldcult · Mlami Official'],ticket:'Free at the door',starts:'2027-01-05T18:00:00+03:00'}];
+const SAMPLE_SHOWS=[{id:'launch-5-jan',key:'launch-5-jan',name:'Shikishaa Launch',date:'Tue 5 Jan',time:'6PM till late',venue:'Nairobi',line:['DJs: DJ Vicky · DJ Tendo · DJ Shiv'],ticket:'Free at the door',starts:'2027-01-05T18:00:00+03:00'}];
 function paintShows(){
  const el=$('#showlist');if(!el)return;
  el.innerHTML=SAMPLE_SHOWS.map(s=>{const rem=REMINDERS.has(String(s.key));return `<div class="row" style="align-items:flex-start"><div class="mid"><b>${esc(s.name)}</b><small>${esc(s.date)} · ${esc(s.time)} · ${esc(s.venue)}</small><small class="mute">${esc(s.line.join(' · '))}</small><small style="color:var(--g)">${esc(s.ticket)}</small><div class="btnrow" style="margin-top:6px"><button class="sm${rem?' on':''}" data-a="evremind" data-key="${esc(s.key)}" data-name="${esc(s.name)}" data-starts="${esc(s.starts)}">${rem?'✓ Reminder on':'🔔 Remind me'}</button></div></div><span class="chip">${esc(s.date)}</span></div>`}).join('')
