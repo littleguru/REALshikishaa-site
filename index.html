@@ -323,7 +323,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <section class="card p" id="battlec" hidden></section>
 <section class="card" id="pollc" hidden></section>
 <section class="card k" id="pulsec"><div class="pulse"><div><small class="mute">CROWD PULSE</small><b id="pulse">0</b><small>votes tonight</small></div><div class="eq big"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="heatbar"><i id="heatf" style="width:0"></i></div><div class="hlbl"><span id="heatl">Warming up</span><span><b id="heatn">0</b>% energy</span></div></section>
-<div class="rxbar" id="dock"><button data-a="react" data-k="fire" aria-label="Fire">🔥</button><button data-a="react" data-k="heart" aria-label="Love">❤️</button><button data-a="react" data-k="hands" aria-label="Hands up">🙌</button><button data-a="react" data-k="dance" aria-label="Dance">💃</button><button data-a="react" data-k="party" aria-label="Party">🎉</button></div>
+<div class="rxbar" id="dock"><button data-a="react" data-k="fire" aria-label="Fire">🔥</button><button data-a="react" data-k="heart" aria-label="Love">❤️</button><button data-a="react" data-k="hands" aria-label="Hands up">🙌</button><button data-a="react" data-k="dance" aria-label="Dance">💃</button><button data-a="react" data-k="party" aria-label="Party">🎉</button><button data-a="react" data-k="down" aria-label="Thumbs down">👎</button></div>
 <section class="card p" id="hangc"><h2>Who’s here <small>Find your people in the room</small></h2>
 <p class="priv">Optional and private. Your display name, vibe and spot show only to other patrons in this room, and only while you leave it on (90 minutes max).</p>
 <div class="chips" id="hangvibes"></div>
@@ -340,6 +340,8 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <div id="trenda" class="trend"></div>
 <div id="stg" class="artists"><div class="sk"></div><div class="sk"></div></div>
 <h3>Leaderboard</h3><div id="lb"></div>
+<section class="card p" id="mcvc"><h2>MC of the Night <small>Should the MC stay or go home?</small></h2><p class="mute" style="margin:0 0 8px">Vote with money. Every KSh 50 = 1 vote. If most votes say go home, the MC leaves the stage. 60% venue, 20% DJ, 20% Shikishaa.</p><div id="mcvotes"></div></section>
+<section class="card p" id="djsc"><h2>Score the DJs <small>KSh 50 = +1 score</small></h2><p class="mute" style="margin:0 0 8px">Score each DJ set with money. The DJ with the top score wins the crowd. 60% venue, 20% DJ, 20% Shikishaa.</p><div id="djscores"></div></section>
 <section class="card" id="showsc"><h2>Shows <small>This room, next</small></h2><div id="showlist"></div></section>
 <section class="card k" id="tnc">
 <h2>Tonight <small>The show, live</small></h2>
@@ -648,6 +650,8 @@ const saveVoted=()=>ls.set('tt_voted',JSON.stringify([...voted]));
 let tapLast=0,taps=[],loaded=false,reqs={},shouts={},celebs={},stage={},dj=false,role=null,found=[],pm='off',cfg={live:true,msg:''},ven={v:'The Trap House',a:'Nairobi',d:'DJ'},now=null,pulse=0,mainc=null,moments=[],djd=null,djTok=null,djRt=null,djTimer=null,pt,tt,fails=0,profFilled=false;
 let evs=[],nextEv=null,evInfo=null,stats={},youNo=null,heat=0,acts=0,tsongs=[],tarts=[],battle=null,qpoll=null,rx={},rxSeen=null,ciReq=false,ciIn=false,myHearts=new Set(),vbd=null,finrec=null,fino=null,finau=[],wallKey='',lastVb=0,lastFin=0,lastEv=0,lastAct=Date.now(),myRx={},CRATE=[];
 try{const a=JSON.parse(ls.get('tt_crate')||'[]');if(Array.isArray(a))CRATE=a}catch(e){}
+const EVENT_DJS=['DJ Vicky','DJ Tendo','DJ Shiv'];
+let mcPoll=null,djSc={};
 
 /* ---- talking to the database: plain REST calls to Supabase functions (no third-party code) ---- */
 const FRIENDLY={site_off:'The night is not live right now.',rude:KIND,slow_down:'Easy! Wait a few seconds.',busy:'Busy right now. Try again in a moment.',gone:'That is no longer available.',payments_off:'Payments are not open yet.',bad_input:'Please check what you typed.',bad_amount:'Please check the amount.',bad_device:'Reload the page and try again.',banned:'You have been blocked from this night.',checkin_required:'Scan the QR at the venue to take part.',bad_token:'That door code is not valid. Scan the QR again.',duplicate_pending:'A payment prompt is already open for this.',test_mode:'Test mode: nothing was charged.',expired:'That M-Pesa prompt timed out. Try again.',money_not_configured:'M-Pesa is not switched on yet tonight.'};
@@ -1115,6 +1119,27 @@ function setHead(){
  const av=$('#djav');av.textContent=(String(ven.d||'D').trim()[0]||'D').toUpperCase();av.style.cssText=avStyle(ven.d);
  document.body.dataset.theme=v.theme||'nairobi-future';
 }
+function simMoneyList(kind,name){
+ if(pm!=='off')return {n:0,kes:0};
+ const cut=Date.now()-12*36e5,a=simVotes().filter(x=>x.k===kind&&String(x.n||'')===String(name)&&x.t>cut);
+ return {n:a.reduce((s,x)=>s+(x.v||0),0),kes:a.reduce((s,x)=>s+((x.a!=null?x.a:(x.v||0)*50)),0)};
+}
+function renderMcDj(){
+ const mcEl=$('#mcvotes'),djEl=$('#djscores');if(!mcEl||!djEl)return;
+ const m=mcPoll||{},base=s=>m[s]||{n:0,kes:0};
+ const home=(()=>{const b=base('home'),s=simMoneyList('mcvote','home');return {n:(+b.n||0)+s.n,kes:(+b.kes||0)+s.kes}})();
+ const stay=(()=>{const b=base('stay'),s=simMoneyList('mcvote','stay');return {n:(+b.n||0)+s.n,kes:(+b.kes||0)+s.kes}})();
+ const lead=home.n===stay.n?'':(home.n>stay.n?'Go home is leading':'Stay is leading');
+ mcEl.innerHTML=`<div class="row"><div class="mid"><b>👎 Go home</b><small>${home.n} vote${home.n===1?'':'s'} · ${KES(home.kes)}</small></div><button class="k sm" data-a="mcvote" data-side="home">Send MC home · KSh 50</button></div>`
+  +`<div class="row"><div class="mid"><b>👍 Stay in the club</b><small>${stay.n} vote${stay.n===1?'':'s'} · ${KES(stay.kes)}</small></div><button class="pri sm" data-a="mcvote" data-side="stay">Keep MC · KSh 50</button></div>`
+  +`<p class="mute" style="margin:6px 0 0">${lead?lead+'. ':''}Votes come from paid money only.</p>`;
+ djEl.innerHTML=EVENT_DJS.map(nm=>{const b=djSc[nm]||{n:0,kes:0},s=simMoneyList('djvote',nm),n=(+b.n||0)+s.n,k=(+b.kes||0)+s.kes;return `<div class="row"><div class="mid"><b>${esc(nm)}</b><small>${n} score${n===1?'':'s'} · ${KES(k)}</small></div><button class="pri sm" data-a="djvote" data-name="${esc(nm)}">Score · KSh 50</button></div>`}).join('');
+}
+async function loadVotes(){
+ try{const m=await rpc('mc_poll');if(m&&typeof m==='object')mcPoll=m}catch(e){}
+ try{const d=await rpc('dj_scores');if(Array.isArray(d)){djSc={};d.forEach(x=>{if(x&&x.dj)djSc[x.dj]={n:+x.n||0,kes:+x.kes||0}})}}catch(e){}
+ try{if(loaded)renderMcDj()}catch(e){}
+}
 function render(){
  if(!loaded)return;
  setHead();
@@ -1133,6 +1158,7 @@ function render(){
  $('#mainc').innerHTML=mainc?`${avatar(mainc.name,'lg')}<div style="flex:1;min-width:0"><div class="lbl">TONIGHT'S MAIN CHARACTER</div><h3>${esc(mainc.name)}</h3><p>${esc(mainc.occ)}</p><p class="gold">${mainc.h?mainc.h+' ❤ · ':''}${mainc.g?KES(mainc.g)+' in gifts · ':''}${mainc.n||0} gift${mainc.n==1?'':'s'}</p><button class="pri sm" data-a="tipmain" data-name="${esc(mainc.name)}" style="margin-top:8px">Tip ${esc(mainc.name)} with M-Pesa</button></div>`:`<div style="flex:1"><div class="lbl">TONIGHT'S MAIN CHARACTER</div><h3>Could be you</h3><p>Add a celebration and get gifted to the top.</p></div>`;
  $('#cel').innerHTML=Object.entries(celebs).sort((a,b)=>b[1].t-a[1].t).map(([id,c])=>`<div class="row cel${fresh('c'+id)}">${avatar(c.name,'')}<div class="mid"><b>${esc(c.name)}</b><small>${esc(c.occ)} · ${c.n||0} gift${c.n==1?'':'s'}${c.g?' · '+KES(c.g):''}</small></div><button class="heart sm${myHearts.has(id)?' on':''}" data-a="heart" data-id="${esc(id)}">❤ ${c.h||0}</button><button class="pri sm" data-a="gift" data-id="${esc(id)}">🎁</button></div>`).join('')||'<p class="mute">No celebrations yet. Be the first!</p>';
  $('#moments').innerHTML=moments.length?moments.map(m=>m.type==='shout'?`<div class="mom">${avatar(m.from||'S')}<div><p><b>${esc(m.from||'Someone')}</b> → ${esc(m.to)}</p><small>${esc(m.msg)}</small></div></div>`:`<div class="mom">${avatar(m.name)}<div><p><b>${esc(m.name)}</b> is celebrating 🎉</p><small>${esc(m.occ)}</small></div></div>`).join(''):'<p class="mute" style="margin:0">Shout-outs and celebrations show up here once the DJ approves them.</p>';
+ renderMcDj();
  if(!dj||!djd)return;
  renderConsoleExtra();
  const d=djd,C=d.counts,tile=(k,v)=>`<div class="st"><b>${v}</b><small>${k}</small></div>`;
@@ -1181,7 +1207,7 @@ async function poll(){
   if(dj)applyDj(await rpc('dj_board'));
   else if(useLocalRoom()){applyBoard(localBoard());loaded=true;fails=0;$('#off').hidden=true;render();applyKill();bg();pt=setTimeout(poll,5000);return}
   else applyBoard(await rpc('board',{p_device:DEV}));
-  loaded=true;fails=0;$('#off').hidden=true;render();applyKill();bg();loadAiInbox();if(typeof seratoQueueSoon==='function')seratoQueueSoon();
+  loaded=true;fails=0;$('#off').hidden=true;render();applyKill();bg();loadVotes();loadAiInbox();if(typeof seratoQueueSoon==='function')seratoQueueSoon();
  }catch(e){
   if(dj&&e.status&&(e.status===401||e.status===403)){await refreshDj()}
   fails++;const o=$('#off'),qn=loadQ().length;o.textContent=(fails>2?'Guest features are paused: no connection. The night carries on without the app.':'Weak signal. Retrying…')+(qn?` ${qn} action${qn==1?'':'s'} saved, sending when signal returns.`:'');o.hidden=false;
@@ -1235,6 +1261,8 @@ function payHint(){
  const v=Math.round(+$('#pa').value)||0,k=pspec&&pspec.kind,el=$('#pv');if(!el)return;
  const votes=Math.max(1,Math.floor(v/50));
  el.textContent=k==='boost'||k==='stage'||k==='golden'?(v>=50?`KSh 50 = 1 vote · this adds +${votes} vote${votes===1?'':'s'} · 60% venue, 20% DJ, 20% Shikishaa`:'Minimum KSh 50 adds +1 vote · 60% venue, 20% DJ, 20% Shikishaa')
+  :k==='mcvote'?'Every KSh 50 = 1 vote. 60% venue, 20% DJ, 20% Shikishaa'
+  :k==='djvote'?'Every KSh 50 = +1 score. 60% venue, 20% DJ, 20% Shikishaa'
   :k==='tip'?'Tip goes to the artist · 90% to the artist, 10% to Shikishaa'
   :k==='tipdj'?'Tip goes to the DJ · 90% to the DJ, 10% to Shikishaa'
   :k==='tipmc'?'Tip goes to the main character · 90% to them, 10% to Shikishaa'
@@ -1282,10 +1310,11 @@ function simCount(k,ref){
  return simVotes().filter(x=>x.k===k&&x.r===key&&x.t>cut).reduce((s,x)=>s+(x.v||0),0);
 }
 function demoCredit(spec,amt){
- if(!spec||(spec.kind!=='boost'&&spec.kind!=='stage'&&spec.kind!=='golden'))return;
+ if(!spec||(spec.kind!=='boost'&&spec.kind!=='stage'&&spec.kind!=='golden'&&spec.kind!=='mcvote'&&spec.kind!=='djvote'))return;
  const votes=Math.max(1,Math.floor(amt/50)),a=simVotes();
- const e={k:spec.kind,r:String(spec.ref==null?'':spec.ref),v:votes,t:Date.now()};
+ const e={k:spec.kind,r:String(spec.ref==null?'':spec.ref),v:votes,a:amt,t:Date.now()};
  if(spec.kind==='stage'){const se=Object.values(stage).find(v=>v&&String(v.idx)===String(spec.ref));e.n=spec.name||(se&&se.name)||''}
+ if(spec.kind==='mcvote'||spec.kind==='djvote')e.n=spec.name||''
  a.push(e);saveSimVotes(a);
 }
 /* ---- checkout methods: M-Pesa STK (real), PayPal (real), bank transfer (real) ---- */
@@ -1413,6 +1442,7 @@ async function paygo(){
  const amt=Math.round(+$('#pa').value),ph=$('#pph').value.replace(/[\s+-]/g,''),ps=$('#ps');
  if(!(amt>=1)){ps.textContent='Enter an amount.';return}
  if(pspec&&pspec.kind==='gift'&&amt<50){ps.textContent='Gifts start at KSh 50.';return}
+ if(pspec&&(pspec.kind==='mcvote'||pspec.kind==='djvote')&&amt<50){ps.textContent='Votes start at KSh 50.';return}
  payTotals();
  const real=isRealPay(payMethod),stk=payMethod==='mpesa'&&!MPESA_SIMULATED;
  if(stk&&!/^(0[17]\d{8}|254[17]\d{8})$/.test(ph)){ps.textContent='Enter a valid Safaricom number.';return}
@@ -1871,7 +1901,7 @@ function renderBattle(){
  el.innerHTML=`<h2>DJ Battle <small>${open?'<span class="timer" id="btimer"></span> left. Who wins the floor?':'Final result'}</small></h2><div class="battle"><div class="bs ${win==='a'?'win':''} ${battle.mine==='a'?'mine':''}"><b>${esc(battle.a)}</b><div class="n">${battle.av}</div>${open?`<button class="pri sm" data-a="bvote" data-s="a">${battle.mine?(battle.mine==='a'?'Your pick ✓':'Voted'):'Vote'}</button>`:''}</div><div class="vs">VS</div><div class="bs ${win==='b'?'win':''} ${battle.mine==='b'?'mine':''}"><b>${esc(battle.b)}</b><div class="n">${battle.bv}</div>${open?`<button class="k sm" data-a="bvote" data-s="b">${battle.mine?(battle.mine==='b'?'Your pick ✓':'Voted'):'Vote'}</button>`:''}</div></div><div class="bbar"><i style="width:${pa}%"></i><i style="width:${100-pa}%"></i></div>${!open?`<p style="text-align:center;margin:10px 0 0"><b>${win==='t'?'It’s a tie! 🔥':'🏆 '+esc(win==='a'?battle.a:battle.b)+' takes it'}</b></p>`:''}`;
  tickBattle();
 }
-const RXE={fire:'🔥',heart:'❤️',hands:'🙌',dance:'💃',party:'🎉'};
+const RXE={fire:'🔥',heart:'❤️',hands:'🙌',dance:'💃',party:'🎉',down:'👎'};
 function spawn(k){const el=document.createElement('span');el.className='fl';el.textContent=RXE[k]||'✨';el.style.left=(8+Math.random()*78)+'vw';document.body.appendChild(el);setTimeout(()=>el.remove(),1700)}
 function reactFx(){
  if(rxSeen===null){rxSeen={...rx};return}
@@ -1887,7 +1917,7 @@ function tapReact(k){
  clearTimeout(rxTimer);
  rxTimer=setTimeout(async()=>{const p={...rxPend};for(const kk in rxPend)delete rxPend[kk];
   for(const kk in p){let n=p[kk];while(n>0){const c=Math.min(5,n);n-=c;
-   try{await rpc('react',{p_device:DEV,p_kind:kk,p_n:c})}catch(e){if(e.message==='slow_down'||isNet(e))break;if(FRIENDLY[e.message]){toast(friendly(e));break}}}}},450);
+   try{await rpc(kk==='down'?'react_down':'react',kk==='down'?{p_device:DEV,p_n:c}:{p_device:DEV,p_kind:kk,p_n:c})}catch(e){if(e.message==='slow_down'||isNet(e))break;if(FRIENDLY[e.message]){toast(friendly(e));break}}}}},450);
 }
 async function openMe(){
  $('#myname').value=ls.get('tt_name')||'';
@@ -2071,6 +2101,8 @@ document.addEventListener('click',async e=>{
    voted.add(key);saveVoted();if(se)se.n=(se.n||0)+1;render();
    try{await rpcQ('vote_artist_name',{p_device:DEV,p_artist:nm});burst(e.clientX,e.clientY);cheer()}catch(err){voted.delete(key);saveVoted();if(se)se.n=Math.max(0,(se.n||1)-1);render();toast(friendly(err))}}
   else if(a==='stage'){const nm=b.dataset.name,ix=+b.dataset.idx;pay('Boost '+nm+' to the stage',50,{kind:'stage',ref:ix,name:nm})}
+  else if(a==='mcvote'){const side=b.dataset.side==='stay'?'stay':'home',home=side==='home';pay('MC vote · '+(home?'Go home':'Stay in the club'),50,{kind:'mcvote',ref:side,name:side,payload:{side,to:'MC of the night'},after:()=>{loadVotes();toast(home?'Vote sent. The MC hears the crowd.':'Vote sent. You want the MC to stay.')}})}
+  else if(a==='djvote'){const nm=b.dataset.name||'DJ';pay('Score '+nm+' · KSh 50 = +1',50,{kind:'djvote',ref:nm,name:nm,payload:{dj:nm},after:()=>{loadVotes();toast('Score sent for '+nm+'.')}})}
   else if(a==='atip'){const nm=b.dataset.name;pay('Tip '+nm,100,{kind:'tip',payload:{artist:nm,to:nm},after:()=>toast('Tip sent to '+nm+'. 90% goes to the artist.')})}
   else if(a==='prof'){const nm=b.dataset.name;location.href='/artist.html?a='+encodeURIComponent(PROF_SLUG[nm]||slug(nm))}
   else if(a==='gift'){const c=celebs[id],nm=(c&&c.name)||'Patron';pay('Gift for '+nm,100,{kind:'tippatron',ref:id,payload:{to:nm,celebrating:true},after:()=>toast('Gift sent to '+nm+'. 90% goes to them.')})}
@@ -2235,7 +2267,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='msel')milesto
  const artists=()=>(typeof roster==='function'?roster():(typeof WHO!=='undefined'?WHO.filter(x=>x!=='DJ'):[]));
  /* DJ line-up for Score the set. */
  const SET_DJS=['DJ Vicky','DJ Tendo','DJ Shiv'];
- let st={golden:null,freestyle:null,sets:[],awards:[]},gEnd=0,fEnd=0,picked='',busy=false;
+ let st={golden:null,freestyle:null,sets:[],awards:[]},moneySets=[],gEnd=0,fEnd=0,picked='',busy=false;
  const votedKey=id=>'tn_fs_'+id;
  const myScore=a=>SHK.lsGet('tn_score_'+a);
  function line(id,text){const el=$(id);if(el)el.innerHTML='<p class="mute" style="margin:0">'+esc(text)+'</p>'}
@@ -2274,6 +2306,8 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='msel')milesto
    +'<div class="chips" style="margin-bottom:6px">'+A.map(a=>'<button class="sm'+(a===picked?' on':'')+'" data-tn="pick" data-artist="'+esc(a)+'">'+esc(a)+(myScore(a)?' ✓':'')+'</button>').join('')+'</div>'
    +'<div style="margin:0 0 8px"><button class="sm'+(typeof FOLLOWS!=='undefined'&&FOLLOWS.has('dj:'+picked)?' on':'')+'" data-a="follow" data-kind="dj" data-name="'+esc(picked)+'">'+(typeof FOLLOWS!=='undefined'&&FOLLOWS.has('dj:'+picked)?'★ Following ':'☆ Follow ')+esc(picked)+'</button></div>'
    +'<div class="chips">'+[1,2,3,4,5].map(n=>'<button class="sm" data-tn="score" data-n="'+n+'">'+n+' ★</button>').join('')+'</div>'
+   +'<div style="margin-top:8px"><button class="pri sm" data-tn="djboost" data-artist="'+esc(picked)+'">Score '+esc(picked)+' with money · KSh 50 = +1</button></div>'
+   +(moneySets.length?'<div style="margin-top:10px"><div style="font:800 10px system-ui;letter-spacing:1.6px;color:var(--y)">💸 MONEY SCORE</div>'+moneySets.slice(0,5).map(s=>'<div class="row" style="padding:6px 0"><div class="mid"><b>'+esc(s.dj)+'</b><small>'+Number(s.n||0)+' money vote'+(Number(s.n||0)===1?'':'s')+' · '+KES(s.kes||0)+'</small></div></div>').join('')+'</div>':'')
    +(sets.length?'<div style="margin-top:10px">'+sets.slice(0,5).map(s=>'<div class="row" style="padding:6px 0"><div class="mid"><b>'+esc(s.artist)+'</b><small>'+s.votes+' score'+(s.votes==1?'':'s')+'</small></div><span class="bpm">'+s.average+' ★</span></div>').join('')+'</div>':'<p class="mute" style="margin:8px 0 0">No set scored yet tonight.</p>')+'</div>';
  }
  function paintAwards(){
@@ -2287,6 +2321,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='msel')milesto
   try{
    const d=await SHK.rpc('shk_tonight_state');
    if(d&&typeof d==='object'){st={golden:d.golden||null,freestyle:d.freestyle||null,sets:Array.isArray(d.sets)?d.sets:[],awards:Array.isArray(d.awards)?d.awards:[]};paint()}
+   try{const x=await SHK.rpc('shk_dj_scores');if(Array.isArray(x)){moneySets=x;paintScores()}}catch(e){}
   }catch(e){
    if(!st.golden&&!st.freestyle&&!st.sets.length)line('#tngolden','Tonight\u2019s show will appear here when the club opens it.');
   }
@@ -2300,6 +2335,12 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='msel')milesto
   if(act==='gboost'){
    const g=st.golden;if(!g)return;
    if(typeof pay==='function'){pay('Golden request · '+g.title,50,{kind:'golden',ref:g.id,payload:{artist:g.artist||''}})}
+   else toast2('Payments open in the room.');
+   return;
+  }
+  if(act==='djboost'){
+   const nm=b.dataset.artist||picked;
+   if(typeof pay==='function'){pay('Score '+nm+' · KSh 50 = +1',50,{kind:'djvote',ref:nm,payload:{dj:nm},after:()=>{pull();toast2('Score sent for '+nm+'.')}})}
    else toast2('Payments open in the room.');
    return;
   }

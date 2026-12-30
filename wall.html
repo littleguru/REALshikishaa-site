@@ -2726,7 +2726,7 @@ function wallSeen(id){
  try{return fetch(SUPABASE_URL+'/rest/v1/rpc/shk_wall_post_seen',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY},body:JSON.stringify({p_post:id})})}catch(e){}
 }
 function reactions(){
- const rx=(D&&D.rx)||{},E={fire:'🔥',heart:'❤️',hands:'🙌',dance:'💃',party:'🎉'};
+ const rx=(D&&D.rx)||{},E={fire:'🔥',heart:'❤️',hands:'🙌',dance:'💃',party:'🎉',down:'👎'};
  if(seenRx===null){seenRx={...rx};return}
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const k in E){const d=Math.max(0,(rx[k]||0)-(seenRx[k]||0));for(let i=0;i<Math.min(14,d);i++)setTimeout(()=>{const s=document.createElement('span');s.textContent=E[k];s.style.left=(4+Math.random()*90)+'vw';$('#fx').appendChild(s);setTimeout(()=>s.remove(),2500)},i*160)}
  seenRx={...rx};

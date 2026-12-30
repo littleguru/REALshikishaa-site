@@ -9,6 +9,7 @@ You are the developer. Every file, SQL script and command is in this repo and in
 - **Full guest app** — six tabs: Songs, Pulse, Chat, Shop, Create, Me. Events button in the header. Staff test tools stay in the console.
 - **Events tab** — shows **“Shikishaa Launch”**, Tue 5 Jan, 6PM till late, Nairobi, **DJs: DJ Vicky · DJ Tendo · DJ Shiv**, free at the door. “The Trap House” is not in the event name. The SQL adds the same event from the database.
 - **Artist profiles and voting** — artists are not in the event line-up. MWAOO AHUH, Baldcult and Mlami Official stay in the app on their profiles. Guests pick an artist in **Pulse → Nani Anapanda Stage?**, open the profile, and vote free once per phone. Every KSh 50 boost adds a vote. Votes lift artists to bigger stages.
+- **Thumbs-down, MC vote, DJ scoring** — the react bar in Pulse has a **👎 Thumbs down** button. Pulse → **MC of the Night** lets fans vote with money: KSh 50 = 1 vote for **Go home** or **Stay in the club**. Pulse → **Score the DJs** and Tonight → **Score the set** let fans score DJ Vicky, DJ Tendo and DJ Shiv with money: KSh 50 = +1 score. Paid money only counts. Both new money kinds pay 60% venue, 20% DJ, 20% Shikishaa.
 - **Share card** — in **Me → Share**: share room link, copy link, get the app, install and QR count line, links to **Privacy notice** and **Terms of use**, and **Report or block**. The privacy notice and terms are linked in **Me → Consent & privacy** too.
 - **Test data removed** — no sample show, no sample night, no “Demo money only” wallet, no “Load demo data” button. The SQL clears simulated phones, test payments and sample experiences from the database.
 - **Kept from earlier work** — real M-Pesa checkout and splits, Serato/Rekordbox crate sync, install button, Street Colaa prize.
@@ -20,7 +21,7 @@ Open Supabase → project `eygqsukulturxmbjhaxq`.
 
 ### 2.1 SQL — one file with everything
 
-Open **SQL Editor → New query**. Paste the whole of `sql/SUPABASE_SETUP_ALL.sql` and press **Run**. It has all 16 migration files in order, ending with `2026-12-29_launch_ready.sql` and `2026-12-29_roadmap.sql`. Each section is marked `-- FILE: sql/...`.
+Open **SQL Editor → New query**. Paste the whole of `sql/SUPABASE_SETUP_ALL.sql` and press **Run**. It has all 17 migration files in order, ending with `2026-12-29_roadmap.sql` and `2026-12-30_mc_dj_votes.sql`. Each section is marked `-- FILE: sql/...`.
 
 If the editor rejects the size, run these files one by one in this order (all are in `sql/`):
 
@@ -40,8 +41,15 @@ If the editor rejects the size, run these files one by one in this order (all ar
 14. `2026-12-24_street_colaa.sql`
 15. `2026-12-29_launch_ready.sql`
 16. `2026-12-29_roadmap.sql`
+17. `2026-12-30_mc_dj_votes.sql`
 
-If you ran the SQL before 29 Dec, run `2026-12-29_launch_ready.sql` and `2026-12-29_roadmap.sql` again. Both are safe to repeat.
+If you ran the SQL before 30 Dec, run `2026-12-30_mc_dj_votes.sql` again. It is safe to repeat. It adds the thumbs-down react, the MC vote table, the DJ score table and the two new money kinds (`mcvote`, `djvote`).
+
+Also deploy `checkout-create` again (PayPal, card and bank use its kind list):
+
+```bash
+supabase functions deploy checkout-create --no-verify-jwt
+```
 
 Check the probes at the end of `2026-12-29_launch_ready.sql`:
 
@@ -51,6 +59,7 @@ Check the probes at the end of `2026-12-29_launch_ready.sql`:
 - Roadmap probes: `shk_follow_list('probe-device-1234')` and `shk_reminder_list('probe-device-1234')` return `[]`.
 - The stage roster has only MWAOO AHUH, Baldcult and Mlami Official.
 - `simulated_phones_left` = 0.
+- `shk_mc_poll()` returns `home` and `stay` counts; `shk_dj_scores()` lists DJ Vicky, DJ Tendo and DJ Shiv.
 
 ### 2.2 Edge Function secrets
 
@@ -156,7 +165,8 @@ The static site has no build step. A push to `real` `master` updates Cloudflare 
 2. **📅 Events** shows **Shikishaa Launch**, Tue 5 Jan, 6PM till late, Nairobi, DJs: DJ Vicky · DJ Tendo · DJ Shiv. No artists in the event line-up. No “The Trap House” in the event name.
 3. **Me → Share** card shows Share room link, Copy link, Get the app, Privacy notice and Terms of use. `/privacy.html` and `/terms.html` open.
 4. Pulse tab shows the three artist cards with Vote, Boost and Profile buttons. Tap Vote to lift an artist to bigger stages. Tap Profile to open the artist page, then tap Vote there too. Follow buttons show on the cards. **Me → Following** lists them after tapping.
-5. **Remind me** on the event saves a reminder in **Me → Reminders**.
+5. Pulse shows the **MC of the Night** card (Go home / Keep MC) and **Score the DJs** card. The react bar has a **👎** button. They show zero votes until the first paid vote.
+6. **Remind me** on the event saves a reminder in **Me → Reminders**.
 6. The **Install** button shows.
 7. The wall `/wall.html` shows the right sponsor line and QR.
 8. Print the poster and the QR. Use `/wall.html` to show the poster on the TV.
