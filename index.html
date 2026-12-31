@@ -701,7 +701,7 @@ async function rpc(name,args,ms){
  }finally{clearTimeout(t)}
 }
 /* ---- weak signal: guest actions are saved on the phone and re-sent automatically. Safe to repeat: every one is idempotent on the server. ---- */
-const QUEUEABLE=new Set(['submit_request','vote_request','vote_artist','vote_artist_name','submit_shout','submit_celebration','react_celebration','vote_battle','vote_poll']);
+const QUEUEABLE=new Set(['submit_request','vote_request','vote_artist','vote_artist_name','submit_shout','submit_celebration','react_celebration','vote_battle','vote_poll','mc_vote_free','dj_score_free']);
 const isNet=e=>!e||!e.status||e.status>=500||e.status===429;
 const loadQ=()=>{try{return JSON.parse(ls.get('tt_q')||'[]')}catch(e){return[]}};
 const saveQ=q=>ls.set('tt_q',JSON.stringify(q.slice(-40)));
@@ -735,6 +735,16 @@ function jsonp(u){return new Promise((res,rej)=>{
 
 const sbx=()=>Promise.reject(new Error('off'));
 
+const SIM_JABA={
+ 'nairobi-future':[{from:'Asha',msg:'Green light city. Who is in the room tonight?'},{from:'Kamau',msg:'Matatu lights on the dance floor.'},{from:'Zawadi',msg:'First round of requests coming up.'}],
+ 'mtaa-metaverse':[{from:'Shiro',msg:'Estate slang live on the chat.'},{from:'Otieno',msg:'No gatekeepers here.'}],
+ 'matatu-midnight':[{from:'Njoki',msg:'Chrome and graffiti all night.'},{from:'Brian',msg:'Subwoofer shaking the shutters.'}],
+ 'koroga-corner':[{from:'Wanjiku',msg:'Nyama choma smoke in the air.'},{from:'Mwangi',msg:'Best argument in the room.'}],
+ 'rhumba-rebels':[{from:'Atieno',msg:'Lingala guitars never stop.'},{from:'Ochieng',msg:'Old Nairobi, new feet.'}],
+ 'roots-future':[{from:'Faith',msg:'Drums older than the club.'},{from:'Kariuki',msg:'New machines, old soul.'}],
+ 'east-african':[{from:'Halima',msg:'Bongo and gengetone on one dial.'},{from:'Juma',msg:'Amapiano in Nairobi.'}],
+ 'afro-futuristic':[{from:'Lerato',msg:'Sunset synths loading.'},{from:'Thabo',msg:'Tomorrow\u2019s Nairobi tonight.'}]
+};
 const THEMES=[{id:'nairobi-future',n:'Nairobi 2040',c:'Chromed skyline, green matatu lights, bass you can see.',g:'#39ff14',p:'#7c4dff',k:'#00e5ff'},{id:'mtaa-metaverse',n:'Mtaa to Metaverse',c:'Estate slang meets avatars. No gatekeepers, just the group chat live.',g:'#f5c518',p:'#ff3d00',k:'#00e5ff'},{id:'matatu-midnight',n:'Matatu Midnight',c:'Chrome, graffiti and a subwoofer rattling the shutters at 2am.',g:'#00ffa3',p:'#ff2e93',k:'#ffd400'},{id:'koroga-corner',n:'Koroga Corner',c:'Nyama choma smoke, blankets, and the best argument in the room.',g:'#ffb300',p:'#e64a19',k:'#ffe082'},{id:'rhumba-rebels',n:'Rhumba Rebels',c:'Lingala guitars and old Nairobi, for people who never sit down.',g:'#ffd400',p:'#b026ff',k:'#ff5252'},{id:'roots-future',n:'Roots \u00d7 Future',c:'Drum patterns older than the club, cut with new machines.',g:'#d4a017',p:'#1f8a4c',k:'#c45c26'},{id:'east-african',n:'East African Frequencies',c:'Bongo, gengetone and amapiano on one dial.',g:'#00e5ff',p:'#b026ff',k:'#ff2e93'},{id:'afro-futuristic',n:'Afro Futuristic Nights',c:'Sunset synths, gold light, tomorrow\u2019s Nairobi.',g:'#d6ff3d',p:'#5b2bff',k:'#ff4d9a'}];
 const VENUES=[{id:'trap-house',name:'The Trap House',area:'Nairobi',theme:'nairobi-future',blurb:'See what’s happening, connect with the crowd and make your mark.',hint:'DJ playing · Live crowd'},{id:'bg10',name:'BG10',area:'Nairobi',theme:'mtaa-metaverse',blurb:'Independent room: its own events, DJ queue, audience and gifts.',hint:'Own queue · Own door'}];
 let venueId=null,dbOk=false,netReady=false;
@@ -1032,7 +1042,7 @@ function jabaRooms(){
  const db=JABA_ROOMS||[],nm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
  const out=THEMES.map(t=>{
   const hit=db.find(r=>nm(r.title)===nm(t.n)||nm(r.id)===nm(t.id)||nm(r.id).indexOf(nm(t.id))===0);
-  return{id:hit?hit.id:t.id,title:t.n,description:hit&&hit.description?hit.description:t.c,messages:hit?(hit.messages||[]):[]};
+  const simMsgs=SIM_JABA[t.id]||[];return{id:hit?hit.id:t.id,title:t.n,description:hit&&hit.description?hit.description:t.c,messages:(hit&&hit.messages&&hit.messages.length)?hit.messages:simMsgs};
  });
  db.forEach(r=>{if(!out.some(o=>nm(o.title)===nm(r.title)))out.push(r)});
  return out;
@@ -1256,10 +1266,10 @@ function renderMcDj(){
  const home=(()=>{const b=base('home'),s=simMoneyList('mcvote','home');return {n:(+b.n||0)+s.n,kes:(+b.kes||0)+s.kes}})();
  const stay=(()=>{const b=base('stay'),s=simMoneyList('mcvote','stay');return {n:(+b.n||0)+s.n,kes:(+b.kes||0)+s.kes}})();
  const lead=home.n===stay.n?'':(home.n>stay.n?'Go home is leading':'Stay is leading');
- mcEl.innerHTML=`<div class="row"><div class="mid"><b>👎 Go home</b><small>${home.n} vote${home.n===1?'':'s'} · ${KES(home.kes)}</small></div><button class="k sm" data-a="mcvote" data-side="home">Send MC home · KSh 50</button></div>`
-  +`<div class="row"><div class="mid"><b>👍 Stay in the club</b><small>${stay.n} vote${stay.n===1?'':'s'} · ${KES(stay.kes)}</small></div><button class="pri sm" data-a="mcvote" data-side="stay">Keep MC · KSh 50</button></div>`
-  +`<p class="mute" style="margin:6px 0 0">${lead?lead+'. ':''}Votes come from paid money only.</p>`;
- djEl.innerHTML=EVENT_DJS.map(nm=>{const b=djSc[nm]||{n:0,kes:0},s=simMoneyList('djvote',nm),n=(+b.n||0)+s.n,k=(+b.kes||0)+s.kes;return `<div class="row"><div class="mid"><b>${esc(nm)}</b><small>${n} score${n===1?'':'s'} · ${KES(k)}</small></div><button class="pri sm" data-a="djvote" data-name="${esc(nm)}">Score · KSh 50</button></div>`}).join('');
+ mcEl.innerHTML=`<div class="row"><div class="mid"><b>👎 Go home</b><small>${home.n} vote${home.n===1?'':'s'} · ${KES(home.kes)}</small></div><div class="bt"><button class="vote sm${voted.has('mc-home')?' on':''}" data-a="mcvotefree" data-side="home">${voted.has('mc-home')?'✓ Voted':'Vote free'}</button><button class="k sm" data-a="mcvote" data-side="home">Send MC home · KSh 50</button></div></div>`
+  +`<div class="row"><div class="mid"><b>👍 Stay in the club</b><small>${stay.n} vote${stay.n===1?'':'s'} · ${KES(stay.kes)}</small></div><div class="bt"><button class="vote sm${voted.has('mc-stay')?' on':''}" data-a="mcvotefree" data-side="stay">${voted.has('mc-stay')?'✓ Voted':'Vote free'}</button><button class="pri sm" data-a="mcvote" data-side="stay">Keep MC · KSh 50</button></div></div>`
+  +`<p class="mute" style="margin:6px 0 0">${lead?lead+'. ':''}One free vote per phone. Paid money adds more.</p>`;
+ djEl.innerHTML=EVENT_DJS.map(nm=>{const b=djSc[nm]||{n:0,kes:0},s=simMoneyList('djvote',nm),n=(+b.n||0)+s.n,k=(+b.kes||0)+s.kes;return `<div class="row"><div class="mid"><b>${esc(nm)}</b><small>${n} score${n===1?'':'s'} · ${KES(k)}</small></div><div class="bt"><button class="vote sm${voted.has('dj-'+nm)?' on':''}" data-a="djvotefree" data-name="${esc(nm)}">${voted.has('dj-'+nm)?'✓ Voted':'Vote free'}</button><button class="pri sm" data-a="djvote" data-name="${esc(nm)}">Score · KSh 50</button></div></div>`}).join('');
  const dmc=$('#djmc');
  if(dmc){
   const tot=home.n+stay.n,verdict=tot?(home.n>stay.n?'GO HOME':stay.n>home.n?'STAY IN THE CLUB':'TIED'):'NO PAID VOTES YET';
@@ -2311,6 +2321,8 @@ document.addEventListener('click',async e=>{
   else if(a==='stage'){const nm=b.dataset.name,ix=+b.dataset.idx;pay('Boost '+nm+' to the stage',50,{kind:'stage',ref:ix,name:nm})}
   else if(a==='mcvote'){const side=b.dataset.side==='stay'?'stay':'home',home=side==='home';pay('MC vote · '+(home?'Go home':'Stay in the club'),50,{kind:'mcvote',ref:side,name:side,payload:{side,to:'MC of the night'},after:()=>{loadVotes();toast(home?'Vote sent. The MC hears the crowd.':'Vote sent. You want the MC to stay.')}})}
   else if(a==='djvote'){const nm=b.dataset.name||'DJ';pay('Score '+nm+' · KSh 50 = +1',50,{kind:'djvote',ref:nm,name:nm,payload:{dj:nm},after:()=>{loadVotes();toast('Score sent for '+nm+'.')}})}
+  else if(a==='mcvotefree'){const side=b.dataset.side==='stay'?'stay':'home',key='mc-'+side;if(voted.has(key)){toast('You already voted for '+(side==='home'?'Go home':'Stay in the club')+'.');return}voted.add(key);saveVoted();renderMcDj();try{await rpcQ('mc_vote_free',{p_device:DEV,p_side:side});burst(e.clientX,e.clientY);cheer();await loadVotes();toast('Free vote sent.')}catch(err){voted.delete(key);saveVoted();renderMcDj();toast(friendly(err))}}
+  else if(a==='djvotefree'){const nm=b.dataset.name;if(!nm)return;const key='dj-'+nm;if(voted.has(key)){toast('You already scored '+nm+'.');return}voted.add(key);saveVoted();renderMcDj();try{await rpcQ('dj_score_free',{p_device:DEV,p_dj:nm});burst(e.clientX,e.clientY);cheer();await loadVotes();toast('Free score sent for '+nm+'.')}catch(err){voted.delete(key);saveVoted();renderMcDj();toast(friendly(err))}}
   else if(a==='atip'){const nm=b.dataset.name;pay('Tip '+nm,100,{kind:'tip',payload:{artist:nm,to:nm},after:()=>toast('Tip sent to '+nm+'. 90% goes to the artist.')})}
   else if(a==='prof'){const nm=b.dataset.name;location.href='/artist.html?a='+encodeURIComponent(PROF_SLUG[nm]||slug(nm))}
   else if(a==='gift'){const c=celebs[id],nm=(c&&c.name)||'Patron';pay('Gift for '+nm,100,{kind:'tippatron',ref:id,payload:{to:nm,celebrating:true},after:()=>toast('Gift sent to '+nm+'. 90% goes to them.')})}
