@@ -105,7 +105,7 @@ function paint(want){
  $('#roster').innerHTML=ROSTER.map(a=>`<a class="${a.slug===me.slug?'on':''}" href="?a=${encodeURIComponent(a.slug)}">${esc(a.name)}</a>`).join('');
  $('#who').innerHTML=`<div class="hero"><span class="av" style="background:linear-gradient(135deg,hsl(${hue(me.name)} 85% 48%),hsl(${(hue(me.name)+70)%360} 85% 40%))">${pic?`<img src="${esc(pic)}" alt="${esc(me.name)}" loading="lazy">`:esc(initial)}</span>
   <div><span class="badge">THE TRAP HOUSE ROSTER</span><h1>${esc(me.name)}</h1><div class="role">${esc(me.role||'Artist')}${me.aka?' · also known as '+esc(me.aka):''}${me.genres&&me.genres.length?' · '+esc(me.genres.join(', ')):''}</div>
-  <div class="btns"><button class="pri" data-boost>Boost · KSh 50</button><button data-tip>Tip</button><button data-vote>Vote for bigger stages</button></div></div></div>
+  <div class="btns"><button class="pri" data-boost>Boost · KSh 50</button><button data-tip>Tip</button><button data-vote>Vote for bigger stages</button><button data-book>Book this artist</button></div></div></div>
   <section class="card"><h2>About</h2>${me.photo?`<div class="portrait"><img src="${esc(me.photo)}" alt="${esc(me.name)}" loading="lazy"></div>`:''}<p class="${me.bio?'':'mute'}" style="margin:0;white-space:pre-line">${me.bio?esc(me.bio):'The artist is writing this. Until they do, here is what is true: they are on The Trap House roster and they agreed to a profile on Shikishaa.'}</p>
   ${me.links&&Object.keys(me.links).length?'<div class="btns">'+Object.entries(me.links).map(([k,v])=>`<a href="${esc(v)}" target="_blank" rel="noopener"><button>${esc(k)}</button></a>`).join('')+'</div>':''}
   <p class="priv" style="margin:10px 0 0">One free vote per phone on this profile. Every KSh 50 boost adds a vote. Votes lift ${esc(me.name)} to bigger stages.</p></section>`;
@@ -142,6 +142,17 @@ async function voteArtist(){
   const el=$('#votestat');if(el)el.textContent=e.message==='slow_down'?'Easy! Wait a few seconds.':'Could not save your vote. Try again.';return;
  }
  voteState();
+}
+async function bookArtist(){
+ if(!me)return;
+ const date=prompt('When do you want to book ' + me.name + '? (date and time)');if(date===null)return;
+ const contact=prompt('Your phone or email for the booking:')||'';if(contact===null)return;
+ const message=prompt('Anything else for ' + me.name + '? (optional)')||'';
+ const nm=localStorage.getItem('tt_name')||me.name;
+ try{
+  const r=await rpc('booking_request',{p_device:DEV,p_name:nm,p_kind:'artist',p_target:me.name,p_date:date,p_venue:'trap-house',p_contact:contact,p_message:message});
+  alert('Booking request sent to ' + me.name + '. The venue will follow up.');
+ }catch(e){alert('Could not send the booking request: ' + (e.message||''))}
 }
 function paintMedia(){
  const el=$('#media');if(!el)return;
@@ -186,6 +197,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-boost]'))location.href='/?tab=connect&boost='+encodeURIComponent(me.name);
  if(e.target.closest('[data-tip]'))location.href='/?tip='+encodeURIComponent(me.name);
  if(e.target.closest('[data-vote]'))voteArtist();
+ if(e.target.closest('[data-book]'))bookArtist();
 });
 (async()=>{
  try{
