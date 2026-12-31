@@ -1266,17 +1266,17 @@ function renderMcDj(){
  const home=(()=>{const b=base('home'),s=simMoneyList('mcvote','home');return {n:(+b.n||0)+s.n,kes:(+b.kes||0)+s.kes}})();
  const stay=(()=>{const b=base('stay'),s=simMoneyList('mcvote','stay');return {n:(+b.n||0)+s.n,kes:(+b.kes||0)+s.kes}})();
  const lead=home.n===stay.n?'':(home.n>stay.n?'Go home is leading':'Stay is leading');
- mcEl.innerHTML=`<div class="row"><div class="mid"><b>👎 Go home</b><small>${home.n} vote${home.n===1?'':'s'} · ${KES(home.kes)}</small></div><div class="bt"><button class="vote sm${voted.has('mc-home')?' on':''}" data-a="mcvotefree" data-side="home">${voted.has('mc-home')?'✓ Voted':'Vote free'}</button><button class="k sm" data-a="mcvote" data-side="home">Send MC home · KSh 50</button></div></div>`
-  +`<div class="row"><div class="mid"><b>👍 Stay in the club</b><small>${stay.n} vote${stay.n===1?'':'s'} · ${KES(stay.kes)}</small></div><div class="bt"><button class="vote sm${voted.has('mc-stay')?' on':''}" data-a="mcvotefree" data-side="stay">${voted.has('mc-stay')?'✓ Voted':'Vote free'}</button><button class="pri sm" data-a="mcvote" data-side="stay">Keep MC · KSh 50</button></div></div>`
+ mcEl.innerHTML=`<div class="row"><div class="mid"><b>👎 Go home</b><small>${home.n} vote${home.n===1?'':'s'}</small></div><div class="bt"><button class="vote sm${voted.has('mc-home')?' on':''}" data-a="mcvotefree" data-side="home">${voted.has('mc-home')?'✓ Voted':'Vote free'}</button><button class="k sm" data-a="mcvote" data-side="home">Send MC home · KSh 50</button></div></div>`
+  +`<div class="row"><div class="mid"><b>👍 Stay in the club</b><small>${stay.n} vote${stay.n===1?'':'s'}</small></div><div class="bt"><button class="vote sm${voted.has('mc-stay')?' on':''}" data-a="mcvotefree" data-side="stay">${voted.has('mc-stay')?'✓ Voted':'Vote free'}</button><button class="pri sm" data-a="mcvote" data-side="stay">Keep MC · KSh 50</button></div></div>`
   +`<p class="mute" style="margin:6px 0 0">${lead?lead+'. ':''}One free vote per phone. Paid money adds more.</p>`;
- djEl.innerHTML=EVENT_DJS.map(nm=>{const b=djSc[nm]||{n:0,kes:0},s=simMoneyList('djvote',nm),n=(+b.n||0)+s.n,k=(+b.kes||0)+s.kes;return `<div class="row"><div class="mid"><b>${esc(nm)}</b><small>${n} score${n===1?'':'s'} · ${KES(k)}</small></div><div class="bt"><button class="vote sm${voted.has('dj-'+nm)?' on':''}" data-a="djvotefree" data-name="${esc(nm)}">${voted.has('dj-'+nm)?'✓ Voted':'Vote free'}</button><button class="pri sm" data-a="djvote" data-name="${esc(nm)}">Score · KSh 50</button></div></div>`}).join('');
+ djEl.innerHTML=EVENT_DJS.map(nm=>{const b=djSc[nm]||{n:0,kes:0},s=simMoneyList('djvote',nm),n=(+b.n||0)+s.n;return `<div class="row"><div class="mid"><b>${esc(nm)}</b><small>${n} score${n===1?'':'s'}</small></div><div class="bt"><button class="vote sm${voted.has('dj-'+nm)?' on':''}" data-a="djvotefree" data-name="${esc(nm)}">${voted.has('dj-'+nm)?'✓ Voted':'Vote free'}</button><button class="pri sm" data-a="djvote" data-name="${esc(nm)}">Score · KSh 50</button></div></div>`}).join('');
  const dmc=$('#djmc');
  if(dmc){
   const tot=home.n+stay.n,verdict=tot?(home.n>stay.n?'GO HOME':stay.n>home.n?'STAY IN THE CLUB':'TIED'):'NO PAID VOTES YET';
   const advice=tot?(home.n>stay.n?'The crowd says go home. The MC should leave the stage.':stay.n>home.n?'The crowd says stay. Keep the MC on stage.':'The votes are tied. Wait for more votes.'):'MC votes will show here after the first KSh 50 vote.';
   const scores=EVENT_DJS.map(nm=>{const b=djSc[nm]||{n:0,kes:0};return {dj:nm,n:+b.n||0,kes:+b.kes||0}}).sort((a,b)=>b.n-a.n);
-  dmc.innerHTML=`<div class="row"><div class="mid"><b>MC: ${verdict}</b><small>👎 Go home ${home.n} vote${home.n===1?'':'s'} · ${KES(home.kes)} · 👍 Stay ${stay.n} vote${stay.n===1?'':'s'} · ${KES(stay.kes)}</small></div></div><p class="mute" style="margin:0 0 8px">${advice}</p>`
-   +scores.map((s,i)=>`<div class="row"><div class="rk">${i+1}</div><div class="mid"><b>${esc(s.dj)}</b><small>${s.n} score${s.n===1?'':'s'} · ${KES(s.kes)}</small></div></div>`).join('');
+  dmc.innerHTML=`<div class="row"><div class="mid"><b>MC: ${verdict}</b><small>👎 Go home ${home.n} vote${home.n===1?'':'s'} · 👍 Stay ${stay.n} vote${stay.n===1?'':'s'}</small></div></div><p class="mute" style="margin:0 0 8px">${advice}</p>`
+   +scores.map((s,i)=>`<div class="row"><div class="rk">${i+1}</div><div class="mid"><b>${esc(s.dj)}</b><small>${s.n} score${s.n===1?'':'s'}</small></div></div>`).join('');
  }
 }
 async function loadVotes(){
