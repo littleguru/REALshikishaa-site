@@ -122,7 +122,7 @@ The full split for every kind is visible in the dashboard (`shk_share_rules_list
 
 - `shk_service_hourly_payout` (pg_cron **every hour at :00**, or the dashboard button) first recognises every delivered payment older than one minute (wall posts still wait for review), then creates one batch for the hour and one payout line per stakeholder in `shk_balances` with money earned and not yet paid or queued. Lines below KSh 10 wait for a later hour.
 - Each line matches a stakeholder in `shk_stakeholders` by role and ledger name to get the M-Pesa number (or till). With no match the line stays queued for the dashboard.
-- `hourly-payout` edge function (scheduled at `0 * * * *`, protected by `PAYOUT_SECRET`) picks queued lines that have an M-Pesa number and sends Safaricom B2C (`MPESA_B2C_*` secrets). The callback `mpesa-b2c-callback` clears the line and records the payout in `shk_payouts` and `shk_balances`. Without B2C secrets the lines stay queued and the dashboard button **Send & record** clears them with the M-Pesa code.
+- `hourly-payout` edge function (scheduled at `0 * * * *`, protected by `PAYOUT_SECRET`) sends queued lines. With `MPESA_PAYOUT_MODE=simulate` (or while the B2C secrets are missing) it simulates: every queued line is marked sent with a `SIM-...` reference and no money moves. With `MPESA_PAYOUT_MODE=live` (or empty) and the `MPESA_B2C_*` secrets set, it picks queued lines that have an M-Pesa number and sends Safaricom B2C. The callback `mpesa-b2c-callback` clears the line and records the payout in `shk_payouts` and `shk_balances`. The dashboard button **Send & record** clears a line by hand with the M-Pesa code.
 - Payout lines are never paid twice: the line moves from `queued` to `processing` to `sent`, and a sent line leaves the balance math.
 
 ### Autonomous night (no one in the room)
@@ -175,6 +175,8 @@ The director dashboard has `Close the night`, which recognises every payment sti
 Deploy:
 
 ```bash
+supabase login
+supabase link --project-ref eygqsukulturxmbjhaxq
 supabase functions deploy stk-push --no-verify-jwt
 supabase functions deploy mpesa-callback --no-verify-jwt
 supabase functions deploy stk-query --no-verify-jwt
@@ -189,6 +191,7 @@ supabase secrets set MPESA_ENV=production MPESA_KEY=... MPESA_SECRET=... \
   MPESA_SHORTCODE=... MPESA_PASSKEY=... MPESA_TYPE=till MPESA_TILL=... \
   MPESA_CALLBACK_SECRET=... MPESA_PHONE_PEPPER=... \
   QUERY_SECRET=... EXPIRE_SECRET=... PAYOUT_SECRET=... AUTOPILOT_SECRET=... \
+  MPESA_PAYOUT_MODE=simulate \
   APP_ORIGINS=https://realshikishaa-site.trapshikishaa.workers.dev
 ```
 
@@ -236,7 +239,7 @@ To make PayPal and bank transfer run:
 3. Set the PayPal keys, bank details and `APP_ORIGINS` (command above). For live PayPal you need a PayPal Business account and live app credentials from PayPal Developer → Apps & Credentials. Keep `PAYPAL_ENV=sandbox` first to test.
 4. Reload the app. The pay sheet probe switches PayPal and Bank transfer to **REAL** when the keys are present.
 
-**Hourly B2C payouts**: the `hourly-payout` function calls `shk_service_hourly_payout` (pg_cron also does this every hour) and sends queued lines with an M-Pesa number through Safaricom B2C. Set `PAYOUT_SECRET` and point a scheduler at `https://<project>.supabase.co/functions/v1/hourly-payout?k=<PAYOUT_SECRET>`. The B2C result comes back at `mpesa-b2c-callback?k=<MPESA_CALLBACK_SECRET>` (set that as the B2C Result URL in Daraja; `p_shortcode`/`MPESA_B2C_SHORTCODE` must be your B2C shortcode). **Autonomous night**: `night-autopilot?k=<AUTOPILOT_SECRET>` can trigger `shk_service_night_tick` from any scheduler; pg_cron already runs it every minute.
+**Hourly B2C payouts**: the `hourly-payout` function calls `shk_service_hourly_payout` (pg_cron also does this every hour) and sends queued lines. It is simulated while `MPESA_PAYOUT_MODE=simulate` or while the B2C secrets are missing: lines are marked sent with a `SIM-...` reference and no money moves. Set `PAYOUT_SECRET` and point a scheduler at `https://<project>.supabase.co/functions/v1/hourly-payout?k=<PAYOUT_SECRET>`. Once you add `MPESA_B2C_INITIATOR`, `MPESA_B2C_CREDENTIAL`, `MPESA_B2C_SHORTCODE` and `MPESA_B2C_COMMAND_ID` and set `MPESA_PAYOUT_MODE=live` (or delete it), it sends queued lines with an M-Pesa number through Safaricom B2C. The B2C result comes back at `mpesa-b2c-callback?k=<MPESA_CALLBACK_SECRET>` (set that as the B2C Result URL in Daraja; `MPESA_B2C_SHORTCODE` must be your B2C shortcode). **Autonomous night**: `night-autopilot?k=<AUTOPILOT_SECRET>` can trigger `shk_service_night_tick` from any scheduler; pg_cron already runs it every minute.
 
 ### Test money (rehearsal, no real cash)
 
@@ -281,7 +284,8 @@ Static hosting on **Cloudflare**, serving the repo root. No build step, no frame
 | Supabase secrets | `BANK_NAME`, `BANK_ACCOUNT_NAME`, `BANK_ACCOUNT_NUMBER`, `BANK_BRANCH` | Manual bank transfer details shown when no card processor is set. Optional |
 | Supabase secrets | `PAYOUT_SECRET` | Secret for the hourly-payout job (`?k=`) |
 | Supabase secrets | `AUTOPILOT_SECRET` | Secret for the night-autopilot job (`?k=`) |
-| Supabase secrets | `MPESA_B2C_INITIATOR`, `MPESA_B2C_CREDENTIAL`, `MPESA_B2C_SHORTCODE`, `MPESA_B2C_COMMAND_ID` | Safaricom B2C payout credentials; without them payouts wait for the dashboard button |
+| Supabase secrets | `MPESA_PAYOUT_MODE` | `simulate` marks payout lines sent with a `SIM-` code and moves no money. `live` (or empty) sends real B2C when the B2C secrets exist |
+| Supabase secrets | `MPESA_B2C_INITIATOR`, `MPESA_B2C_CREDENTIAL`, `MPESA_B2C_SHORTCODE`, `MPESA_B2C_COMMAND_ID` | Safaricom B2C payout credentials; without them payouts are simulated (or wait for the dashboard button) |
 | Supabase secrets | `MPESA_CALLBACK_SECRET` | Secret in the callback URL |
 | Supabase secrets | `MPESA_PHONE_PEPPER` | Salt for the one-way phone hash used by the prompt limit. Any long random string; changing it only resets today's counters |
 | Supabase secrets | `MPESA_TEST_MODE`, `MPESA_TEST_SECRET` | Rehearsal money. `true` refuses real prompts; the secret is the key the dashboard pastes to record test payments. Turn the mode off before opening |
@@ -292,7 +296,7 @@ Static hosting on **Cloudflare**, serving the repo root. No build step, no frame
 
 ## Going live today (the only four things left)
 
-1. **Run the SQL:** paste the whole of `sql/SUPABASE_SETUP_ALL.sql` in the Supabase SQL editor, or run the files in this order: `sql/shikishaa_network.sql`, `sql/2026-12-07_pay_and_merch.sql`, `sql/2026-12-08_money_ledger.sql`, `sql/2026-12-08b_test_experiences.sql`, `sql/2026-12-14_event_grants.sql`, `sql/2026-12-15_experience_api.sql`, `sql/2026-12-16_autonomy.sql`, `sql/2026-12-16_lock_ai_rpc.sql`, `sql/2026-12-17_live_room.sql`, `sql/2026-12-22_stage_roster.sql`, `sql/2026-12-24_checkout_payouts_autopilot.sql`, `sql/2026-12-24_splits_and_stk.sql`, `sql/2026-12-24_roster_cleanup.sql`, `sql/2026-12-24_street_colaa.sql`, `sql/2026-12-29_launch_ready.sql`, `sql/2026-12-29_roadmap.sql`, `sql/2026-12-30_mc_dj_votes.sql`. Each ends with probes; all of them should answer without an error. See `LAUNCH.md` for the 5 January launch checklist, all Supabase codes, test plan, backup plan and costs. The autopilot file adds the till registration, hourly payouts, stakeholders, the autonomous night, provider checkout functions and the pg_cron jobs. The splits file sets the 40/30/30 boost split and the 90/10 tip split. The roadmap file adds follows and event reminders.
+1. **Run the SQL:** paste the whole of `sql/SUPABASE_SETUP_ALL.sql` in the Supabase SQL editor, or run the files in this order: `sql/shikishaa_network.sql`, `sql/2026-12-07_pay_and_merch.sql`, `sql/2026-12-08_money_ledger.sql`, `sql/2026-12-08b_test_experiences.sql`, `sql/2026-12-14_event_grants.sql`, `sql/2026-12-15_experience_api.sql`, `sql/2026-12-16_autonomy.sql`, `sql/2026-12-16_lock_ai_rpc.sql`, `sql/2026-12-17_live_room.sql`, `sql/2026-12-22_stage_roster.sql`, `sql/2026-12-24_checkout_payouts_autopilot.sql`, `sql/2026-12-24_splits_and_stk.sql`, `sql/2026-12-24_roster_cleanup.sql`, `sql/2026-12-24_street_colaa.sql`, `sql/2026-12-29_launch_ready.sql`, `sql/2026-12-29_roadmap.sql`, `sql/2026-12-30_mc_dj_votes.sql`, `sql/2026-12-30_ai_signals_feedback.sql`. Each ends with probes; all of them should answer without an error. See `LAUNCH.md` for the 5 January launch checklist, all Supabase codes, test plan, backup plan and costs. The autopilot file adds the till registration, hourly payouts, stakeholders, the autonomous night, provider checkout functions and the pg_cron jobs. The splits file sets the 40/30/30 boost split and the 90/10 tip split. The roadmap file adds follows and event reminders. The AI signals file adds more AI advice signals and feedback.
 2. **Put your Daraja keys into Supabase secrets** (`MPESA_KEY`, `MPESA_SECRET`, `MPESA_PASSKEY`) with `MPESA_ENV=production`, and set `MPESA_CALLBACK_SECRET`, `QUERY_SECRET`, `PAYOUT_SECRET` and `AUTOPILOT_SECRET` to long random strings. Deploy the functions above. Then sign in on `/venue-dashboard`, open **M-Pesa · Buy Goods till**, enter your till number and tap **Register till & go live**. (You can also set `MPESA_SHORTCODE`, `MPESA_TYPE=till` and `MPESA_TILL` in secrets as a fallback.) Add the stakeholder names and M-Pesa numbers in **Stakeholders**, and switch on **Fully autonomous night** when you are ready.
 3. **Set the callback URL in Daraja** to `https://<project>.supabase.co/functions/v1/mpesa-callback?k=<MPESA_CALLBACK_SECRET>` — the same secret as the Supabase one, or callbacks are refused.
 4. **Schedule `stk-query` every 2 minutes** and `expire-pending` every 5 minutes (Supabase Cron or a free uptime pinger). Then sign in on `/venue-dashboard` and run the rehearsal in **Test run**: a test payment appears as **held**, *Recognise* it and the split shows, then *Clear test data*. Only after that make one real KSh 10 payment to yourself and confirm it appears under **Money tonight** as held.

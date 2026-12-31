@@ -21,7 +21,7 @@ Open Supabase → project `eygqsukulturxmbjhaxq`.
 
 ### 2.1 SQL — one file with everything
 
-Open **SQL Editor → New query**. Paste the whole of `sql/SUPABASE_SETUP_ALL.sql` and press **Run**. It has all 17 migration files in order, ending with `2026-12-29_roadmap.sql` and `2026-12-30_mc_dj_votes.sql`. Each section is marked `-- FILE: sql/...`.
+Open **SQL Editor → New query**. Paste the whole of `sql/SUPABASE_SETUP_ALL.sql` and press **Run**. It has all 18 migration files in order, ending with `2026-12-30_mc_dj_votes.sql` and `2026-12-30_ai_signals_feedback.sql`. Each section is marked `-- FILE: sql/...`.
 
 If the editor rejects the size, run these files one by one in this order (all are in `sql/`):
 
@@ -42,8 +42,9 @@ If the editor rejects the size, run these files one by one in this order (all ar
 15. `2026-12-29_launch_ready.sql`
 16. `2026-12-29_roadmap.sql`
 17. `2026-12-30_mc_dj_votes.sql`
+18. `2026-12-30_ai_signals_feedback.sql`
 
-If you ran the SQL before 30 Dec, run `2026-12-30_mc_dj_votes.sql` again. It is safe to repeat. It adds the thumbs-down react, the MC vote table, the DJ score table and the two new money kinds (`mcvote`, `djvote`).
+If you ran the SQL before 31 Dec, run `2026-12-30_mc_dj_votes.sql` again. It is safe to repeat. It adds the thumbs-down react, the MC vote table, the DJ score table and the two new money kinds (`mcvote`, `djvote`).
 
 Also deploy `checkout-create` again (PayPal, card and bank use its kind list):
 
@@ -61,9 +62,9 @@ Check the probes at the end of `2026-12-29_launch_ready.sql`:
 - `simulated_phones_left` = 0.
 - `shk_mc_poll()` returns `home` and `stay` counts; `shk_dj_scores()` lists DJ Vicky, DJ Tendo and DJ Shiv.
 
-### 2.2 Edge Function secrets
+### 2.2 Edge Function secrets (where: Supabase → Edge Functions → Secrets)
 
-Supabase → **Edge Functions → Secrets**. Add each name below. Values stay only in Supabase, never in a file or in chat.
+Log in to https://supabase.com/dashboard/project/eygqsukulturxmbjhaxq. In the left menu open **Edge Functions → Secrets** (also called **Manage secrets** or **Project Settings → Edge Functions → Secrets**). Add each name below with **Add new secret** (or paste a block with the CLI, see 2.3). Values stay only in Supabase, never in a file or in chat.
 
 | Secret name | Value |
 |---|---|
@@ -85,15 +86,39 @@ Supabase → **Edge Functions → Secrets**. Add each name below. Values stay on
 | `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_ENV`, `KES_PER_USD` | optional, only if you switch on PayPal (`PAYPAL_ENV=live`) |
 | `PAYSTACK_SECRET_KEY`, `FLUTTERWAVE_SECRET_KEY` | optional, only if you switch on card or bank checkout |
 | `BANK_*` | optional, only for bank transfer details |
-| `MPESA_B2C_*` | optional, only for automatic M-Pesa payouts |
+| `MPESA_PAYOUT_MODE` | `simulate` for now. Leave it empty (or `live`) after you add `MPESA_B2C_*` to send real payouts |
+| `MPESA_B2C_INITIATOR`, `MPESA_B2C_CREDENTIAL`, `MPESA_B2C_SHORTCODE`, `MPESA_B2C_COMMAND_ID` | optional, only for real automatic M-Pesa payouts (B2C) |
 
 Make a random string on your own computer with `openssl rand -hex 32`. Use a different string for every secret.
 
-### 2.3 Edge Functions to deploy
+### 2.3 Edge Functions to deploy (where: Supabase CLI from this repo)
 
-Deploy these functions from the Supabase dashboard or CLI if a change is not live yet:
+The functions live in `supabase/functions/` in this repo. They are not part of the Cloudflare site. Deploy them to Supabase from a terminal in the `repo` folder with the Supabase CLI (use this, because the functions share `supabase/functions/_shared/http.ts`):
 
-`checkout-create`, `checkout-status`, `stk-push`, `mpesa-callback`, `stk-query`, `expire-pending`, `mpesa-b2c-callback`, `hourly-payout`, `night-autopilot`, `health`.
+```bash
+npx supabase login
+npx supabase link --project-ref eygqsukulturxmbjhaxq
+npx supabase functions deploy checkout-create --no-verify-jwt
+npx supabase functions deploy checkout-status --no-verify-jwt
+npx supabase functions deploy stk-push --no-verify-jwt
+npx supabase functions deploy stk-query --no-verify-jwt
+npx supabase functions deploy mpesa-callback --no-verify-jwt
+npx supabase functions deploy expire-pending --no-verify-jwt
+npx supabase functions deploy hourly-payout --no-verify-jwt
+npx supabase functions deploy mpesa-b2c-callback --no-verify-jwt
+npx supabase functions deploy night-autopilot --no-verify-jwt
+npx supabase functions deploy health --no-verify-jwt
+```
+
+You can also set the secrets by CLI instead of the web page:
+
+```bash
+npx supabase secrets set MPESA_PAYOUT_MODE=simulate
+```
+
+To deploy from the Supabase dashboard instead: **Edge Functions → Deploy a new function → Via Editor**, pick the function folder name, paste the code of its `index.ts`, and also create a file `_shared/http.ts` for every function that imports it. Turn **Verify JWT** off for every function. The CLI is faster and does all three steps for you.
+
+Check: open `https://eygqsukulturxmbjhaxq.supabase.co/functions/v1/health` in a browser. It should answer with JSON. The other functions are protected by their own secret in the URL (`?k=...`) or by the publishable key.
 
 ### 2.4 Daraja callback URL
 
@@ -129,6 +154,21 @@ select cron.schedule(
 );
 ```
 
+The hourly payout also needs one scheduled job. It runs the simulated payout now, and the real B2C payout later, with no code change:
+
+```sql
+select cron.schedule(
+  'shk_hourly_payout_edge',
+  '0 * * * *',
+  $$select net.http_post(
+      url := 'https://eygqsukulturxmbjhaxq.supabase.co/functions/v1/hourly-payout?k=YOUR_PAYOUT_SECRET',
+      headers := '{"Content-Type":"application/json"}'::jsonb,
+      body := '{}'::jsonb)$$
+);
+```
+
+You can also run it by hand: open `https://eygqsukulturxmbjhaxq.supabase.co/functions/v1/hourly-payout?k=YOUR_PAYOUT_SECRET` in a browser tab. It answers with `payout_mode` and how many lines it cleared.
+
 Check the jobs exist:
 
 ```sql
@@ -143,15 +183,57 @@ select jobname, schedule from cron.job order by jobname;
 4. Enter your till number and tap **Register till & go live**.
 5. Add stakeholder names and M-Pesa numbers in **Stakeholders** if you want payouts recorded there.
 
+### 2.7 M-Pesa cashout is simulated for now
+
+`hourly-payout` checks `MPESA_PAYOUT_MODE`. Set it to `simulate` now. Each queued payout line is marked **sent** with a reference that starts with `SIM-`. No money moves and Safaricom is not called. The venue dashboard shows the line as `SIMULATED SIM-...`.
+
+When Daraja B2C is ready: add `MPESA_B2C_INITIATOR`, `MPESA_B2C_CREDENTIAL`, `MPESA_B2C_SHORTCODE` (and `MPESA_B2C_COMMAND_ID=BusinessPayment`) in **Edge Functions → Secrets**, then set `MPESA_PAYOUT_MODE=live` (or delete it). The same function now sends real B2C payouts. Nothing else changes. Lines already sent with a `SIM-` code are never paid again.
+
+Until Daraja is ready, the real M-Pesa money path for patrons also needs Daraja keys in Supabase. To test the app end to end without M-Pesa, set `MPESA_SIMULATED = true` in `index.html` for a rehearsal only and set it back to `false` before the doors open.
+
+### 2.8 PayPal and bank transfers: make them live
+
+The PayPal and bank code is already in `checkout-create` and `checkout-status`. They switch on when their secrets exist.
+
+**PayPal**
+
+1. Make a PayPal Business account at https://www.paypal.com/business (free).
+2. Open https://developer.paypal.com/dashboard/applications. Choose **Live** (not Sandbox) and create an app. Copy the **Client ID** and **Secret**.
+3. Supabase → **Edge Functions → Secrets**. Add `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_ENV=live` and `KES_PER_USD` (the KSh value of $1 today, for example `130`). PayPal charges in USD, so the app converts KSh to USD at this rate.
+4. Reload the site. The pay sheet asks the server and shows **PayPal** as REAL. Pay once with your own PayPal to test. The money lands in your PayPal balance. The dashboard shows the payment as held, then the hourly payout splits it.
+
+Test with `PAYPAL_ENV=sandbox` first only if you want to use PayPal test accounts. Switch to `live` for real payments.
+
+**Bank transfer**
+
+1. Supabase → **Edge Functions → Secrets**. Add `BANK_NAME`, `BANK_ACCOUNT_NAME`, `BANK_ACCOUNT_NUMBER`, `BANK_BRANCH` (your club bank account).
+2. Reload the site. The pay sheet shows **Bank transfer** as REAL and shows your account details and a payment reference.
+3. The patron sends the money with that reference. Then in `/venue-dashboard`, open **Card / bank / PayPal checkouts waiting** and tap **Confirm received** with the bank receipt code. The payment is held, then the hourly payout splits it.
+4. Optional, automatic check: add `PAYSTACK_SECRET_KEY` (paystack.com, Kenya, KES) or `FLUTTERWAVE_SECRET_KEY` (flutterwave.com). Then the provider confirms the bank transfer by itself and the patron sees **Paid** without waiting for the club.
+
+Both methods need `checkout-create` and `checkout-status` deployed (step 2.3) and `APP_ORIGINS` set to the live site.
+
+### 2.9 Daraja today: finish the M-Pesa steps
+
+Be aware: Daraja **go-live approval takes up to 24 working hours** (Monday to Friday). You cannot make live M-Pesa work on the same day unless your app is already approved. Start the go-live request today and use the sandbox to finish the app test while you wait.
+
+1. **Check what you have.** You need a Buy Goods till (or Paybill) in your business name, access to https://org.ke.m-pesa.com (M-Pesa Organisation Portal) as Business Administrator or Business Manager, and a Daraja account at https://developer.safaricom.co.ke.
+2. **Create the app.** In Daraja → **My Apps** → create an app. Add the product **Lipa Na M-Pesa Online** (also called M-Pesa Express / STK Push). Open the app → **Keys**: copy the Consumer Key and Consumer Secret.
+3. **Request Go Live.** In Daraja → **Go Live**, enter your shortcode (for a Buy Goods till, use the **store / head-office number**, not the till number), the organisation name without symbols, and the M-Pesa portal username exactly as written. Enter the OTP sent to that user's Safaricom phone. Submit.
+4. **Wait for the email.** Safaricom emails the production **passkey** for Lipa na M-Pesa and moves the app to production. You then get a **new** Consumer Key and Consumer Secret under Production Apps. Sandbox keys do not work in production.
+5. **While you wait, test in sandbox.** In Supabase secrets set `MPESA_ENV=sandbox`, `MPESA_KEY`, `MPESA_SECRET` from the sandbox app, `MPESA_PASSKEY` = the sandbox passkey, and `MPESA_CALLBACK_SECRET` = your long random string. In Daraja → your app → Lipa Na M-Pesa Online, set the Callback URL to `https://eygqsukulturxmbjhaxq.supabase.co/functions/v1/mpesa-callback?k=<MPESA_CALLBACK_SECRET>`. Register a sandbox till in `/venue-dashboard` (the sandbox shortcode is `174379`) and make a sandbox STK test.
+6. **On approval, go live.** Change `MPESA_ENV=production`, paste the production Consumer Key, Consumer Secret and the emailed passkey into the secrets, then sign in on `/venue-dashboard` → **M-Pesa · Buy Goods till** → enter your real till number → **Register till & go live**. Make one real KSh 10 payment to yourself and check it shows as held in the dashboard.
+7. **Payouts (optional today).** Stay on simulated cashout (`MPESA_PAYOUT_MODE=simulate`). Real B2C payouts need a B2C shortcode or a one-account shortcode, an Initiator name and password from Safaricom, and the B2C Result URL set to `https://eygqsukulturxmbjhaxq.supabase.co/functions/v1/mpesa-b2c-callback?k=<MPESA_CALLBACK_SECRET>`. Do this after the launch if you want to pay by hand at first.
+
 ## 3. Step by step: make the app live and ready
 
 | # | Step | Where | Time |
 |---|---|---|---|
 | 1 | Run `sql/SUPABASE_SETUP_ALL.sql` | Supabase SQL editor | 15 min |
-| 2 | Set the Edge Function secrets (2.2) and deploy functions (2.3) | Supabase | 15 min |
+| 2 | Set the Edge Function secrets (2.2) and deploy functions (2.3), with `MPESA_PAYOUT_MODE=simulate` | Supabase | 15 min |
 | 3 | Register the M-Pesa till (2.6) | `/venue-dashboard` | 5 min |
 | 4 | Set the Daraja callback URL (2.4) | Daraja portal | 5 min |
-| 5 | Schedule the two timed jobs (2.5) | Supabase Cron | 10 min |
+| 5 | Schedule the three timed jobs (2.5) | Supabase Cron | 10 min |
 | 6 | Check the live site | Cloudflare Workers (auto from GitHub push) | 5 min |
 | 7 | Make ONE real KSh 10 payment | Live site, your phone | 10 min |
 | 8 | Rehearse: phones, network, laptop, TV | Venue, Monday 4 Jan | 1–2 hours |

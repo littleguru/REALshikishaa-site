@@ -5,13 +5,18 @@
 // 1. shk_service_hourly_payout() recognises delivered money and creates one
 //    payout line per stakeholder for the hour (artist, dj, venue director,
 //    shikishaa, main character, brand, promoter).
-// 2. Lines with an M-Pesa number are sent with Safaricom B2C (BusinessPayment).
-//    Safaricom calls mpesa-b2c-callback with the result, which marks the line
-//    sent and moves the balance's paid_out.
-// 3. Without B2C secrets the lines stay queued for the dashboard button.
+// 2. Payout mode:
+//      simulate  lines are marked sent with a SIM- code. No money moves.
+//      live      lines with an M-Pesa number are sent with Safaricom B2C
+//                (BusinessPayment). Safaricom calls mpesa-b2c-callback with
+//                the result, which marks the line sent and moves paid_out.
+//    MPESA_PAYOUT_MODE sets the mode: "simulate" or "live".
+//    When it is not set, the function simulates until the B2C secrets exist,
+//    then goes live by itself. Add MPESA_B2C_* and the payouts are real.
 //
-// Secrets: PAYOUT_SECRET, MPESA_B2C_INITIATOR, MPESA_B2C_CREDENTIAL,
-//          MPESA_B2C_SHORTCODE, MPESA_B2C_COMMAND_ID (default BusinessPayment)
+// Secrets: PAYOUT_SECRET, MPESA_PAYOUT_MODE (optional), MPESA_B2C_INITIATOR,
+//          MPESA_B2C_CREDENTIAL, MPESA_B2C_SHORTCODE,
+//          MPESA_B2C_COMMAND_ID (default BusinessPayment)
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { json, normPhone } from '../_shared/http.ts';
 
@@ -20,6 +25,7 @@ const SANDBOX = env('MPESA_ENV') !== 'production';
 const BASE = SANDBOX ? 'https://sandbox.safaricom.co.ke' : 'https://api.safaricom.co.ke';
 
 type Line = { line: string; party: string; subject: string; msisdn: string; amount: number; beneficiary: string };
+type SimLine = { id: string; party: string; subject: string; amount_kes: number };
 
 Deno.serve(async (req) => {
   const url = new URL(req.url);
@@ -37,16 +43,43 @@ Deno.serve(async (req) => {
 
   const b2cReady = !!(env('MPESA_B2C_INITIATOR') && env('MPESA_B2C_CREDENTIAL') &&
     env('MPESA_B2C_SHORTCODE') && env('MPESA_CALLBACK_SECRET'));
+  const pref = env('MPESA_PAYOUT_MODE').trim().toLowerCase();
+  const mode = pref === 'simulate' ? 'simulate' : pref === 'live' ? 'live' : (b2cReady ? 'live' : 'simulate');
+
+  // ---- simulate: mark every queued line sent with a SIM- code ----
+  if (mode === 'simulate') {
+    const { data: rows, error: linesErr } = await sb.from('shk_payout_lines')
+      .select('id, party, subject, amount_kes')
+      .eq('status', 'queued').lt('attempts', 3)
+      .order('created_at', { ascending: true }).limit(50);
+    if (linesErr) return json(req, 500, { error: 'payout_lines_failed', detail: linesErr.message });
+    const lines = (rows ?? []) as SimLine[];
+    let sent = 0, failed = 0;
+    for (const l of lines) {
+      const ref = 'SIM-' + String(l.id).replace(/-/g, '').slice(0, 10).toUpperCase();
+      const { data: r, error } = await sb.rpc('shk_service_payout_line_result', {
+        p_line: l.id, p_status: 'sent', p_ref: ref, p_error: '',
+      });
+      if (error || (r && r.ok === false)) failed += 1; else sent += 1;
+    }
+    return json(req, 200, {
+      ok: true, run, payout_mode: 'simulate', simulated: true, b2c: false,
+      queued: lines.length, sent, failed,
+      note: 'M-Pesa cashout is simulated. No money moved. Add the MPESA_B2C_* secrets (and keep MPESA_PAYOUT_MODE empty or live) to send real B2C payouts.',
+    });
+  }
+
+  // ---- live: Safaricom B2C ----
   if (!b2cReady) {
     return json(req, 200, {
-      ok: true, run, b2c: false,
-      note: 'Lines are queued. Add MPESA_B2C_* secrets to send them automatically, or send from the dashboard.',
+      ok: true, run, payout_mode: 'live', b2c: false,
+      note: 'Payout mode is live but the MPESA_B2C_* secrets are missing. Lines stay queued. Set MPESA_PAYOUT_MODE=simulate to simulate again.',
     });
   }
 
   const { data: pending } = await sb.rpc('shk_service_payout_lines_pending', { p_limit: 30 });
   const lines: Line[] = Array.isArray(pending) ? pending : [];
-  if (!lines.length) return json(req, 200, { ok: true, run, b2c: true, sent: 0, queued: 0 });
+  if (!lines.length) return json(req, 200, { ok: true, run, payout_mode: 'live', b2c: true, sent: 0, queued: 0 });
 
   const key1 = env('MPESA_KEY'), sec1 = env('MPESA_SECRET');
   const tr = await fetch(`${BASE}/oauth/v1/generate?grant_type=client_credentials`, {
@@ -108,5 +141,5 @@ Deno.serve(async (req) => {
       failed += 1;
     }
   }
-  return json(req, 200, { ok: true, run, b2c: true, queued: lines.length, sent, failed });
+  return json(req, 200, { ok: true, run, payout_mode: 'live', b2c: true, queued: lines.length, sent, failed });
 });
