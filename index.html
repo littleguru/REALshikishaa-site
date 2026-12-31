@@ -2375,7 +2375,7 @@ document.addEventListener('click',async e=>{
     }catch(err){toast(friendly(err))}
     return;
    }
-   if(tip>0){const isDj=to==='DJ'||/^dj(\s|$)/i.test(to);pay('Tip with your shout-out',tip,isDj?{kind:'shout',payload:{to,msg,from},after:()=>{$('#msg').value=$('#st').value=''}}:{kind:'tip',payload:{to,msg,from,artist:to},after:()=>{$('#msg').value=$('#st').value=''}})}
+   if(tip>0){const isDj=to==='DJ'||/^dj(\s|$)/i.test(to);const isArtist=!isDj&&to!=='Main character';pay('Tip with your shout-out',tip,isDj?{kind:'shout',payload:{to,msg,from},after:()=>{$('#msg').value=$('#st').value=''}}:isArtist?{kind:'shoutartist',payload:{to,msg,from,artist:to},after:()=>{$('#msg').value=$('#st').value=''}}:{kind:'tip',payload:{to,msg,from,artist:to},after:()=>{$('#msg').value=$('#st').value=''}})}
    else{try{const r=await rpcQ('submit_shout',{p_device:DEV,p_to:to,p_msg:msg,p_from:from,p_idem:newIdem()});$('#msg').value=$('#st').value='';toast(r.queued?'Saved. Sending when your signal returns.':'Shout-out sent to the booth.');burst(e.clientX,e.clientY);cheer()}catch(err){toast(friendly(err))}}
   }
   /* ---- staff ---- */

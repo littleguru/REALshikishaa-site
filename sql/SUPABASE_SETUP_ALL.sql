@@ -545,6 +545,7 @@ insert into public.shk_share_rules (kind, artist_pct, dj_pct, venue_pct, platfor
   ('stage',   60,  30,  0, 10),
   ('tip',     90,   0,  0, 10),
   ('shout',    0,  90,  0, 10),
+  ('shoutartist',90,  0,  0, 10),
   ('gift',     0,   0, 90, 10),
   ('merch',   90,   0,  0, 10),
   ('wall',     0,   0, 90, 10),
@@ -4183,6 +4184,7 @@ insert into public.shk_share_rules
   ('tipmc',     0,  0,  0, 10, 90,  0,  0),   -- tip to the main character
   ('tippatron', 0,  0,  0, 10, 90,  0,  0),   -- gift/tip to a patron celebrating
   ('shout',     0, 90,  0, 10,  0,  0,  0),   -- shout-out tip to the DJ
+  ('shoutartist',90,  0,  0, 10,  0,  0,  0),   -- shout-out tip to an artist
   ('gift',      0,  0, 90, 10,  0,  0,  0),   -- gift a shot, redeemable at the venue
   ('merch',    90,  0,  0, 10,  0,  0,  0),
   ('wall',      0,  0, 90, 10,  0,  0,  0),
@@ -4926,6 +4928,7 @@ insert into public.shk_share_rules
   ('tipmc',     0,  0,  0, 10, 90,  0,  0),
   ('tippatron', 0,  0,  0, 10, 90,  0,  0),
   ('shout',     0, 90,  0, 10,  0,  0,  0),
+  ('shoutartist',90,  0,  0, 10,  0,  0,  0),
   ('gift',      0,  0, 90, 10,  0,  0,  0),
   ('merch',    90,  0,  0, 10,  0,  0,  0),
   ('wall',      0,  0, 90, 10,  0,  0,  0),
