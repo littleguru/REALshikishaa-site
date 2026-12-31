@@ -421,37 +421,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <button data-tab="talk"><i>💬</i>Chat</button>
 </div>
 </section>
-<section class="card g"><h2>Live now <small>Join with one tap</small></h2>
-<p class="priv" style="margin:0 0 4px">What is happening in the room tonight. Tap join and you are in.</p>
-<div id="xp-live" class="xpcards"><p class="mute" style="margin:8px 0 0">Loading what is live…</p></div>
-</section>
-<section class="card k" id="xpspon"><h2>Win prizes <small>Vote · join · win</small></h2>
-<p class="priv" style="margin:0 0 4px">Prizes are by The Trap House. Do the action on your phone and get a draw entry. No account needed. Only the winner opens the Trap House experience.</p>
-<div id="xp-splist" class="xpcards"><p class="mute" style="margin:8px 0 0">Loading prizes…</p></div>
-</section>
-<section class="card" id="xpstart"><h2>Start your own night <small>No sign-in needed</small></h2>
-<p class="priv">Have an idea for the room? Name it and put it live. Your people join with your code.</p>
-<input id="xp-n" placeholder="Name your night, e.g. Friday Night Live" maxlength="60">
-<input id="xp-v" placeholder="Where? e.g. The Trap House, Alfakher" maxlength="60">
-<input id="xp-d" type="datetime-local" aria-label="When">
-<textarea id="xp-about" rows="3" maxlength="240" placeholder="What happens? e.g. Vote the next track, win a prize, meet your people."></textarea>
-<button class="pri wide" data-a="xpcreate">Put my night live</button>
-<p class="priv" id="xpmsg" style="margin:8px 0 0"></p>
-</section>
-<section class="card" id="xpgoal"><h2>Set a goal for your night <small>No sign-in needed</small></h2>
-<p class="priv">Want more people to join, vote or come back? Pick a goal and a number. We count it for you.</p>
-<label class="priv" for="cExp" style="display:block;margin-top:8px">Your night</label>
-<select id="cExp"></select>
-<input id="cName" maxlength="60" placeholder="Goal name, e.g. First 100 join free shot">
-<div class="opt2"><select id="cObj" aria-label="What do you want?"><option value="participation">More people join</option><option value="revenue">More sales</option><option value="awareness">More buzz</option><option value="loyalty">More return visits</option><option value="signups">More sign-ups</option></select><select id="cKpi" aria-label="What we count"><option value="entries">People taking part</option><option value="spend">Sales (KSh)</option><option value="votes">Votes</option><option value="shares">Shares</option><option value="returns">Return visits</option></select></div>
-<input id="cTarget" type="number" min="1" value="100" aria-label="How many people?">
-<button class="pri wide" data-a="campcreate">Start the goal</button>
-<p class="priv" id="campaignStatus" style="margin:8px 0 0"></p>
-<div id="xp-camplist" class="xpcards" style="margin-top:8px"></div>
-</section>
-<section class="card"><h2>Your nights</h2><div id="xplist"><p class="mute" style="margin:8px 0 0">Nights you start show here.</p></div></section>
 <a class="wide" href="/experience.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:8px">See all experiences ↗</a>
-<a class="wide" href="/roster.html" style="display:block;text-align:center;text-decoration:none;color:var(--g);font-weight:800;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:8px">Discover artists ↗</a>
 </div>
 <div class="tab" id="p-me" hidden>
 <details class="card fold" id="t-guide"><summary>Guide <small>How to use Shikishaa</small></summary>
@@ -459,7 +429,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <p class="priv">2. 📊 Pulse: vote for the artist to hit the stage next.</p>
 <p class="priv">3. 💬 Chat: tip the DJ, send a shout-out, chat to artists.</p>
 <p class="priv">4. 🛍 Shop: buy artist merch, collect at the door.</p>
-<p class="priv">5. ✨ Create: start a night or set a goal for it.</p>
+<p class="priv">5. ✨ Create: the night is yours. Open Experiences to start your own night.</p>
 <p class="priv">6. 🙋 Me: save your name, set privacy, top up your wallet.</p>
 <p class="priv">7. 📅 Events: see upcoming shows and join.</p>
 <p class="priv">Tap a tab at the bottom to move around. The DJ reads shout-outs to the booth for free.</p>
@@ -2132,7 +2102,7 @@ document.addEventListener('click',async e=>{
   else if(a==='jabasend')await jabaSend();
   else if(a==='jaba'){JABA_CUR=b.dataset.id;ls.set('tt_jabaroom',JABA_CUR);paintTalk()}
   else if(a==='xpk'){xpKind=b.dataset.v;document.querySelectorAll('#xp-k button').forEach(x=>x.classList.toggle('on',x.dataset.v===xpKind))}
-  else if(a==='xpwin'){const el=$('#xpspon');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  else if(a==='xpwin'){location.href='/experience.html';}
   else if(a==='xpcreate')xpCreate();
   else if(a==='campcreate')xpCampaign();
   else if(a==='xpjoin')xpJoin(b.dataset.code);
