@@ -5224,7 +5224,7 @@ begin
   if kid is not null then
     update shikishaa.events
        set name      = 'SHIKISHAA LAUNCH',
-           venue     = 'Nairobi',
+           venue     = 'Alfakher',
            area      = 'Kenya',
            starts_at = timestamptz '2027-01-05 18:00:00+03',
            note      = '6PM till late · DJ Vicky · DJ Tendo · DJ Shiv · Free at the door',
@@ -5240,7 +5240,7 @@ end $$;
 
 insert into shikishaa.events (name, venue, area, starts_at, note, dj_name, status)
 select 'SHIKISHAA LAUNCH',
-       'Nairobi', 'Kenya',
+       'Alfakher', 'Kenya',
        timestamptz '2027-01-05 18:00:00+03',
        '6PM till late · DJ Vicky · DJ Tendo · DJ Shiv · Free at the door',
        'DJ Vicky · DJ Tendo · DJ Shiv',

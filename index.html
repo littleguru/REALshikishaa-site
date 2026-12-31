@@ -820,7 +820,7 @@ function paintConnect(){
  $('#giftl').innerHTML=n.gifts.slice().reverse().map(g=>`<div class="row"><div class="mid"><b>${KES(g.amount)} for ${esc(g.to)}</b><small>${esc(g.code)} · ${esc((VENUES.find(v=>v.id===g.venue)||{}).name||'')} · ${g.redeemed?'used':'unredeemed'}</small></div>${g.redeemed?'':'<button class="sm" data-a="redeemg" data-id="'+esc(g.id)+'">Venue confirm</button>'}</div>`).join('');
 }
 /* ---- shows: the Shikishaa Launch. The venue adds more shows in the venue dashboard. ---- */
-const SAMPLE_SHOWS=[{id:'launch-5-jan',key:'launch-5-jan',name:'Shikishaa Launch',date:'Tue 5 Jan',time:'6PM till late',venue:'Nairobi',line:['DJs: DJ Vicky · DJ Tendo · DJ Shiv'],ticket:'Free at the door',starts:'2027-01-05T18:00:00+03:00'}];
+const SAMPLE_SHOWS=[{id:'launch-5-jan',key:'launch-5-jan',name:'Shikishaa Launch',date:'Tue 5 Jan',time:'6PM till late',venue:'Alfakher',line:['DJs: DJ Vicky · DJ Tendo · DJ Shiv'],ticket:'Free at the door',starts:'2027-01-05T18:00:00+03:00'}];
 function paintShows(){
  const el=$('#showlist');if(!el)return;
  el.innerHTML=SAMPLE_SHOWS.map(s=>{const rem=REMINDERS.has(String(s.key));return `<div class="row" style="align-items:flex-start"><div class="mid"><b>${esc(s.name)}</b><small>${esc(s.date)} · ${esc(s.time)} · ${esc(s.venue)}</small><small class="mute">${esc(s.line.join(' · '))}</small><small style="color:var(--g)">${esc(s.ticket)}</small><div class="btnrow" style="margin-top:6px"><button class="sm${rem?' on':''}" data-a="evremind" data-key="${esc(s.key)}" data-name="${esc(s.name)}" data-starts="${esc(s.starts)}">${rem?'✓ Reminder on':'🔔 Remind me'}</button></div></div><span class="chip">${esc(s.date)}</span></div>`}).join('')
