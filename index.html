@@ -290,7 +290,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 </style></head><body><div id="patron">
 <header class="top">
 <div class="brand"><img src="/brand/shikishaa-mark-v3.svg" alt="Shikishaa" width="38" height="38"><b>SHIKI<span>SHAA</span></b></div>
-<button id="inst" class="instbtn sm" hidden>Install</button><span id="live" class="live off">CLOSED</span><span id="roomlive" class="chip" hidden>👥 0 in the room</span>
+<button id="inst" class="instbtn sm" hidden>Install</button><span id="live" class="live off">CLOSED</span><span id="roomlive" class="chip" hidden>📱 0 scanned</span>
 </header>
 <div id="ibanner" class="ibanner" hidden><span>📲 <b>Get the Shikishaa app</b> — one tap to open, vote and pay.</span><button id="ibannerInst" class="pri sm">Install</button><button id="ibannerX" class="ibclose" aria-label="Close">×</button></div>
 <section id="hero">
@@ -2019,7 +2019,7 @@ function renderOverlay(){
 const heatLabel=h=>h<20?'Warming up':h<50?'Heating up 🔥':h<80?'Hot 🔥🔥':'ON FIRE 🔥🔥🔥';
 function renderEngage(){
  const on=cfg.live!==false;
- const rl=$('#roomlive');if(rl){const rn=+(stats.online||0);const sc=+(stats.scans||0);rl.textContent='👥 '+rn.toLocaleString()+' in the room'+(sc?' · 📱 '+sc.toLocaleString()+' scanned':'');rl.className='chip'+(rn?' hot':'');rl.hidden=!loaded||!on}
+ const rl=$('#roomlive');if(rl){const sc=+(stats.scans||0);rl.textContent='📱 '+sc.toLocaleString()+' scanned';rl.className='chip'+(sc?' hot':'');rl.hidden=!loaded||!on}
  const yno=youNo?`<span class="chip hot">🙋 You are #${youNo} in the room</span>`:'';
  $('#statrow').innerHTML=on&&stats.online!=null?[['👥',stats.online||0,'in the room live'],['📱',stats.scans||0,'QR scans'],['🙋',stats.guests||0,'joined'],['🎶',stats.requests||0,'requests'],['🗳',pulse||0,'votes'],['💬',stats.shouts||0,'shout-outs'],['❤️',stats.reactions||0,'reactions']].map(([i,n,l])=>`<span class="chip">${i} <b>${(+n).toLocaleString()}</b> ${l}</span>`).join('')+yno:'';
  $('#heatf').style.width=heat+'%';$('#heatl').textContent=heatLabel(heat);$('#heatn').textContent=heat;
