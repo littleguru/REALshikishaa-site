@@ -2019,7 +2019,7 @@ function renderOverlay(){
 const heatLabel=h=>h<20?'Warming up':h<50?'Heating up 🔥':h<80?'Hot 🔥🔥':'ON FIRE 🔥🔥🔥';
 function renderEngage(){
  const on=cfg.live!==false;
- const rl=$('#roomlive');if(rl){const rn=+(stats.online||0);rl.textContent='👥 '+rn.toLocaleString()+' in the room';rl.className='chip'+(rn?' hot':'');rl.hidden=!loaded||!on||stats.online==null}
+ const rl=$('#roomlive');if(rl){const rn=+(stats.online||0);const sc=+(stats.scans||0);rl.textContent='👥 '+rn.toLocaleString()+' in the room'+(sc?' · 📱 '+sc.toLocaleString()+' scanned':'');rl.className='chip'+(rn?' hot':'');rl.hidden=!loaded||!on}
  const yno=youNo?`<span class="chip hot">🙋 You are #${youNo} in the room</span>`:'';
  $('#statrow').innerHTML=on&&stats.online!=null?[['👥',stats.online||0,'in the room live'],['📱',stats.scans||0,'QR scans'],['🙋',stats.guests||0,'joined'],['🎶',stats.requests||0,'requests'],['🗳',pulse||0,'votes'],['💬',stats.shouts||0,'shout-outs'],['❤️',stats.reactions||0,'reactions']].map(([i,n,l])=>`<span class="chip">${i} <b>${(+n).toLocaleString()}</b> ${l}</span>`).join('')+yno:'';
  $('#heatf').style.width=heat+'%';$('#heatl').textContent=heatLabel(heat);$('#heatn').textContent=heat;
@@ -2065,6 +2065,7 @@ async function openMe(){
  $('#myname').value=ls.get('tt_name')||'';
  fillConsent();renderWallet();growthUI();loadBlocks();loadFollows();loadReminders();
  profileLoad();refundList();rewardsPaint();availLoad();recordVisit(venueId||'trap-house');
+ const _role=ls.get('shk_prof_role')||'guest';const _availc=$('#availc');if(_availc)_availc.hidden=!(_role==='artist'||_role==='dj');
  $('#myact').innerHTML='<p class="mute">Loading…</p>';
  try{const a=await rpc('my_activity',{p_device:DEV});
   $('#myact').innerHTML=`<div class="kv"><span>Requests</span><b>${a.requests.length}</b></div><div class="kv"><span>Shout-outs</span><b>${a.shouts}</b></div><div class="kv"><span>Celebrations</span><b>${a.celebs}</b></div>${a.requests.map(r=>`<div class="row"><div class="mid"><b>${esc(r.title)}</b><small>${esc(r.artist)} · ${r.approval==='pending'?'waiting for DJ approval':r.approval==='rejected'?'not accepted':esc(r.status)}</small></div><span class="bpm">${r.v} votes</span></div>`).join('')}${(a.payments||[]).length?'<h3>Receipts</h3>':''}${(a.payments||[]).map(p=>`<div class="kv"><span>${esc(p.kind)} · ${esc(p.receipt||'pending')} · ${esc(p.status)}</span><b>${KES(p.amount)}</b></div>`).join('')}`}
@@ -2083,6 +2084,7 @@ function profileSave(){
  const role=($('#profrole')&&$('#profrole').value)||'guest';
  const venues=($('#profvenues')&&$('#profvenues').value.trim())||'';
  ls.set('shk_prof_name',name);ls.set('shk_prof_role',role);ls.set('shk_prof_venues',venues);
+ const _ac=$('#availc');if(_ac)_ac.hidden=!(role==='artist'||role==='dj');
  toast('Profile saved on this phone.');profileLoad();
 }
 function refundList(){
