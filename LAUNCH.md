@@ -21,7 +21,7 @@ Open Supabase → project `eygqsukulturxmbjhaxq`.
 
 ### 2.1 SQL — one file with everything
 
-Open **SQL Editor → New query**. Paste the whole of `sql/SUPABASE_SETUP_ALL.sql` and press **Run**. It has all 18 migration files in order, ending with `2026-12-30_mc_dj_votes.sql` and `2026-12-30_ai_signals_feedback.sql`. Each section is marked `-- FILE: sql/...`.
+Open **SQL Editor → New query**. Paste the whole of `sql/SUPABASE_SETUP_ALL.sql` and press **Run**. It has all 19 migration files in order, ending with `2026-12-30_ai_signals_feedback.sql` and `2026-12-31_staff_lock.sql`. Each section is marked `-- FILE: sql/...`.
 
 If the editor rejects the size, run these files one by one in this order (all are in `sql/`):
 
@@ -43,8 +43,21 @@ If the editor rejects the size, run these files one by one in this order (all ar
 16. `2026-12-29_roadmap.sql`
 17. `2026-12-30_mc_dj_votes.sql`
 18. `2026-12-30_ai_signals_feedback.sql`
+19. `2026-12-31_staff_lock.sql`
 
 If you ran the SQL before 31 Dec, run `2026-12-30_mc_dj_votes.sql` again. It is safe to repeat. It adds the thumbs-down react, the MC vote table, the DJ score table and the two new money kinds (`mcvote`, `djvote`).
+
+**Staff login (server-checked).** `2026-12-31_staff_lock.sql` adds `public.shk_staff` and locks staff tools: room simulation, Clear test data, earnings, balances, payouts, refunds, wall queue, merch orders and share rules. Browser calls without a staff login get `login_required`. After you run the SQL, add your own staff account in the SQL editor:
+
+```sql
+insert into public.shk_staff (user_id, email, role)
+select id, email, 'owner' from auth.users
+ where lower(email) = lower('you@example.com')
+on conflict (user_id) do update
+  set email = excluded.email, role = excluded.role, active = true;
+```
+
+Use `venue` for a venue manager account and `dj` for a DJ account. The account must exist in Supabase Auth first (Add user → email and password). The probe at the end of the file must show `anon_can_run = false` for every staff function.
 
 Also deploy `checkout-create` again (PayPal, card and bank use its kind list):
 
