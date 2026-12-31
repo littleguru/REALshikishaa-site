@@ -1466,7 +1466,7 @@ const PAY_BASE=[{id:'mpesa',enabled:true,label:'M-Pesa',note:'Prompt to your pho
 /* M-Pesa sends a real STK prompt to the patron's phone. PayPal and bank transfer are real too.
    Set MPESA_SIMULATED=true only for a rehearsal with no real money. */
 const REAL_PAY={paypal:1,bank:1};
-const MPESA_SIMULATED=false;
+const MPESA_SIMULATED=true;
 const isRealPay=m=>!!REAL_PAY[m];
 const PAY_HOW={
  paypal:'You pay on PayPal’s secure page, then come back here for your receipt.',

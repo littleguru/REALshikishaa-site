@@ -11,8 +11,9 @@
 //                (BusinessPayment). Safaricom calls mpesa-b2c-callback with
 //                the result, which marks the line sent and moves paid_out.
 //    MPESA_PAYOUT_MODE sets the mode: "simulate" or "live".
-//    When it is not set, the function simulates until the B2C secrets exist,
-//    then goes live by itself. Add MPESA_B2C_* and the payouts are real.
+//    When it is not set (or set to anything but live), the function simulates:
+//    lines are marked sent with a SIM- code and no money moves. Set it to
+//    live only after the MPESA_B2C_* secrets are in place.
 //
 // Secrets: PAYOUT_SECRET, MPESA_PAYOUT_MODE (optional), MPESA_B2C_INITIATOR,
 //          MPESA_B2C_CREDENTIAL, MPESA_B2C_SHORTCODE,
@@ -44,7 +45,8 @@ Deno.serve(async (req) => {
   const b2cReady = !!(env('MPESA_B2C_INITIATOR') && env('MPESA_B2C_CREDENTIAL') &&
     env('MPESA_B2C_SHORTCODE') && env('MPESA_CALLBACK_SECRET'));
   const pref = env('MPESA_PAYOUT_MODE').trim().toLowerCase();
-  const mode = pref === 'simulate' ? 'simulate' : pref === 'live' ? 'live' : (b2cReady ? 'live' : 'simulate');
+  // Simulated for now: only an explicit MPESA_PAYOUT_MODE=live sends real B2C.
+  const mode = pref === 'live' ? 'live' : 'simulate';
 
   // ---- simulate: mark every queued line sent with a SIM- code ----
   if (mode === 'simulate') {
@@ -65,7 +67,7 @@ Deno.serve(async (req) => {
     return json(req, 200, {
       ok: true, run, payout_mode: 'simulate', simulated: true, b2c: false,
       queued: lines.length, sent, failed,
-      note: 'M-Pesa cashout is simulated. No money moved. Add the MPESA_B2C_* secrets (and keep MPESA_PAYOUT_MODE empty or live) to send real B2C payouts.',
+      note: 'M-Pesa cashout is simulated. No money moved. Add the MPESA_B2C_* secrets and set MPESA_PAYOUT_MODE=live to send real B2C payouts.',
     });
   }
 

@@ -102,7 +102,7 @@ Log in to https://supabase.com/dashboard/project/eygqsukulturxmbjhaxq. In the le
 | `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_ENV`, `KES_PER_USD` | optional, only if you switch on PayPal (`PAYPAL_ENV=live`) |
 | `PAYSTACK_SECRET_KEY`, `FLUTTERWAVE_SECRET_KEY` | optional, only if you switch on card or bank checkout |
 | `BANK_*` | optional, only for bank transfer details |
-| `MPESA_PAYOUT_MODE` | `simulate` for now. Leave it empty (or `live`) after you add `MPESA_B2C_*` to send real payouts |
+| `MPESA_PAYOUT_MODE` | `simulate` for now. Set it to `live` only after you add `MPESA_B2C_*` to send real payouts |
 | `MPESA_B2C_INITIATOR`, `MPESA_B2C_CREDENTIAL`, `MPESA_B2C_SHORTCODE`, `MPESA_B2C_COMMAND_ID` | optional, only for real automatic M-Pesa payouts (B2C) |
 
 Make a random string on your own computer with `openssl rand -hex 32`. Use a different string for every secret.
