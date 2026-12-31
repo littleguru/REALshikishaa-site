@@ -21,7 +21,7 @@ Open Supabase → project `eygqsukulturxmbjhaxq`.
 
 ### 2.1 SQL — one file with everything
 
-Open **SQL Editor → New query**. Paste the whole of `sql/SUPABASE_SETUP_ALL.sql` and press **Run**. It has all 19 migration files in order, ending with `2026-12-30_ai_signals_feedback.sql` and `2026-12-31_staff_lock.sql`. Each section is marked `-- FILE: sql/...`.
+Open **SQL Editor → New query**. Paste the whole of `sql/SUPABASE_SETUP_ALL.sql` and press **Run**. It has all 20 migration files in order, ending with `2026-12-31_staff_lock.sql` and `2026-12-31_patron_connect.sql`. Each section is marked `-- FILE: sql/...`.
 
 If the editor rejects the size, run these files one by one in this order (all are in `sql/`):
 
@@ -44,6 +44,9 @@ If the editor rejects the size, run these files one by one in this order (all ar
 17. `2026-12-30_mc_dj_votes.sql`
 18. `2026-12-30_ai_signals_feedback.sql`
 19. `2026-12-31_staff_lock.sql`
+20. `2026-12-31_patron_connect.sql`
+
+**Patrons in the club.** `2026-12-31_patron_connect.sql` adds the music wish and optional face photo to `shk_presence`, plus `shk_patron_invites`. A patron on **Pulse → In the club** can say the music they want, show their face, see other patrons, invite a patron to come, and ask a patron to buy them a drink. It ends with three probes (`club_probe`, `music_probe`, `invites_probe`) that show `[]` until someone switches the radar on.
 
 If you ran the SQL before 31 Dec, run `2026-12-30_mc_dj_votes.sql` again. It is safe to repeat. It adds the thumbs-down react, the MC vote table, the DJ score table and the two new money kinds (`mcvote`, `djvote`).
 

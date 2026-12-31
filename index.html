@@ -279,6 +279,14 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 .xpcard button{margin-top:8px}
 .xpcard .toprow{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .xpcard .toprow b{flex:1;min-width:0}
+/* ---- patrons in the club: faces and invites ---- */
+.pface{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--line);flex:none}
+.pface.lg{width:54px;height:54px}
+.patface-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.patface-row input[type=file]{font-size:11px;flex:1;min-width:0}
+.patface-row img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--g)}
+.inv{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--card2)}
+.inv .btnrow{margin-top:6px}
 </style></head><body><div id="patron">
 <header class="top">
 <div class="brand"><img src="/brand/shikishaa-mark-v3.svg" alt="Shikishaa" width="38" height="38"><b>SHIKI<span>SHAA</span></b></div>
@@ -324,13 +332,21 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <section class="card" id="pollc" hidden></section>
 <section class="card k" id="pulsec"><div class="pulse"><div><small class="mute">CROWD PULSE</small><b id="pulse">0</b><small>votes tonight</small></div><div class="eq big"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="heatbar"><i id="heatf" style="width:0"></i></div><div class="hlbl"><span id="heatl">Warming up</span><span><b id="heatn">0</b>% energy</span></div></section>
 <div class="rxbar" id="dock"><button data-a="react" data-k="fire" aria-label="Fire">🔥</button><button data-a="react" data-k="heart" aria-label="Love">❤️</button><button data-a="react" data-k="hands" aria-label="Hands up">🙌</button><button data-a="react" data-k="dance" aria-label="Dance">💃</button><button data-a="react" data-k="party" aria-label="Party">🎉</button><button data-a="react" data-k="down" aria-label="Thumbs down">👎</button></div>
-<section class="card p" id="hangc"><h2>Who’s here <small>Find your people in the room</small></h2>
-<p class="priv">Optional and private. Your display name, vibe and spot show only to other patrons in this room, and only while you leave it on (90 minutes max).</p>
+<section class="card p" id="hangc"><h2>In the club <small>See who is here · connect · meet</small></h2>
+<p class="priv">Switch this on to show your name, your face (optional) and the music you want in this club for 90 minutes. People in this club can then invite you to come, or ask you to buy them a drink. You can do the same. Meet in person at the club.</p>
 <div class="chips" id="hangvibes"></div>
 <input id="hangwhere" maxlength="40" placeholder="Where are you? e.g. corner booth" autocomplete="off">
-<button class="pri wide" id="hangbtn" data-a="hang">I’m up for a hang</button>
+<p class="priv" style="margin:10px 0 4px"><b>Music I want tonight</b> — pick one</p>
+<div class="chips" id="patmusic"></div>
+<label class="priv" for="patface" style="display:block;margin-top:8px">My face (optional photo from your phone)</label>
+<div class="patface-row"><input id="patface" type="file" accept="image/*"><span id="patfaceprev"></span></div>
+<button class="pri wide" id="hangbtn" data-a="hang">I’m in the club</button>
 <p class="priv" id="hangmsg" style="margin:8px 0 0"></p>
-<div id="hanglist"></div></section>
+<div id="clubwant"></div>
+<h3 style="margin-top:12px">People in this club</h3>
+<div id="hanglist"></div>
+<div id="invbox"></div>
+<div class="btnrow" style="margin-top:8px"><button class="sm" data-a="invshare">Share invite link</button></div></section>
 <section class="card k mc" id="mainc"></section>
 <h2>Sherehe Tonight <small>Celebrating tonight</small></h2><div id="cel"><div class="sk"></div><div class="sk"></div></div>
 <details id="cform"><summary>Put us on the screen</summary><p class="priv">Your name or photo appears on the venue screen only if you tick wall display in Me → Privacy.</p><input id="cn" placeholder="Name" maxlength="30"><input id="co" placeholder="Occasion (birthday, promotion…)" maxlength="40"><label class="priv" for="cphoto" style="display:block;margin-top:8px">Photo (optional)</label><input id="cphoto" type="file" accept="image/*" capture="environment"><button class="pri wide" data-a="celadd">Add celebration</button></details>
@@ -426,7 +442,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <div class="tab" id="p-me" hidden>
 <details class="card fold" id="t-guide"><summary>Guide <small>How to use Shikishaa</small></summary>
 <p class="priv">1. 🎵 Songs: search a song, request it, vote free or boost with M-Pesa.</p>
-<p class="priv">2. 📊 Pulse: vote for the artist to hit the stage next.</p>
+<p class="priv">2. 📊 Pulse: In the club — say the music you want, see patrons, invite them to come or to buy you a drink. Vote for the artist to hit the stage next.</p>
 <p class="priv">3. 💬 Chat: tip the DJ, send a shout-out, chat to artists.</p>
 <p class="priv">4. 🛍 Shop: buy artist merch, collect at the door.</p>
 <p class="priv">5. ✨ Create: the night is yours. Open Experiences to start your own night.</p>
@@ -531,6 +547,7 @@ body[data-theme="rhumba-rebels"]{--g:#ffd400;--p:#b026ff;--k:#ff5252}
 <div class="cc">
 <section class="card k" id="c-pulse"><h2>Crowd Pulse</h2><div class="pulse"><div><b id="dpulse">0</b><small>votes tonight</small></div><div class="eq big"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="stats" id="stats" style="margin-top:10px"></div></section>
 <section class="card" id="c-stage"><h2>Artist Stage Leaderboard</h2><div id="djstg"></div></section>
+<section class="card" id="c-want"><h2>Music the room wants <small>Wishes from patrons in the club</small></h2><div id="djwant"><p class="mute" style="margin:0">Loading…</p></div></section>
 <section class="card k" id="c-mc"><h2>MC Vote &amp; DJ Money Score <small>Paid votes only</small></h2><div id="djmc"></div></section>
 <section class="card p" id="c-engage"><h2>Engage the Crowd <small>Battles · polls · reactions</small></h2>
 <h3>DJ battle</h3><div id="dbat"></div>
@@ -739,6 +756,7 @@ function enterVenue(id){
  $('#tonight').hidden=true;$('#room').hidden=false;$('#tabs').hidden=false;
  ven={v:v.name,a:v.area,d:ven.d||'DJ'};setHead();tab('songs');loaded=false;poll();
  recordVisit(v.id);
+ try{hangLoad()}catch(e){}
 }
 function leaveVenue(){$('#tonight').hidden=false;paintTonight();scrollTo({top:0})}
 function localBoard(){
@@ -847,8 +865,7 @@ async function checkReminders(){
   await loadReminders();
  }catch(e){}
 }
-/* ---- patron radar
- ----
+/* ---- patron radar: who is in the club, the music they want, and invites to meet ----
    The radar works in two layers. The Supabase table is the shared room. If the database is
    not reachable (the common case before the SQL is run), the radar still turns on and lists
    the people who raised a hand on this phone, so the feature is never dead in the room. */
@@ -856,39 +873,99 @@ const radarLocal=()=>{try{const a=JSON.parse(ls.get('tt_radar')||'[]');return Ar
 const radarSave=a=>ls.set('tt_radar',JSON.stringify(a.slice(-40)));
 function radarMine(){const nm=ls.get('tt_name')||'';return radarLocal().filter(p=>p.name!==nm)}
 const VIBES=['Looking to hang','Chill & talk','Dance floor','Drinks','Meet people','Photos'];
+const MUSIC=['Amapiano','Afrobeats','Gengetone','Dancehall','Hip hop','Drill','Bongo','Benga','Rhumba','Gospel','R&B','Taarab','Reggae','House','Reggaeton','Old school'];
 let shoutMode='booth';
 let hangOn=ls.get('tt_hang')==='1',hangVibe=ls.get('tt_hangvibe')||VIBES[0],hangList=[],hangOk=null;
+let patMusic=ls.get('tt_music')||'',patFace=ls.get('tt_face')||'',musicWant=[],invList=[],invSeen=null;
+const clubVenue=()=>venueId||'trap-house';
+const faceHtml=(p,cls)=>p.photo?`<img class="pface ${cls||''}" src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy">`:avatar(p.name,cls);
 function paintHang(){
  const box=$('#hangvibes');if(!box)return;
  box.innerHTML=VIBES.map(v=>`<button class="theme${v===hangVibe?' pri':''}" data-a="hangvibe" data-v="${esc(v)}">${esc(v)}</button>`).join('');
- const b=$('#hangbtn');if(b){b.textContent=hangOn?'✓ You are on the radar':'I’m up for a hang';b.className=hangOn?'wide':'pri wide'}
+ const mb=$('#patmusic');if(mb)mb.innerHTML=MUSIC.map(m=>`<button class="theme${m===patMusic?' pri':''}" data-a="patmusic" data-v="${esc(m)}">${esc(m)}</button>`).join('');
+ const b=$('#hangbtn');if(b){b.textContent=hangOn?'✓ I’m in the club':'I’m in the club';b.className=hangOn?'wide':'pri wide'}
  const w=$('#hangwhere');if(w&&document.activeElement!==w)w.value=ls.get('tt_hangwhere')||'';
+ const fp=$('#patfaceprev');
+ if(fp)fp.innerHTML=patFace?`<img class="pface" src="${esc(patFace)}" alt="Your face"><button class="sm" data-a="patfaceclr">Remove</button>`:'<span class="priv">No photo. Your name and letter show instead.</span>';
  const note=$('#hangmsg');
- if(note)note.textContent=hangOk===false?'Radar on this phone only. It lists the people who signed in on this device until the club database is connected.':hangOn?'Visible in this room for 90 minutes. Switch it off any time.':'Your name is not shared until you switch this on.';
+ if(note)note.textContent=hangOk===false?'Radar on this phone only until the club database is connected.':hangOn?'Visible in this club for 90 minutes. Other patrons can invite you. Switch it off any time.':'Your name, face and music are not shared until you switch this on.';
+ const mw=$('#clubwant');
+ if(mw)mw.innerHTML=musicWant.length?`<p class="priv" style="margin:10px 0 4px"><b>What the club wants tonight</b></p><div class="chips">${musicWant.map(x=>`<span class="chip">${esc(x.music)} <b>${x.n}</b></span>`).join('')}</div>`:'';
  const L=$('#hanglist');if(!L)return;
- L.innerHTML=hangOk===false?'':hangList.length?hangList.map(p=>`<div class="row">${avatar(p.name)}<div class="mid"><b>${esc(p.name)}</b><small>${esc(p.vibe||'Around')}${p.where?' · '+esc(p.where):''}</small></div><span class="chip">${p.mins<2?'just now':p.mins+'m'}</span></div>`).join(''):'<p class="mute">Nobody has raised a hand yet. Be first.</p>';
+ L.innerHTML=hangOk===false?'':hangList.length?hangList.map(p=>`<div class="row">${faceHtml(p)}<div class="mid"><b>${esc(p.name)}${p.mine?' · you':''}</b><small>${p.music?'🎵 '+esc(p.music):esc(p.vibe||'Around')}${p.vibe&&p.music?' · '+esc(p.vibe):''}${p.where?' · '+esc(p.where):''}</small><small class="mute">${p.mins<2?'just now':p.mins+'m ago'}</small></div>${p.mine||!p.pid?'':`<div class="btnrow" style="flex-direction:column;gap:6px"><button class="sm" data-a="invcome" data-pid="${esc(p.pid)}" data-name="${esc(p.name)}">Come to the club</button><button class="pri sm" data-a="invdrink" data-pid="${esc(p.pid)}" data-name="${esc(p.name)}">Buy me a drink</button></div>`}</div>`).join(''):'<p class="mute">Nobody is in the club yet. Be first.</p>';
+ paintInvites();
+}
+function paintInvites(){
+ const box=$('#invbox');if(!box)return;
+ const inc=invList.filter(x=>x.dir==='in'),out=invList.filter(x=>x.dir==='out');
+ const incH=inc.length?`<p class="priv" style="margin:12px 0 4px"><b>Invites for you</b></p>`+inc.map(i=>`<div class="inv"><b>${i.kind==='drink'?'🍹':'👋'} ${esc(i.from_name)}</b> <small class="mute">· ${i.mins<2?'just now':i.mins+'m ago'}</small><p class="priv" style="margin:4px 0 6px">${i.kind==='drink'?esc(i.from_name)+' asks you to buy them a drink.':'“'+esc(i.from_name)+'” invites you to come to the club.'}${i.message?' — '+esc(i.message):''}</p>${i.status==='open'?`<div class="btnrow"><button class="pri sm" data-a="${i.kind==='drink'?'invpay':'invyes'}" data-id="${i.id}" data-name="${esc(i.from_name)}">${i.kind==='drink'?'Buy a drink · KSh 300':'Yes, I’m coming'}</button><button class="sm" data-a="invno" data-id="${i.id}">No</button></div>`:`<small class="chip">${esc(i.status)}</small>`}</div>`).join(''):'';
+ const outH=out.length?`<p class="priv" style="margin:12px 0 4px"><b>Your invites</b></p>`+out.map(i=>`<div class="inv"><b>${i.kind==='drink'?'🍹':'👋'} ${esc(i.to_name)}</b> <small class="mute">· ${i.kind==='drink'?'asked for a drink':'invited to come'} · ${esc(i.status)}</small></div>`).join(''):'';
+ box.innerHTML=incH+outH;
 }
 async function hangLoad(){
- try{hangList=await rpc('presence_list',{p_device:DEV})||[];hangOk=true}catch(e){hangOk=false}
- if(!hangOk)hangList=radarMine().map(p=>({name:p.name,vibe:p.vibe,where:p.where,mins:Math.max(0,Math.round((Date.now()-p.t)/60000))}));
+ const V=clubVenue();
+ try{hangList=await rpc('presence_list',{p_device:DEV,p_venue:V})||[];hangOk=true}catch(e){hangOk=false}
+ if(!hangOk)hangList=radarMine().map(p=>({name:p.name,vibe:p.vibe,where:p.where,music:p.music||'',photo:p.photo||'',mins:Math.max(0,Math.round((Date.now()-p.t)/60000))}));
+ try{const w=await rpc('patron_music_wanted',{p_venue:V});musicWant=Array.isArray(w)?w:[]}catch(e){musicWant=[]}
+ try{const iv=await rpc('patron_invites_list',{p_device:DEV,p_venue:V});invList=Array.isArray(iv)?iv:[]}catch(e){}
+ const openIn=invList.filter(x=>x.dir==='in'&&x.status==='open');
+ if(invSeen===null){invSeen=new Set(openIn.map(x=>x.id))}
+ else{openIn.filter(x=>!invSeen.has(x.id)).forEach(x=>toast(x.kind==='drink'?x.from_name+' asks you to buy a drink.':x.from_name+' invites you to come to the club.'));openIn.forEach(x=>invSeen.add(x.id))}
  paintHang();
+}
+async function patPing(announce){
+ const nm=ls.get('tt_name')||'';if(!nm)return;
+ const where=($('#hangwhere')&&$('#hangwhere').value.trim())||ls.get('tt_hangwhere')||'';
+ const V=clubVenue();
+ try{await rpc('presence_ping',{p_device:DEV,p_name:nm,p_vibe:hangVibe,p_where:where,p_venue:V,p_music:patMusic,p_photo:patFace});hangOk=true;if(announce)toast('You are in the club. Karibu!');hangLoad()}
+ catch(e){hangOk=false;
+  const a=radarLocal().filter(p=>p.name!==nm);a.push({name:nm,vibe:hangVibe,where,music:patMusic,photo:patFace,t:Date.now()});radarSave(a);
+  if(announce)toast('You are in the club. Karibu!');hangLoad()}
 }
 async function hangToggle(){
  if(hangOn){
   hangOn=false;ls.set('tt_hang','0');
   try{await rpc('presence_off',{p_device:DEV})}catch(e){}
-  toast('Off the radar. Nobody sees you now.');paintHang();return;
+  toast('Off the radar. Nobody sees you now.');paintHang();hangLoad();return;
  }
  const nm=ls.get('tt_name')||'';
  if(!nm){toast('Add a display name in Me first.');tab('me');return}
- const where=($('#hangwhere')&&$('#hangwhere').value.trim())||'';
- hangOn=true;ls.set('tt_hang','1');ls.set('tt_hangvibe',hangVibe);ls.set('tt_hangwhere',where);
- try{await rpc('presence_ping',{p_device:DEV,p_name:nm,p_vibe:hangVibe,p_where:where});hangOk=true;toast('You are on the radar. Karibu!');hangLoad()}
- catch(e){hangOk=false;
-  const a=radarLocal().filter(p=>p.name!==nm);a.push({name:nm,vibe:hangVibe,where,t:Date.now()});radarSave(a);
-  toast('You are on the radar. Karibu!');hangLoad()}
- paintHang();
+ hangOn=true;ls.set('tt_hang','1');ls.set('tt_hangvibe',hangVibe);
+ await patPing(true);
 }
+async function patInvite(pid,name,kind){
+ const nm=ls.get('tt_name')||'';if(!nm){toast('Add a display name in Me first.');tab('me');return}
+ if(!hangOn){toast('Switch on “I’m in the club” first so they can answer you.');return}
+ try{await rpc('patron_invite_send',{p_device:DEV,p_name:nm,p_to:pid,p_kind:kind,p_message:'',p_venue:clubVenue()});toast(kind==='drink'?'Drink invite sent to '+name+'.':'Invite sent to '+name+'.');hangLoad()}
+ catch(e){const m=String((e&&e.message)||'');toast(m==='patron_gone'?'They left the club.':m==='self_invite'?'That is your own name.':m==='slow_down'?'Easy! Too many invites. Wait a few minutes.':friendly(e))}
+}
+async function invAnswer(id,ans){
+ try{await rpc('patron_invite_answer',{p_device:DEV,p_id:+id,p_answer:ans});toast(ans==='accepted'?'Saved. They will see your answer.':ans==='declined'?'Invite declined.':'Done.');hangLoad()}
+ catch(e){toast(friendly(e))}
+}
+function buyDrink(id,name){
+ const V=clubVenue(),vname=(currentVenue()||{}).name||ven.v||'this club';
+ pay('Drink for '+name+' · '+vname,300,{kind:'gift',ref:V,payload:{to:name,venue:V,invite:+id},after:async()=>{try{await rpc('patron_invite_answer',{p_device:DEV,p_id:+id,p_answer:'done'})}catch(e){}toast('Drink paid for '+name+'. Show the receipt at the bar. 90% goes to the venue.');hangLoad()}});
+}
+function invShare(){
+ const v=currentVenue()||{name:ven.v||'The Trap House'};
+ const url=location.origin+'/?venue='+encodeURIComponent(clubVenue());
+ const text='Come to '+v.name+' tonight. Open Shikishaa: '+url;
+ if(navigator.share){navigator.share({title:'Shikishaa',text,url}).catch(()=>{})}
+ else{try{navigator.clipboard.writeText(text);toast('Invite link copied. Send it to your people.')}catch(e){toast('Copy this link: '+url)}}
+}
+function faceResize(file,cb){
+ if(!file||!/^image\//.test(file.type||'')){cb('');return}
+ const r=new FileReader();
+ r.onload=()=>{const img=new Image();img.onload=()=>{try{const s=160,c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d');const m=Math.min(img.width,img.height);g.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);cb(c.toDataURL('image/jpeg',0.7))}catch(e){cb('')}};img.onerror=()=>cb('');img.src=r.result};
+ r.onerror=()=>cb('');r.readAsDataURL(file);
+}
+document.addEventListener('change',e=>{
+ if(!e.target||e.target.id!=='patface')return;
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ faceResize(f,async d=>{if(!d){toast('Could not read that photo. Try another one.');return}patFace=d;try{ls.set('tt_face',d)}catch(err){}paintHang();if(hangOn)await patPing(false)});
+ e.target.value='';
+});
 /* ---- one Jaba: the same themed conversation for the whole room ----
    The rooms come from the database (shk_jaba_rooms_list). If the database cannot
    answer, the themes themselves stand in, so the tab is never empty. */
@@ -2016,9 +2093,16 @@ async function loadAiInbox(){
   box.innerHTML=arr.length?arr.map(x=>`<div class="row"><div class="mid"><b>${esc(x.title)}</b><small>${esc(x.body)}</small></div><span class="chip">${esc(x.role)}</span></div>`).join(''):'<p class="mute" style="margin:0">No suggestions right now.</p>';
  }catch(e){card.hidden=true}
 }
-let lastAi=0,lastAiInbox=0;
+let lastAi=0,lastAiInbox=0,lastWant=0;
+async function loadWant(){
+ const el=$('#djwant');if(!el)return;
+ try{const w=await rpc('patron_music_wanted',{p_venue:clubVenue()});
+  el.innerHTML=(Array.isArray(w)&&w.length)?w.map(x=>`<div class="kv"><span>${esc(x.music)}</span><b>${x.n} want${x.n==1?'':' it'}</b></div>`).join(''):'<p class="mute" style="margin:0">No music wishes yet. Patrons pick in Pulse → In the club.</p>';
+ }catch(e){el.innerHTML='<p class="mute" style="margin:0">Music wishes load when the club database is connected.</p>'}
+}
 function bg(){
  flushQ();
+ if(dj&&Date.now()-lastWant>15000){lastWant=Date.now();loadWant()}
  if(dj&&djTok){if(Date.now()-lastAiInbox>30000){lastAiInbox=Date.now();loadAiInbox()}if((role==='owner'||role==='director')&&Date.now()-lastAi>120000){lastAi=Date.now();rpc('ai_run',{p_trigger:'background'}).catch(()=>{})}}
  if(!dj&&Date.now()-lastEv>60000)loadEvents();
  if(dj&&(role==='venue'||role==='owner')&&Date.now()-lastVb>8000){lastVb=Date.now();loadVenue()}
@@ -2191,8 +2275,14 @@ document.addEventListener('click',async e=>{
   else if(a==='paycheck')await checkBankPayment(b.dataset.c||'',b);
   else if(a==='paygo')await paygo();
   else if(a==='hang')await hangToggle();
-  else if(a==='hangvibe'){hangVibe=b.dataset.v;ls.set('tt_hangvibe',hangVibe);paintHang();
-   if(hangOn){try{await rpc('presence_ping',{p_device:DEV,p_name:ls.get('tt_name')||'',p_vibe:hangVibe,p_where:($('#hangwhere')||{}).value||''})}catch(err){}hangLoad()}}
+  else if(a==='hangvibe'){hangVibe=b.dataset.v;ls.set('tt_hangvibe',hangVibe);paintHang();if(hangOn)await patPing(false)}
+  else if(a==='patmusic'){patMusic=b.dataset.v===patMusic?'':b.dataset.v;ls.set('tt_music',patMusic);paintHang();if(hangOn)await patPing(false)}
+  else if(a==='patfaceclr'){patFace='';ls.set('tt_face','');paintHang();if(hangOn)await patPing(false)}
+  else if(a==='invcome'||a==='invdrink')await patInvite(b.dataset.pid,b.dataset.name||'Patron',a==='invdrink'?'drink':'come');
+  else if(a==='invyes')await invAnswer(id,'accepted');
+  else if(a==='invno')await invAnswer(id,'declined');
+  else if(a==='invpay')buyDrink(id,b.dataset.name||'Patron');
+  else if(a==='invshare')invShare();
   else if(a==='shoutmode'){
    shoutMode=b.dataset.v==='wall'?'wall':'booth';
    document.querySelectorAll('#shoutmode button').forEach(x=>x.classList.toggle('on',x.dataset.v===shoutMode));
