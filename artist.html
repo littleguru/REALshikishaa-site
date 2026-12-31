@@ -105,7 +105,7 @@ function paint(want){
  $('#roster').innerHTML=ROSTER.map(a=>`<a class="${a.slug===me.slug?'on':''}" href="?a=${encodeURIComponent(a.slug)}">${esc(a.name)}</a>`).join('');
  $('#who').innerHTML=`<div class="hero"><span class="av" style="background:linear-gradient(135deg,hsl(${hue(me.name)} 85% 48%),hsl(${(hue(me.name)+70)%360} 85% 40%))">${pic?`<img src="${esc(pic)}" alt="${esc(me.name)}" loading="lazy">`:esc(initial)}</span>
   <div><span class="badge">THE TRAP HOUSE ROSTER</span><h1>${esc(me.name)}</h1><div class="role">${esc(me.role||'Artist')}${me.aka?' · also known as '+esc(me.aka):''}${me.genres&&me.genres.length?' · '+esc(me.genres.join(', ')):''}</div>
-  <div class="btns"><button class="pri" data-boost>Boost · KSh 50</button><button data-tip>Tip</button><button data-vote>Vote for bigger stages</button><button data-book>Book this artist</button></div></div></div>
+  <div class="btns"><button class="pri" data-boost>Boost · KSh 50</button><button data-tip>Tip</button><button data-vote>Vote for bigger stages</button><button data-book>Book this artist</button><button data-msg>Message this artist (Shikishaa Pro)</button></div></div></div>
   <section class="card"><h2>About</h2>${me.photo?`<div class="portrait"><img src="${esc(me.photo)}" alt="${esc(me.name)}" loading="lazy"></div>`:''}<p class="${me.bio?'':'mute'}" style="margin:0;white-space:pre-line">${me.bio?esc(me.bio):'The artist is writing this. Until they do, here is what is true: they are on The Trap House roster and they agreed to a profile on Shikishaa.'}</p>
   ${me.links&&Object.keys(me.links).length?'<div class="btns">'+Object.entries(me.links).map(([k,v])=>`<a href="${esc(v)}" target="_blank" rel="noopener"><button>${esc(k)}</button></a>`).join('')+'</div>':''}
   <p class="priv" style="margin:10px 0 0">One free vote per phone on this profile. Every KSh 50 boost adds a vote. Votes lift ${esc(me.name)} to bigger stages.</p></section>`;
@@ -154,6 +154,19 @@ async function bookArtist(){
   alert('Booking request sent to ' + me.name + '. The venue will follow up.');
  }catch(e){alert('Could not send the booking request: ' + (e.message||''))}
 }
+
+async function msgArtist(){
+ if(!me)return;
+ const ok=confirm('Send a message straight to '+me.name+'\'s inbox? (Shikishaa Pro)');if(!ok)return;
+ const nm=prompt('Your display name (optional):')||localStorage.getItem('tt_name')||'Guest';
+ const msg=prompt('Your message to '+me.name+':');if(msg===null||!msg.trim())return;
+ try{
+  let aid=me.slug;
+  try{const dir=await rpc('artist_directory');const hit=Array.isArray(dir)?dir.find(a=>String(a.name||'').toLowerCase()===String(me.name||'').toLowerCase()):null;if(hit&&hit.id)aid=hit.id}catch(e){}
+  await rpc('artist_message',{p_artist:aid,p_device:DEV,p_name:nm,p_message:msg.trim()});
+  alert('Message sent to '+me.name+'\'s inbox.');
+ }catch(e){alert('Could not send the message: '+(e.message||''))}
+}
 function paintMedia(){
  const el=$('#media');if(!el)return;
  const list=(me&&me.media)||[];
@@ -198,6 +211,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-tip]'))location.href='/?tip='+encodeURIComponent(me.name);
  if(e.target.closest('[data-vote]'))voteArtist();
  if(e.target.closest('[data-book]'))bookArtist();
+ if(e.target.closest('[data-msg]'))msgArtist();
 });
 (async()=>{
  try{
